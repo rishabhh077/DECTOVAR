@@ -15,9 +15,17 @@ _sessionmaker: async_sessionmaker[AsyncSession] | None = None
 def get_engine() -> AsyncEngine:
     global _engine, _sessionmaker
     if _engine is None:
-        _engine = create_async_engine(get_settings().database_url, pool_size=10, max_overflow=5, pool_pre_ping=True)
+        s = get_settings()
+        _engine = create_async_engine(
+            s.database_url, pool_size=10, max_overflow=5, pool_pre_ping=True, connect_args=connect_args()
+        )
         _sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
     return _engine
+
+
+def connect_args() -> dict[str, object]:
+    schema = get_settings().database_schema
+    return {"server_settings": {"search_path": schema}} if schema else {}
 
 
 def sessionmaker() -> async_sessionmaker[AsyncSession]:

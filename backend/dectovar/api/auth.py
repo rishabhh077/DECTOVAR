@@ -28,9 +28,10 @@ async def demo(request: Request, response: Response, session: Session) -> AuthUs
     return await auth_service.demo(session, request, response)
 
 
-@router.post("/refresh", response_model=AuthUser, responses=responses(401, 403))
+@router.post("/refresh", response_model=AuthUser, responses=responses(401, 403, 409))
 async def refresh(request: Request, response: Response, session: Session) -> AuthUser:
-    """Rotate the refresh cookie. Reusing a rotated token revokes the whole family."""
+    """Rotate the refresh cookie. Reuse within 10 s of rotation is 409 (nothing issued or revoked);
+    later reuse revokes the session."""
     return await auth_service.refresh(session, request, response)
 
 

@@ -13,21 +13,22 @@ from dectovar import models
 from dectovar.core import audit, sessions
 from dectovar.core.config import get_settings
 from dectovar.core.deps import ACCESS_COOKIE, REFRESH_COOKIE, client_ip, current_session_id, require_csrf_header
-from dectovar.core.errors import forbidden, not_found, unauthenticated, validation
+from dectovar.core.errors import conflict, forbidden, not_found, unauthenticated, validation
 from dectovar.core.ratelimit import SlidingWindowLimiter
 from dectovar.core.security import (
+    ahash_password,
+    averify_password,
     create_access_token,
-    hash_password,
     needs_rehash,
     new_opaque_token,
     sha256_hex,
-    verify_password,
 )
 from dectovar.schemas import AuthUser, ChangePasswordIn, LoginIn, MePatch, TokenOut, User
 
 ACCESS_PATH = "/api/v1"
 REFRESH_PATH = "/api/v1/auth"
 BAD_CREDENTIALS = "invalid email or password"
+REUSE_GRACE_S = 10
 THROTTLED = "too many failed sign-in attempts; try again later"
 
 _s = get_settings()
@@ -108,7 +109,7 @@ async def _check_credentials(db: AsyncSession, request: Request, email: str, pas
         lim.check(key, THROTTLED)
 
     user = (await db.execute(select(models.User).where(models.User.email == email))).scalar_one_or_none()
-    ok = verify_password(user.password_hash if user else None, password)
+    ok = await averify_password(user.password_hash if user else None, password)
     if not ok or user is None or not user.is_active:
         for lim, key in keys:
             lim.hit(key)
@@ -125,7 +126,7 @@ async def _check_credentials(db: AsyncSession, request: Request, email: str, pas
         raise unauthenticated(BAD_CREDENTIALS)
     pair_limiter.reset(f"{email}|{ip}")
     if needs_rehash(user.password_hash):
-        user.password_hash = hash_password(password)
+        user.password_hash = await ahash_password(password)
     user.last_login_at = _now()
     return user
 
@@ -182,8 +183,11 @@ async def refresh(db: AsyncSession, request: Request, response: Response) -> Aut
     now = _now()
     if auth is None or auth.revoked_at is not None:
         raise unauthenticated("session has ended")
+    if row.used_at is not None and (now - row.used_at).total_seconds() <= REUSE_GRACE_S:
+        # Two tabs refreshing at once: the other request already rotated it. Nothing is issued or revoked.
+        raise conflict("refresh token was just rotated by another request; retry with the new cookie")
     if row.used_at is not None:
-        # A rotated token came back: assume theft and end the session (the whole token family).
+        # A rotated token came back later: assume theft and end the session (the whole token family).
         ids = await sessions.revoke(db, reason="refresh_reuse", session_id=auth.id)
         audit.record(
             db, "auth.refresh_reuse", actor_id=auth.user_id, target_type="session", target_id=auth.id, request=request
@@ -249,7 +253,7 @@ async def change_password(db: AsyncSession, request: Request, user: models.User,
         raise forbidden("the demo account cannot change its password")
     key = f"pw:{user.id}"
     password_limiter.check(key, "too many password change attempts")
-    if not verify_password(user.password_hash, body.current_password):
+    if not await averify_password(user.password_hash, body.current_password):
         password_limiter.hit(key)
         audit.record(
             db, "auth.change_password_failed", actor=user, target_type="user", target_id=user.id, request=request
@@ -259,7 +263,7 @@ async def change_password(db: AsyncSession, request: Request, user: models.User,
     validate_password(body.new_password, user.email)
     if body.new_password == body.current_password:
         raise validation("the new password must differ from the current one")
-    user.password_hash = hash_password(body.new_password)
+    user.password_hash = await ahash_password(body.new_password)
     ids = await sessions.revoke(
         db, reason="password_change", user_id=user.id, except_session=current_session_id(request)
     )

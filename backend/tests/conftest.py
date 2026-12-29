@@ -1,0 +1,147 @@
+"""Test harness. Uses schema `mikasa_test` in the dectovar_test database, so `public` (ARMIN's) is untouched."""
+
+from __future__ import annotations
+
+import os
+
+os.environ.update(
+    ENV="test",
+    DATABASE_URL=os.environ.get("TEST_DATABASE_URL", "postgresql+asyncpg://127.0.0.1:5432/dectovar_test"),
+    DATABASE_SCHEMA=os.environ.get("TEST_DATABASE_SCHEMA", "mikasa_test"),
+    SECRET_KEY="test-secret-" + "k" * 40,
+    DEMO_MODE="true",
+    INTEL_AUTO_SYNC="false",
+)
+
+from collections.abc import Awaitable, Callable, Iterator  # noqa: E402
+from typing import Any, TypeVar  # noqa: E402
+
+import httpx  # noqa: E402
+import pytest  # noqa: E402
+from alembic.config import Config  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+
+from alembic import command  # noqa: E402
+from dectovar.core.config import BACKEND_DIR, get_settings  # noqa: E402
+
+T = TypeVar("T")
+H = {"X-Requested-With": "dectovar"}
+PASSWORD = "correct-horse-battery-1"
+BASE = "https://testserver"  # https, so Secure cookies come back
+
+
+def _migrate() -> None:
+    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+    command.upgrade(cfg, "head")
+
+
+TABLES = (
+    "audit_log, alert_notes, incident_events, response_actions, alerts, incidents, reports, flows, auth_events, "
+    "assets, runs, refresh_tokens, auth_sessions, sensors, rules, indicators, intel_lookups, intel_providers, users"
+)
+
+
+class Api:
+    """A TestClient plus a way to run coroutines on the app's own event loop."""
+
+    def __init__(self, client: TestClient) -> None:
+        self.client = client
+
+    def run(self, fn: Callable[[], Awaitable[T]]) -> T:
+        return self.client.portal.call(fn)  # type: ignore[union-attr]
+
+    def db(self, fn: Callable[[Any], Awaitable[T]]) -> T:
+        from dectovar.core.db import sessionmaker
+
+        async def _go() -> T:
+            async with sessionmaker()() as s:
+                out = await fn(s)
+                await s.commit()
+                return out
+
+        return self.run(_go)
+
+    def make_user(self, email: str, role: str = "analyst", password: str = PASSWORD, **kw: Any) -> str:
+        from dectovar import models
+        from dectovar.core.security import hash_password
+
+        async def _add(s: Any) -> str:
+            u = models.User(
+                email=email,
+                name=kw.pop("name", email.split("@")[0]),
+                role=role,
+                password_hash=hash_password(password),
+                **kw,
+            )
+            s.add(u)
+            await s.flush()
+            return str(u.id)
+
+        return self.db(_add)
+
+    def new_client(self, peer: str = "127.0.0.1") -> Client:
+        """An independent cookie jar on the app's loop, connecting from `peer`."""
+        return Client(self, peer)
+
+    def login(self, email: str, password: str = PASSWORD) -> Client:
+        c = self.new_client()
+        r = c.post("/api/v1/auth/login", json={"email": email, "password": password}, headers=H)
+        assert r.status_code == 200, r.text
+        return c
+
+    def bearer(self, email: str, password: str = PASSWORD) -> dict[str, str]:
+        r = self.client.post("/api/v1/auth/token", data={"username": email, "password": password})
+        assert r.status_code == 200, r.text
+        return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+class Client:
+    def __init__(self, api: Api, peer: str) -> None:
+        self.api = api
+        transport = httpx.ASGITransport(app=api.client.app, client=(peer, 50000))
+        self.ac = httpx.AsyncClient(transport=transport, base_url=BASE)
+
+    @property
+    def cookies(self) -> httpx.Cookies:
+        return self.ac.cookies
+
+    def request(self, method: str, url: str, **kw: Any) -> httpx.Response:
+        return self.api.run(lambda: self.ac.request(method, url, **kw))
+
+    def get(self, url: str, **kw: Any) -> httpx.Response:
+        return self.request("GET", url, **kw)
+
+    def post(self, url: str, **kw: Any) -> httpx.Response:
+        return self.request("POST", url, **kw)
+
+    def patch(self, url: str, **kw: Any) -> httpx.Response:
+        return self.request("PATCH", url, **kw)
+
+    def delete(self, url: str, **kw: Any) -> httpx.Response:
+        return self.request("DELETE", url, **kw)
+
+
+@pytest.fixture(scope="session")
+def _app() -> Iterator[TestClient]:
+    get_settings.cache_clear()
+    _migrate()
+    from dectovar.main import app
+
+    with TestClient(app, base_url=BASE) as client:
+        yield client
+
+
+@pytest.fixture
+def api(_app: TestClient) -> Iterator[Api]:
+    a = Api(_app)
+
+    async def _reset(s: Any) -> None:
+        await s.execute(text(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE"))
+
+    a.db(_reset)
+    from dectovar.core import auth_service
+
+    auth_service.reset_limiters()
+    _app.cookies.clear()
+    yield a

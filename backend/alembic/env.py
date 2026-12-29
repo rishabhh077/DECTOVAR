@@ -4,9 +4,11 @@ import asyncio
 from logging.config import fileConfig
 
 from alembic import context
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from dectovar.core.config import get_settings
+from dectovar.core.db import connect_args
 from dectovar.models import Base
 
 config = context.config
@@ -33,9 +35,16 @@ def _do_run(connection) -> None:  # type: ignore[no-untyped-def]
 
 
 async def run_migrations_online() -> None:
-    engine = create_async_engine(_url())
+    schema = get_settings().database_schema
+    if schema:
+        boot = create_async_engine(_url())
+        async with boot.begin() as conn:
+            await conn.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema}"'))
+        await boot.dispose()
+    engine = create_async_engine(_url(), connect_args=connect_args())
     async with engine.connect() as conn:
         await conn.run_sync(_do_run)
+        await conn.commit()
     await engine.dispose()
 
 

@@ -17,10 +17,15 @@ DEFAULT_SECRET = "dev-insecure-secret-change-me-0000000000"  # noqa: S105 - the 
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=(REPO_DIR / ".env", BACKEND_DIR / ".env"), extra="ignore")
+    # Empty values (KEY= in .env) count as unset, so `cp .env.example .env` gives the defaults.
+    model_config = SettingsConfigDict(
+        env_file=(REPO_DIR / ".env", BACKEND_DIR / ".env"), extra="ignore", env_ignore_empty=True
+    )
 
     env: Literal["development", "test", "production"] = "development"
     database_url: str = "postgresql+asyncpg://127.0.0.1:5432/dectovar"
+    # Optional PostgreSQL schema (search_path); lets a test suite share a database without touching public.
+    database_schema: str | None = Field(default=None, pattern=r"^[a-z_][a-z0-9_]{0,62}$")
     secret_key: str = DEFAULT_SECRET
     demo_mode: bool = False
 
@@ -74,6 +79,11 @@ class Settings(BaseSettings):
         for c in v:
             ipaddress.ip_network(c, strict=False)
         return v
+
+    @field_validator("abuseipdb_api_key", "secret_key", mode="before")
+    @classmethod
+    def _strip(cls, v: object) -> object:
+        return v.strip() if isinstance(v, str) else v
 
     @property
     def is_dev(self) -> bool:

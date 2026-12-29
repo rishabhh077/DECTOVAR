@@ -17,7 +17,7 @@ from dectovar.core.auth_service import validate_password
 from dectovar.core.db import sessionmaker
 from dectovar.core.errors import conflict, not_found
 from dectovar.core.paging import paginate
-from dectovar.core.security import hash_password, new_sensor_key
+from dectovar.core.security import ahash_password, new_sensor_key
 from dectovar.schemas import (
     AuditEntry,
     AuditPage,
@@ -72,7 +72,9 @@ async def create_user(db: AsyncSession, request: Request, actor: models.User, bo
     exists = (await db.execute(select(models.User.id).where(models.User.email == email))).first()
     if exists:
         raise conflict("a user with this email already exists")
-    user = models.User(email=email, name=body.name.strip(), role=body.role, password_hash=hash_password(body.password))
+    user = models.User(
+        email=email, name=body.name.strip(), role=body.role, password_hash=await ahash_password(body.password)
+    )
     db.add(user)
     await db.flush()
     audit.record(
