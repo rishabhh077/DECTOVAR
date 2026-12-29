@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1
+# DECTOVAR interface contract v1.1
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -10,11 +10,15 @@ FastAPI's generated `/api/v1/openapi.json` must agree with this file, and ARMIN 
 
 - Base path `/api/v1`. JSON, `snake_case`. Ids are UUID strings. Times are ISO 8601 UTC with `Z`.
 - Lists return `{ items: T[], total: number, limit: number, offset: number }`. `limit` defaults to 50, max 200.
-- `window` is one of `15m | 1h | 6h | 24h | 7d | 30d`, and defaults to `1h`.
+- Invalid parameters (`limit` over 200, negative `offset`, unknown enum or `window`) are 422, never clamped.
+- `window` is one of `15m | 1h | 6h | 24h | 7d | 30d`. It defaults to `1h` on telemetry, network, analysis, analytics
+  and overview routes. On `/alerts`, `/incidents` and `/actions` there is no default: omitted means all time, so old open work is never hidden.
+- Input times are RFC 3339 with any offset; a time without an offset is 422. Output is UTC with milliseconds and `Z`.
 - `origin` filter on every list and analytics endpoint: `live | replay | simulation`; omitted means all.
 - Errors: `{ error: { code: string, message: string, details?: unknown, request_id: string } }`.
   Codes: `validation_error` 422, `unauthenticated` 401, `forbidden` 403, `not_found` 404,
-  `conflict` 409, `rate_limited` 429 (with `Retry-After`), `internal` 500 (never leaks internals).
+  `method_not_allowed` 405, `conflict` 409, `payload_too_large` 413 (body over 2 MB), `rate_limited` 429 (with `Retry-After`),
+  `internal` 500 (never leaks internals), `not_implemented` 501 (during development only).
 
 ## Shared types
 
@@ -34,8 +38,18 @@ interface UserRef { id: string; name: string }
 
 Cookies: `dv_access` (15 min) and `dv_refresh` (7 days, rotated on use, path `/api/v1/auth`).
 Both httpOnly, `SameSite=Strict`, and `Secure` outside development.
-Cookie-authenticated `POST/PATCH/DELETE` must send `X-Requested-With: dectovar`, otherwise 403.
-Scripts can use `Authorization: Bearer` from `/auth/token` instead; the header rule does not apply to them.
+`dv_access` has path `/api/v1`.
+
+- **CSRF.** Every `POST/PATCH/DELETE` must send `X-Requested-With: dectovar`, including `/auth/login`, `/auth/demo`, `/auth/refresh`
+  and `/auth/logout`; otherwise 403. Exempt: `/auth/token`, `/ingest`, and requests with a Bearer header. When a Bearer header is
+  present, cookies are ignored, even if the token is invalid.
+- **Throttling.** `/auth/login` and `/auth/token` share the same counters and the same generic error. Failures per 15 minutes: 5 per
+  account and IP pair, 20 per IP, 50 per account. All configurable. The client IP comes from `X-Forwarded-For` only when the peer is in
+  `TRUSTED_PROXIES` (default loopback), taking the right-most untrusted address.
+- **Revocation.** Access tokens carry a session id that is checked on every request. Logout ends that session; a password change ends all
+  others; deactivation or a role change ends all of them. Ended sessions get 401 at once and their WebSockets close with 4401.
+- **Passwords.** 12 to 128 characters and not the account's email.
+- **Demo user.** 403 on `PATCH /auth/me` and `/auth/change-password`. Otherwise an ordinary analyst.
 
 | Method | Path | Body → Response |
 |---|---|---|
@@ -50,6 +64,10 @@ Scripts can use `Authorization: Bearer` from `/auth/token` instead; the header r
 
 Roles. **viewer** reads. **analyst** also triages alerts and incidents, starts runs, proposes actions,
 creates reports. **admin** also approves actions, edits rules, manages sensors and users, reads the audit log.
+
+Every `GET` is open to any signed-in role, except `/users`, `/sensors` and `/audit`, which are admin. `/users/assignable` is analyst.
+Analyst or above: `PATCH /assets/{id}`, `POST /actions/{id}/complete`, all alert, incident, report and run writes. Stopping or deleting
+a run: whoever started it, or an admin. A **disruptive** action cannot be approved by the user who requested it (403).
 
 ## Telemetry (GHOST)
 
@@ -68,7 +86,7 @@ interface AuthEvent extends AuthIn { id: string; origin: Origin; run_id: string 
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/ingest` | Header `X-Sensor-Key`. `{flows?: FlowIn[], auth_events?: AuthIn[]}`, at most 1000 in total → 202 `{accepted, rejected: {index, kind, reason}[]}`. Always `origin: "live"`; a sensor cannot claim otherwise |
+| POST | `/ingest` | Header `X-Sensor-Key`, 401 if missing or wrong. More than 1000 events is 422. `kind` is `flow` or `auth_event`. A `ts` over 5 minutes in the future is rejected; the past is accepted. `{flows?: FlowIn[], auth_events?: AuthIn[]}`, at most 1000 in total → 202 `{accepted, rejected: {index, kind, reason}[]}`. Always `origin: "live"`; a sensor cannot claim otherwise |
 | GET | `/flows` | Filters `window, origin, run_id, src_ip, dst_ip, ip, dst_port, protocol, conn_state, min_anomaly` → page of `Flow`, newest first |
 | GET | `/flows/{id}` | `Flow` |
 | GET | `/auth-events` | Filters `window, origin, src_ip, dst_ip, outcome` |
@@ -98,7 +116,7 @@ interface Asset { id: string; ip: string; hostname: string | null; kind: "server
 ```
 
 `GET /assets`, `GET /assets/{id}` (adds `recent_alerts: Alert[]`), `PATCH /assets/{id}` `{hostname?, kind?, criticality?}`.
-Assets are discovered from internal addresses (RFC 1918, ULA, plus `INTERNAL_CIDRS`).
+Unique per `(ip, origin)`. Assets are discovered from internal addresses (RFC 1918, ULA, plus `INTERNAL_CIDRS`).
 
 ## Alerts (ARES, PHANTOM, CIPHER)
 
@@ -134,6 +152,20 @@ interface AlertDetail extends Alert {
 | POST | `/alerts/{id}/notes` | `{body}` → note |
 | POST | `/alerts/{id}/escalate` | `{incident_id?}` → `Incident`; creates one when omitted |
 
+**Transitions.** open or acknowledged → acknowledged, resolved, false_positive. escalated → resolved, false_positive. resolved or
+false_positive → open. `escalated` is set only by `/escalate`. Anything else is 409. Setting the current status is a 200 no-op, here and
+for incidents. Correlation may set `incident_id` without changing the status.
+
+**Isolation.** The *context* of an event is its `run_id`, or its `sensor_id` when live. Rule windows and deduplication are per context.
+Correlation is per run, or across all sensors when live. An alert or incident never mixes origins or runs; a request that would mix them is 409.
+
+**Deduplication.** Key: rule, context, `src_ip`, and `dst_ip` for per-target rules. Further activity updates the alert until 10 minutes
+of event time pass without any, or the alert is resolved or false_positive; after that a new alert is created.
+
+**Fields.** The *triggering event* for latency is the one whose arrival crossed the threshold. When many sources attack one target,
+`src_ip` is null, `dst_ip` is the target, and the sources are in the evidence. `q` searches title, rule id, `src_ip` and `dst_ip`
+(for incidents: ref, title and source addresses).
+
 Rule ids: `ares.port_scan.vertical`, `ares.port_scan.horizontal`, `ares.brute_force.auth`,
 `ares.brute_force.flow`, `ares.brute_force.success`, `ares.connection_rate`, `ares.suspicious_port`,
 `ares.data_exfiltration`, `phantom.flow_anomaly`, `cipher.indicator_match`.
@@ -151,7 +183,7 @@ interface Rule { id: string; module: Module; name: string; description: string; 
 ```ts
 type IncidentStatus = "open" | "investigating" | "contained" | "resolved" | "closed";
 type ActionStatus = "proposed" | "approved" | "rejected" | "completed";
-interface Incident { id: string; ref: string /* INC-0001 */; title: string; severity: Severity; risk_score: number; status: IncidentStatus; assignee: UserRef | null; alert_count: number; asset_count: number; src_ips: string[]; created_at: string; updated_at: string; resolved_at: string | null; created_by: "correlation" | "analyst"; origin: Origin }
+interface Incident { id: string; ref: string /* INC-0001 */; title: string; severity: Severity; risk_score: number; status: IncidentStatus; assignee: UserRef | null; alert_count: number; asset_count: number; src_ips: string[]; created_at: string; updated_at: string; resolved_at: string | null; created_by: "correlation" | "analyst"; origin: Origin; run_id: string | null }
 interface IncidentDetail extends Incident {
   summary: { text: string; method: "template"; generated_at: string };
   correlation: { reason: string; keys: string[] } | null;
@@ -170,7 +202,7 @@ interface ResponseAction { id: string; incident_id: string; incident_ref: string
 | GET | `/incidents/{id}/related` | `{items: {incident: Incident, reason: string}[]}` |
 | POST | `/incidents/{id}/actions` | `{title, rationale, target?, disruptive}` → `ResponseAction` |
 | GET | `/actions` | Filter `status` |
-| POST | `/actions/{id}/decision` | admin; `{decision: "approve" | "reject", note?}` |
+| POST | `/actions/{id}/decision` | admin; only from `proposed`, otherwise 409; `{decision: "approve" | "reject", note?}` |
 | POST | `/actions/{id}/complete` | `{note?}`; only from `approved`. Records that a human did it. DECTOVAR executes nothing |
 | GET | `/users/assignable` | `{items: UserRef[]}` |
 
@@ -201,12 +233,15 @@ interface ModelInfo {
   dataset: string | null; features: { name: string; description: string }[]; threshold: number | null;
   evaluation: Evaluation | null;
 }
-interface Evaluation { dataset: string; split: string; rows: number; positives: number; precision: number; recall: number; f1: number; false_positive_rate: number; false_negative_rate: number; roc_auc: number | null; confusion: { tp: number; fp: number; tn: number; fn: number }; per_category: { category: string; rows: number; recall: number }[]; evaluated_at: string; limitations: string[] }
+interface Evaluation { dataset: string; split: string; rows: number; positives: number; precision: number; recall: number; f1: number; false_positive_rate: number; false_negative_rate: number; roc_auc: number | null; confusion: { tp: number; fp: number; tn: number; fn: number }; per_category: { category: string; rows: number; recall: number }[]; evaluated_at: string; limitations: string[];
+  latency_ms?: { p50: number; p95: number; n: number } | null; per_rule?: { rule_id: string; tp: number; fp: number; fn: number }[] }
 interface Anomaly { flow: Flow; score: number; threshold: number; features: AlertDetail["evidence"]["features"]; alert_id: string | null }
 ```
 
 `GET /analysis/model`; `GET /analysis/anomalies?window=` (page of `Anomaly`);
 `GET /analysis/score-distribution?window=` → `{bins: {from, to, count}[], threshold}`.
+`false_positive_rate` is negative units that raised an alert, over all negative units. `confusion.fp` can be larger, because it also counts wrong-rule and
+unattributable alerts; precision uses that larger number.
 Every number in `Evaluation` is read from a file written by the evaluation script. None is typed in by hand.
 
 ## Analytics and reports (ORACLE)
@@ -217,6 +252,7 @@ Every number in `Evaluation` is read from a file written by the evaluation scrip
 | GET | `/analytics/trends?window=` | `{series: {ts, info, low, medium, high, critical}[]}` alert counts |
 | GET | `/analytics/detections?window=` | `{rules: {rule_id, name, alerts, resolved, false_positives, false_positive_rate: number | null, median_latency_ms: number | null}[]}`. The rate is over triaged alerts and null when none are triaged |
 | GET | `/analytics/evaluation` | `{rules: Evaluation | null, model: Evaluation | null, throughput: {events_per_second, p50_latency_ms, p95_latency_ms, hardware, measured_at} | null}` |
+| – | *evaluation files* | `RULE_EVALUATION_PATH` (default `qa/eval/results/rules.json`) and `MODEL_EVALUATION_PATH`. Missing or invalid file → null and a log line |
 | GET / POST | `/reports` | POST `{kind: "summary" | "incident", title?, window?, incident_id?, origin?}` → `Report` |
 | GET | `/reports/{id}` | `Report & {content: object}` |
 | GET | `/reports/{id}/download?format=pdf\|csv\|json` | file. CSV cells are escaped against formula injection |
@@ -241,7 +277,8 @@ interface Run { id: string; scenario_id: string; scenario_name: string; kind: "s
 ```
 
 `GET /scenarios`; `POST /runs` `{scenario_id, speed: 1 | 5 | 10 | 20, seed?}` (409 while another runs); `GET /runs`;
-`GET /runs/{id}`; `POST /runs/{id}/stop`; `DELETE /runs/{id}` (removes the run and everything it produced).
+`GET /runs/{id}`; `POST /runs/{id}/stop`; `DELETE /runs/{id}` (409 while running; removes the run, its events, alerts, incidents, and
+assets left without events; never anything of another origin or run).
 
 A run shifts event times so its last event is at the moment it started: event times are never in the
 future at any speed. External addresses come only from documentation ranges
@@ -251,15 +288,16 @@ Scenario ids: `baseline`, `port_scan`, `horizontal_sweep`, `ssh_brute_force`, `c
 
 ## Administration
 
-`GET/POST /users`, `PATCH /users/{id}` `{role?, is_active?, name?}`; `GET/POST /sensors` (the key appears once, in the POST
-response), `DELETE /sensors/{id}`; `GET /audit` → page of `{id, ts, actor: UserRef | null, action, target_type, target_id, ip, detail}`.
+`GET /users`, `POST /users` `{email, name, role, password}`, `PATCH /users/{id}` `{role?, is_active?, name?}` (409 if it would leave no active admin);
+`GET /sensors`, `POST /sensors` `{name}` → `Sensor & {key: string}` (the only time the key is shown), `DELETE /sensors/{id}`; `GET /audit` → page of `{id, ts, actor: UserRef | null, action, target_type, target_id, ip, detail}`.
 Sensor: `{id, name, created_at, last_seen_at: string | null, events_24h: number, state: "online" | "offline" | "never_seen"}`.
-`GET /health` (public) → `{status: "ok" | "degraded", database: boolean, version: string}`. `GET /config` (public) → `{demo_mode: boolean, version: string}`.
+`GET /health` (public; 503 when degraded) → `{status: "ok" | "degraded", database: boolean, version: string}`. `GET /config` (public) → `{demo_mode: boolean, version: string}`.
 
 ## WebSocket
 
 `ws://127.0.0.1:8000/api/v1/ws?ticket=…`; the browser reads the base from `NEXT_PUBLIC_WS_URL`.
-The server checks `Origin` and closes with 4401 (bad ticket), 4403 (bad origin) or 4408 (client too slow).
+The server checks `Origin` against `ALLOWED_ORIGINS` (default `http://localhost:3000` and `http://127.0.0.1:3000`; a client that sends none is allowed, since the ticket
+is still required) and closes with 4401 (bad ticket), 4403 (bad origin) or 4408 (client too slow).
 
 ```ts
 interface Envelope<T extends string, D> { type: T; seq: number; ts: string; data: D }
@@ -274,9 +312,17 @@ type ServerMessage =
   | Envelope<"ping", {}>;                                          // every 20 s; the client replies {"type":"pong"}
 ```
 
-`seq` increases by one per connection. On a gap or a reconnect, the client refetches over REST.
+`hello` is `seq` 1. A client is too slow when more than 256 messages are waiting for it. `seq` increases by one per connection. On a gap or a reconnect, the client refetches over REST.
 The socket is a notification channel, and REST is the source of truth.
 
+## Offline engine
+
+`dectovar.orchestrator.offline.evaluate(flows, auth_events, rules=None) -> list[Alert]` takes contract-shaped dicts, uses no database, and
+runs the same rules and deduplication as the live pipeline. It is for tuning. Published results come from `/ingest`, end to end, and the two must agree.
+
 ## Changelog
+
+- v1.1 (2026-12-29): answers C1–C24 in `docs/qa/CONTRACT_REVIEW.md`. Main changes: isolation by run, session revocation, throttling on
+  `/auth/token`, CSRF scope, role per route, alert transitions, no default window on triage lists, `Incident.run_id`, offline engine.
 
 - v1 (2026-12-29): first version.

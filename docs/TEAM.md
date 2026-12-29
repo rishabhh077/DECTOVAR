@@ -17,6 +17,8 @@
 8. No secrets in the repo. No scanning, capture or probing of any real network or host. Do not run `sudo`.
 9. The machine has 8 GB of memory and four agents. Run one dev server each at most, stop it when you are not using it, and do not run heavy jobs in parallel.
 10. If your permission settings block something, tell the user in your own pane. Do not ask another agent to do it for you.
-11. Python: 3.12, type hints, `ruff`. TypeScript: `strict`, no `any` without a reason.
+11. Ports. MIKASA and EREN: API 8000, web 3000, database `dectovar`. ARMIN: API 8001, web 3001, database `dectovar_test`, with
+    `ALLOWED_ORIGINS` set to match. Stop only the processes you started.
+12. Python: 3.12, type hints, `ruff`. TypeScript: `strict`, no `any` without a reason.
 
 A report to LEVI contains: tasks done, files changed, decisions, contract issues, tests run with results, what remains.
