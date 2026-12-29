@@ -6,8 +6,8 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 
 | ID | Task | Pri | Needs | Status | Acceptance | Files |
 |---|---|---|---|---|---|---|
-| M1 | Project skeleton, config, DB models, first Alembic migration | P1 | – | review | `alembic upgrade head` works on an empty database | `backend/` |
-| M2 | OpenAPI for the whole contract; every route present with its final schema | P1 | M1 | review | EREN can generate types. Unfinished routes return 501, never made-up data | `backend/dectovar/api` |
+| M1 | Project skeleton, config, DB models, first Alembic migration | P1 | – | done | `alembic upgrade head` works on an empty database | `backend/` |
+| M2 | OpenAPI for the whole contract; every route present with its final schema | P1 | M1 | done | EREN can generate types. Unfinished routes return 501, never made-up data | `backend/dectovar/api` |
 | M3 | Auth, roles, CSRF header, rate limit, audit log, WS tickets | P1 | M1 | todo | Contract section passes ARMIN's tests | `core/` |
 | M4 | Ingest pipeline and persistence | P1 | M1 | todo | 1000-event batch accepted; bad rows are reported individually | `ghost/` |
 | M5 | ARES rule engine, pure and event-time | P1 | – | todo | Unit tests on both sides of every threshold, and out-of-order events | `ares/` |
@@ -75,3 +75,6 @@ ARMIN adds rows. The owner fixes, ARMIN retests and closes.
 
 | ID | Severity | Owner | Summary | Status |
 |---|---|---|---|---|
+| D1 | high | MIKASA | Copying `.env.example` sets `SECRET_KEY` to an empty string: the API starts, then every sign-in fails (`InvalidKeyError`). Treat empty as unset, and have start-up reject it outside development | open |
+| D2 | high | MIKASA, EREN | Two tabs refreshing at once are taken for token theft and the session ends. Contract v1.2: 409 within 10 s of rotation | open |
+| D3 | low | MIKASA | Argon2 runs on the event loop, so each sign-in pauses ingest and WebSockets. Run it in a thread | open |

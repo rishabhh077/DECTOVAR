@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.1
+# DECTOVAR interface contract v1.2
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -15,6 +15,9 @@ FastAPI's generated `/api/v1/openapi.json` must agree with this file, and ARMIN 
   and overview routes. On `/alerts`, `/incidents` and `/actions` there is no default: omitted means all time, so old open work is never hidden.
 - Input times are RFC 3339 with any offset; a time without an offset is 422. Output is UTC with milliseconds and `Z`.
 - `origin` filter on every list and analytics endpoint: `live | replay | simulation`; omitted means all.
+- Creating returns 201. `PATCH /alerts/{id}` returns `AlertDetail`; `POST /incidents` and `PATCH /incidents/{id}` return `IncidentDetail`;
+  an incident note returns its timeline entry. `/rules`, `/intel/providers` and `/scenarios` use the list shape.
+- A malformed id in a path is 422. The CSRF check runs before authentication, so a signed-out write without the header is 403.
 - Errors: `{ error: { code: string, message: string, details?: unknown, request_id: string } }`.
   Codes: `validation_error` 422, `unauthenticated` 401, `forbidden` 403, `not_found` 404,
   `method_not_allowed` 405, `conflict` 409, `payload_too_large` 413 (body over 2 MB), `rate_limited` 429 (with `Retry-After`),
@@ -55,7 +58,7 @@ Both httpOnly, `SameSite=Strict`, and `Secure` outside development.
 |---|---|---|
 | POST | `/auth/login` | `{email, password}` → `{user: User}` and cookies. Rate limited per IP and per account. Same error for unknown user and wrong password |
 | POST | `/auth/demo` | → `{user: User}` and cookies. 404 unless `DEMO_MODE=true`. Signs in the seeded demo analyst |
-| POST | `/auth/refresh` | → `{user: User}`. Reuse of a rotated token revokes the whole family |
+| POST | `/auth/refresh` | → `{user: User}`. Reuse of a rotated token revokes the whole family, except within 10 seconds of its rotation: that is 409 `conflict`, issues nothing and revokes nothing (two tabs refreshing at once). On 409 the client retries its original request |
 | POST | `/auth/logout` | → 204 |
 | POST | `/auth/token` | form `username, password` → `{access_token, token_type: "bearer", expires_in}` |
 | POST | `/auth/ws-ticket` | → `{ticket: string, expires_in: 30}`. Single use |
@@ -322,6 +325,8 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.2 (2026-12-29): refresh race returns 409 instead of ending the session; status codes and return types that MIKASA chose in M2 confirmed;
+  optional filters confirmed: `run_id` on `/incidents`; `action, actor_id, target_type, target_id, window` on `/audit`; `kind, q, sort` on `/assets`.
 - v1.1 (2026-12-29): answers C1–C24 in `docs/qa/CONTRACT_REVIEW.md`. Main changes: isolation by run, session revocation, throttling on
   `/auth/token`, CSRF scope, role per route, alert transitions, no default window on triage lists, `Incident.run_id`, offline engine.
 
