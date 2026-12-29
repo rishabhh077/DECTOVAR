@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.2
+# DECTOVAR interface contract v1.3
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -89,7 +89,7 @@ interface AuthEvent extends AuthIn { id: string; origin: Origin; run_id: string 
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/ingest` | Header `X-Sensor-Key`, 401 if missing or wrong. More than 1000 events is 422. `kind` is `flow` or `auth_event`. A `ts` over 5 minutes in the future is rejected; the past is accepted. `{flows?: FlowIn[], auth_events?: AuthIn[]}`, at most 1000 in total → 202 `{accepted, rejected: {index, kind, reason}[]}`. Always `origin: "live"`; a sensor cannot claim otherwise |
+| POST | `/ingest` | Header `X-Sensor-Key`, 401 if missing or wrong. More than 1000 events is 422. `kind` is `flow` or `auth_event`. A `ts` over 5 minutes in the future is rejected; the past is accepted. A row with unknown fields is rejected. `{flows?: FlowIn[], auth_events?: AuthIn[]}`, at most 1000 in total → 202 `{accepted, rejected: {index, kind, reason}[]}`. Always `origin: "live"`; a sensor cannot claim otherwise |
 | GET | `/flows` | Filters `window, origin, run_id, src_ip, dst_ip, ip, dst_port, protocol, conn_state, min_anomaly` → page of `Flow`, newest first |
 | GET | `/flows/{id}` | `Flow` |
 | GET | `/auth-events` | Filters `window, origin, src_ip, dst_ip, outcome` |
@@ -140,6 +140,7 @@ interface AlertDetail extends Alert {
     observations: { key: string; label: string; observed: number | string; threshold: number | string | null; unit: string | null }[];
     risk_factors: { label: string; points: number }[];                // sums to risk_score, before the 100 cap
     features?: { name: string; value: number; baseline_median: number; contribution: number }[];   // phantom only
+    sources?: string[];   // distributed attacks, where src_ip is null
     sample_flow_ids: string[]; sample_auth_event_ids: string[];        // at most 50 each
   };
   recommendations: { id: string; title: string; rationale: string; disruptive: boolean }[];
@@ -165,6 +166,9 @@ Correlation is per run, or across all sensors when live. An alert or incident ne
 **Deduplication.** Key: rule, context, `src_ip`, and `dst_ip` for per-target rules. Further activity updates the alert until 10 minutes
 of event time pass without any, or the alert is resolved or false_positive; after that a new alert is created.
 
+**Latency.** `detection_latency_ms` is the engine's decision time. It excludes the database commit and delivery, and the UI labels it "engine decision".
+`Evaluation.latency_ms` and `throughput` latencies are measured by a client, from sending the event to receiving `alert.created`; only these may be called detection latency.
+
 **Fields.** The *triggering event* for latency is the one whose arrival crossed the threshold. When many sources attack one target,
 `src_ip` is null, `dst_ip` is the target, and the sources are in the evidence. `q` searches title, rule id, `src_ip` and `dst_ip`
 (for incidents: ref, title and source addresses).
@@ -178,6 +182,9 @@ interface Rule { id: string; module: Module; name: string; description: string; 
   params: { key: string; label: string; value: number; min: number; max: number; unit: string | null }[];
   mitre: Alert["mitre"]; allowlist: string[] /* CIDRs */; alerts_24h: number; false_positives_24h: number; updated_at: string }
 ```
+
+**Allowlist.** It exempts the *source* address, so an allowlisted scanner is ignored but an attack on it is not. Two exceptions:
+`ares.data_exfiltration` matches the external destination, and `cipher.indicator_match` the external address. It never applies to a distributed alert.
 
 `GET /rules`; `PATCH /rules/{id}` (admin) `{enabled?, severity?, params?: Record<string, number>, allowlist?}`. Applies without a restart.
 
@@ -199,7 +206,7 @@ interface ResponseAction { id: string; incident_id: string; incident_ref: string
 
 | Method | Path | Notes |
 |---|---|---|
-| GET / POST | `/incidents` | Filters `status, severity, assignee_id, origin, window, q`. POST `{title, severity, alert_ids}` |
+| GET / POST | `/incidents` | Filters `status` and `severity` (repeatable), `assignee_id, origin, window, q`. POST `{title, severity, alert_ids}` |
 | GET / PATCH | `/incidents/{id}` | PATCH `{status?, severity?, assignee_id?, title?}`. Allowed: open→investigating→contained→resolved→closed, any earlier state may skip forward, resolved/closed→investigating reopens. Anything else is 409 |
 | POST | `/incidents/{id}/notes` | `{body}` |
 | GET | `/incidents/{id}/related` | `{items: {incident: Incident, reason: string}[]}` |
@@ -325,6 +332,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.3 (2026-12-29): allowlist direction, the meaning of the two latencies, optional `evidence.sources`, repeatable incident filters, unknown ingest fields.
 - v1.2 (2026-12-29): refresh race returns 409 instead of ending the session; status codes and return types that MIKASA chose in M2 confirmed;
   optional filters confirmed: `run_id` on `/incidents`; `action, actor_id, target_type, target_id, window` on `/audit`; `kind, q, sort` on `/assets`.
 - v1.1 (2026-12-29): answers C1–C24 in `docs/qa/CONTRACT_REVIEW.md`. Main changes: isolation by run, session revocation, throttling on
