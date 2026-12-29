@@ -19,6 +19,7 @@ npm run gen:api              # regenerate src/lib/api/schema.d.ts from the runni
 | `DECTOVAR_TRUST_FORWARDED` | unset | `1` passes the client's `X-Forwarded-For` etc. through to the API. Leave unset unless a reverse proxy in front sets them; otherwise clients could choose the address the API throttles |
 | `NEXT_PUBLIC_WS_URL` | `ws://127.0.0.1:8000/api/v1/ws` | Browser: the live WebSocket. Inlined into the bundle at build time, and also read at start for the CSP `connect-src`, so set it for both |
 | `PORT` | `3000` | `next dev` / `next start` |
+| `NEXT_DIST_DIR` | `.next` | Build output directory; set the same value for `build` and `start` to run a second copy side by side |
 | `BUILD_STANDALONE` | unset | `1` makes `next build` emit `.next/standalone` for container images |
 
 Security headers are set in `next.config.ts`; the Content-Security-Policy, with a per-request script nonce, is set in
