@@ -374,6 +374,11 @@ def test_cli_reads_real_files_in_a_clean_process(tmp_path: Path) -> None:
     r = _cli("--dry-run", "zeek", str(tmp_path / "arp.pcap"))
     assert r.returncode == 1 and "flows" not in r.stderr.split("error:")[0]
 
+    (tmp_path / "junk.pcap").write_text("this is not a capture\n" * 20)
+    r = _cli("--dry-run", "pcap", str(tmp_path / "junk.pcap"))
+    assert r.returncode == 1 and "Traceback" not in r.stderr and len(r.stderr.strip().splitlines()) == 1
+    assert "cannot read" in r.stderr and "as a pcap or pcapng capture" in r.stderr
+
     z = tmp_path / "conn.log"
     z.write_text(ZEEK_TSV.format(t=old))
     r = _cli("--dry-run", "zeek", str(z))

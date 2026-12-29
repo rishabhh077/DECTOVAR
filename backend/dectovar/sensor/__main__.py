@@ -60,15 +60,19 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd in ("pcap", "zeek") and not os.path.isfile(a.file):
         print(f"error: {a.file} not found", file=sys.stderr)
         return 2
-    from dectovar.sensor.flows import ReadStats
+    from dectovar.sensor.flows import ReadError, ReadStats
 
     stats = ReadStats()
     if a.dry_run:
         if a.cmd == "live":
             print("error: --dry-run is for pcap and zeek imports", file=sys.stderr)
             return 2
-        for f in _source(a, stats):
-            print(json.dumps(f))
+        try:
+            for f in _source(a, stats):
+                print(json.dumps(f))
+        except ReadError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
         problem = stats.problem(a.file, _what(a.cmd))
         if problem:
             print(f"error: {problem}", file=sys.stderr)
@@ -111,6 +115,9 @@ def main(argv: list[str] | None = None) -> int:
             if problem:  # nothing was read, so nothing was sent (no recording run was created either)
                 print(f"error: {problem}", file=sys.stderr)
                 return 1
+    except ReadError as e:
+        print(f"error: {e}" + (f" ({sender.sent} flows were sent before this)" if sender.sent else ""), file=sys.stderr)
+        return 1
     except SendError as e:
         print(f"error: {e} ({sender.sent} flows were sent before this)", file=sys.stderr)
         return 1

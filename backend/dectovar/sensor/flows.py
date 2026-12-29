@@ -209,6 +209,10 @@ def load_layers() -> None:
     assert conf.l2types.get(1) is not None, "scapy did not register Ethernet"
 
 
+class ReadError(Exception):
+    """The file cannot be read as a capture; the message is one line for the user."""
+
+
 @dataclass
 class ReadStats:
     records: int = 0  # packets in the file, or data lines in a log
@@ -264,7 +268,12 @@ def pcap_flows(path: str, stats: ReadStats | None = None) -> Iterator[dict[str, 
         st.flows += len(flows)
         yield from flows
 
-    with PcapReader(path) as reader:
+    try:
+        reader = PcapReader(path)
+    except Exception as e:  # noqa: BLE001 - scapy raises several types for a file that is not a capture
+        msg = str(e).strip().splitlines()[0] if str(e).strip() else type(e).__name__
+        raise ReadError(f"cannot read {path} as a pcap or pcapng capture ({msg})") from None
+    with reader:
         st.link_type = getattr(reader, "linktype", None)
         for pkt in reader:
             st.records += 1
