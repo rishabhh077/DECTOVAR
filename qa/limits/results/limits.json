@@ -1,0 +1,1091 @@
+{
+ "generated_at": "2026-12-29T12:42:56Z",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "note": "Synthetic, single attack per trial, offline engine, default rules. Not for tuning.",
+ "rows": [
+  {
+   "attack": "Vertical scan, 100 ports",
+   "rule": "ares.port_scan.vertical",
+   "unit": "ports per minute",
+   "value": 0.5,
+   "trials": 5,
+   "detected": 1,
+   "recall": 0.2,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, 100 ports",
+   "rule": "ares.port_scan.vertical",
+   "unit": "ports per minute",
+   "value": 1,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, 100 ports",
+   "rule": "ares.port_scan.vertical",
+   "unit": "ports per minute",
+   "value": 2,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, 100 ports",
+   "rule": "ares.port_scan.vertical",
+   "unit": "ports per minute",
+   "value": 4,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, 100 ports",
+   "rule": "ares.port_scan.vertical",
+   "unit": "ports per minute",
+   "value": 8,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, 100 ports",
+   "rule": "ares.port_scan.vertical",
+   "unit": "ports per minute",
+   "value": 15,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, 100 ports",
+   "rule": "ares.port_scan.vertical",
+   "unit": "ports per minute",
+   "value": 30,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, 100 ports",
+   "rule": "ares.port_scan.vertical",
+   "unit": "ports per minute",
+   "value": 60,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, 100 ports",
+   "rule": "ares.port_scan.vertical",
+   "unit": "ports per minute",
+   "value": 300,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, in 30 s",
+   "rule": "ares.port_scan.vertical",
+   "unit": "distinct ports",
+   "value": 5,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, in 30 s",
+   "rule": "ares.port_scan.vertical",
+   "unit": "distinct ports",
+   "value": 10,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, in 30 s",
+   "rule": "ares.port_scan.vertical",
+   "unit": "distinct ports",
+   "value": 15,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, in 30 s",
+   "rule": "ares.port_scan.vertical",
+   "unit": "distinct ports",
+   "value": 20,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, in 30 s",
+   "rule": "ares.port_scan.vertical",
+   "unit": "distinct ports",
+   "value": 25,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, in 30 s",
+   "rule": "ares.port_scan.vertical",
+   "unit": "distinct ports",
+   "value": 30,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, in 30 s",
+   "rule": "ares.port_scan.vertical",
+   "unit": "distinct ports",
+   "value": 50,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Vertical scan, in 30 s",
+   "rule": "ares.port_scan.vertical",
+   "unit": "distinct ports",
+   "value": 100,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, in 60 s",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts",
+   "value": 5,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, in 60 s",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts",
+   "value": 10,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, in 60 s",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts",
+   "value": 15,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, in 60 s",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts",
+   "value": 20,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, in 60 s",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts",
+   "value": 25,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, in 60 s",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts",
+   "value": 30,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, in 60 s",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts",
+   "value": 50,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, in 60 s",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts",
+   "value": 100,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, 100 hosts",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts per minute",
+   "value": 0.5,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, 100 hosts",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts per minute",
+   "value": 1,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, 100 hosts",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts per minute",
+   "value": 2,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, 100 hosts",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts per minute",
+   "value": 5,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, 100 hosts",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts per minute",
+   "value": 10,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, 100 hosts",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts per minute",
+   "value": 20,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, 100 hosts",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts per minute",
+   "value": 50,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Horizontal sweep, 100 hosts",
+   "rule": "ares.port_scan.horizontal",
+   "unit": "hosts per minute",
+   "value": 200,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, 60 guesses",
+   "rule": "ares.brute_force.auth",
+   "unit": "guesses per minute",
+   "value": 0.5,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, 60 guesses",
+   "rule": "ares.brute_force.auth",
+   "unit": "guesses per minute",
+   "value": 1,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, 60 guesses",
+   "rule": "ares.brute_force.auth",
+   "unit": "guesses per minute",
+   "value": 2,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, 60 guesses",
+   "rule": "ares.brute_force.auth",
+   "unit": "guesses per minute",
+   "value": 3,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, 60 guesses",
+   "rule": "ares.brute_force.auth",
+   "unit": "guesses per minute",
+   "value": 5,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, 60 guesses",
+   "rule": "ares.brute_force.auth",
+   "unit": "guesses per minute",
+   "value": 10,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, 60 guesses",
+   "rule": "ares.brute_force.auth",
+   "unit": "guesses per minute",
+   "value": 20,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, 60 guesses",
+   "rule": "ares.brute_force.auth",
+   "unit": "guesses per minute",
+   "value": 60,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, in 60 s",
+   "rule": "ares.brute_force.auth",
+   "unit": "failed guesses",
+   "value": 3,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, in 60 s",
+   "rule": "ares.brute_force.auth",
+   "unit": "failed guesses",
+   "value": 4,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, in 60 s",
+   "rule": "ares.brute_force.auth",
+   "unit": "failed guesses",
+   "value": 5,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, in 60 s",
+   "rule": "ares.brute_force.auth",
+   "unit": "failed guesses",
+   "value": 6,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, in 60 s",
+   "rule": "ares.brute_force.auth",
+   "unit": "failed guesses",
+   "value": 8,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, in 60 s",
+   "rule": "ares.brute_force.auth",
+   "unit": "failed guesses",
+   "value": 10,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, in 60 s",
+   "rule": "ares.brute_force.auth",
+   "unit": "failed guesses",
+   "value": 15,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, in 60 s",
+   "rule": "ares.brute_force.auth",
+   "unit": "failed guesses",
+   "value": 20,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "SSH brute force, in 60 s",
+   "rule": "ares.brute_force.auth",
+   "unit": "failed guesses",
+   "value": 30,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 3 each, 30 min",
+   "rule": "ares.brute_force.auth",
+   "unit": "sources",
+   "value": 3,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 3 each, 30 min",
+   "rule": "ares.brute_force.auth",
+   "unit": "sources",
+   "value": 5,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 3 each, 30 min",
+   "rule": "ares.brute_force.auth",
+   "unit": "sources",
+   "value": 10,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 3 each, 30 min",
+   "rule": "ares.brute_force.auth",
+   "unit": "sources",
+   "value": 15,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 3 each, 30 min",
+   "rule": "ares.brute_force.auth",
+   "unit": "sources",
+   "value": 20,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 3 each, 30 min",
+   "rule": "ares.brute_force.auth",
+   "unit": "sources",
+   "value": 30,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 3 each, 30 min",
+   "rule": "ares.brute_force.auth",
+   "unit": "sources",
+   "value": 40,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 3 each, 30 min",
+   "rule": "ares.brute_force.auth",
+   "unit": "sources",
+   "value": 80,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 40 sources x 3",
+   "rule": "ares.brute_force.auth",
+   "unit": "spread over minutes",
+   "value": 5,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 40 sources x 3",
+   "rule": "ares.brute_force.auth",
+   "unit": "spread over minutes",
+   "value": 15,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 40 sources x 3",
+   "rule": "ares.brute_force.auth",
+   "unit": "spread over minutes",
+   "value": 30,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 40 sources x 3",
+   "rule": "ares.brute_force.auth",
+   "unit": "spread over minutes",
+   "value": 60,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 40 sources x 3",
+   "rule": "ares.brute_force.auth",
+   "unit": "spread over minutes",
+   "value": 120,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 40 sources x 3",
+   "rule": "ares.brute_force.auth",
+   "unit": "spread over minutes",
+   "value": 240,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Distributed brute force, 40 sources x 3",
+   "rule": "ares.brute_force.auth",
+   "unit": "spread over minutes",
+   "value": 480,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Credential compromise",
+   "rule": "ares.brute_force.success",
+   "unit": "failures before success",
+   "value": 1,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Credential compromise",
+   "rule": "ares.brute_force.success",
+   "unit": "failures before success",
+   "value": 2,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Credential compromise",
+   "rule": "ares.brute_force.success",
+   "unit": "failures before success",
+   "value": 3,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Credential compromise",
+   "rule": "ares.brute_force.success",
+   "unit": "failures before success",
+   "value": 5,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Credential compromise",
+   "rule": "ares.brute_force.success",
+   "unit": "failures before success",
+   "value": 8,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Credential compromise",
+   "rule": "ares.brute_force.success",
+   "unit": "failures before success",
+   "value": 10,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Credential compromise",
+   "rule": "ares.brute_force.success",
+   "unit": "failures before success",
+   "value": 20,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Credential compromise",
+   "rule": "ares.brute_force.success",
+   "unit": "failures before success",
+   "value": 40,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 30 min",
+   "rule": "ares.data_exfiltration",
+   "unit": "MB uploaded",
+   "value": 10,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 30 min",
+   "rule": "ares.data_exfiltration",
+   "unit": "MB uploaded",
+   "value": 50,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 30 min",
+   "rule": "ares.data_exfiltration",
+   "unit": "MB uploaded",
+   "value": 100,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 30 min",
+   "rule": "ares.data_exfiltration",
+   "unit": "MB uploaded",
+   "value": 250,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 30 min",
+   "rule": "ares.data_exfiltration",
+   "unit": "MB uploaded",
+   "value": 500,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 30 min",
+   "rule": "ares.data_exfiltration",
+   "unit": "MB uploaded",
+   "value": 1000,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 30 min",
+   "rule": "ares.data_exfiltration",
+   "unit": "MB uploaded",
+   "value": 2000,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 30 min",
+   "rule": "ares.data_exfiltration",
+   "unit": "MB uploaded",
+   "value": 5000,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 2 GB",
+   "rule": "ares.data_exfiltration",
+   "unit": "spread over hours",
+   "value": 0.5,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 2 GB",
+   "rule": "ares.data_exfiltration",
+   "unit": "spread over hours",
+   "value": 1,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 2 GB",
+   "rule": "ares.data_exfiltration",
+   "unit": "spread over hours",
+   "value": 2,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 2 GB",
+   "rule": "ares.data_exfiltration",
+   "unit": "spread over hours",
+   "value": 4,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 2 GB",
+   "rule": "ares.data_exfiltration",
+   "unit": "spread over hours",
+   "value": 8,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 2 GB",
+   "rule": "ares.data_exfiltration",
+   "unit": "spread over hours",
+   "value": 12,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Exfiltration, 2 GB",
+   "rule": "ares.data_exfiltration",
+   "unit": "spread over hours",
+   "value": 24,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Suspicious port 4444",
+   "rule": "ares.suspicious_port",
+   "unit": "connections",
+   "value": 1,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Suspicious port 4444",
+   "rule": "ares.suspicious_port",
+   "unit": "connections",
+   "value": 2,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Suspicious port 4444",
+   "rule": "ares.suspicious_port",
+   "unit": "connections",
+   "value": 3,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Suspicious port 4444",
+   "rule": "ares.suspicious_port",
+   "unit": "connections",
+   "value": 5,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Suspicious port 4444",
+   "rule": "ares.suspicious_port",
+   "unit": "connections",
+   "value": 10,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Connection rate, 2 min",
+   "rule": "ares.connection_rate",
+   "unit": "connections per minute",
+   "value": 30,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": [
+    "ares.port_scan.horizontal"
+   ]
+  },
+  {
+   "attack": "Connection rate, 2 min",
+   "rule": "ares.connection_rate",
+   "unit": "connections per minute",
+   "value": 60,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": [
+    "ares.port_scan.horizontal"
+   ]
+  },
+  {
+   "attack": "Connection rate, 2 min",
+   "rule": "ares.connection_rate",
+   "unit": "connections per minute",
+   "value": 100,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": [
+    "ares.port_scan.horizontal"
+   ]
+  },
+  {
+   "attack": "Connection rate, 2 min",
+   "rule": "ares.connection_rate",
+   "unit": "connections per minute",
+   "value": 200,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": [
+    "ares.port_scan.horizontal"
+   ]
+  },
+  {
+   "attack": "Connection rate, 2 min",
+   "rule": "ares.connection_rate",
+   "unit": "connections per minute",
+   "value": 400,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Connection rate, 2 min",
+   "rule": "ares.connection_rate",
+   "unit": "connections per minute",
+   "value": 800,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "Connection rate, 2 min",
+   "rule": "ares.connection_rate",
+   "unit": "connections per minute",
+   "value": 1600,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "RDP guessing, flows only, 60 sessions",
+   "rule": "ares.brute_force.flow",
+   "unit": "sessions per minute",
+   "value": 0.5,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "RDP guessing, flows only, 60 sessions",
+   "rule": "ares.brute_force.flow",
+   "unit": "sessions per minute",
+   "value": 1,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "RDP guessing, flows only, 60 sessions",
+   "rule": "ares.brute_force.flow",
+   "unit": "sessions per minute",
+   "value": 2,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "RDP guessing, flows only, 60 sessions",
+   "rule": "ares.brute_force.flow",
+   "unit": "sessions per minute",
+   "value": 5,
+   "trials": 5,
+   "detected": 0,
+   "recall": 0,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "RDP guessing, flows only, 60 sessions",
+   "rule": "ares.brute_force.flow",
+   "unit": "sessions per minute",
+   "value": 10,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "RDP guessing, flows only, 60 sessions",
+   "rule": "ares.brute_force.flow",
+   "unit": "sessions per minute",
+   "value": 20,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  },
+  {
+   "attack": "RDP guessing, flows only, 60 sessions",
+   "rule": "ares.brute_force.flow",
+   "unit": "sessions per minute",
+   "value": 60,
+   "trials": 5,
+   "detected": 5,
+   "recall": 1,
+   "other_rules_on_misses": []
+  }
+ ]
+}
