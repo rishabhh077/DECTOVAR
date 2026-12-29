@@ -21,7 +21,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | doing: pcap to alerts works, D20 open; live capture and real Zeek output untested | pcap to alerts, end to end, without root | `sensor/` |
 | M14 | Dockerfiles for both apps, Compose (files only) | P2 | M1 E1 | todo | Files written and reviewed, marked **untested**. Nothing else depends on them | root |
 | M16 | Native setup: npm, venv and local PostgreSQL, without Docker | P1 | M1 | done: followed literally from a fresh clone on macOS at b9bcffb, journey passes; Linux untested | Documented commands go from a clean clone to a running API; the database is set by `DATABASE_URL` alone | `backend/` `.env.example` |
-| M15 | Throughput and latency benchmark | P2 | M6 | todo | Script writes the results file | `bench/` |
+| M15 | Throughput and latency benchmark | P2 | M6 | review (4aa9a17): `python -m dectovar.bench --yes` measured 6405.2 events/s, latency p50 269.5 / p95 316.2 ms (30/30 trials, under load) on Apple M2 8 GB, scratch schema | Script writes the results file | `bench/` |
 
 ## EREN
 
@@ -34,7 +34,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | E5 | Live Threat Monitor with run controls | P1 | E2 M7 M8 | done | Start a scenario, watch alerts arrive | `/live`; frame-batched, capped, pausable |
 | E6 | Network Activity with topology | P1 | E2 M9 | done; frame rate at 60 nodes not measured yet (A8) | 60 nodes stays smooth; has a table alternative | `/network`; graph and table views |
 | E7 | Incident list and investigation, alert evidence | P1 | E2 M6 | done | Evidence shows observed against threshold | |
-| E8 | Incident Response with approval | P1 | E2 M6 | doing | Says plainly that DECTOVAR executes nothing | |
+| E8 | Incident Response with approval | P1 | E2 M6 | review | Says plainly that DECTOVAR executes nothing | |
 | E9 | Reports and Analytics | P1 | E2 M9 M10 | done | Generate and download | |
 | E10 | Landing page | P1 | E1 | doing | Previews are the real UI, no invented customers or numbers | |
 | E11 | Threat Intelligence | P2 | E2 M11 | todo | `unavailable` and `no_match` look different | |
