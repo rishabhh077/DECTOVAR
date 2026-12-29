@@ -175,7 +175,7 @@ quick smoke check; A6 runs the same ten steps in the browser and does not replac
 
 ## 8. Contract gaps found while writing this (sent to LEVI)
 
-All 24 points are answered in contract v1.1 (commit 0c0564e); see `docs/qa/CONTRACT_REVIEW.md`.
+All 24 points are answered in contract v1.1 (commit 9482d22); see `docs/qa/CONTRACT_REVIEW.md`.
 
 ## 9. Exit criteria for release readiness (A10)
 

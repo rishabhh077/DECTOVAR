@@ -1,7 +1,7 @@
 # Contract v1 review (ARMIN, 2026-12-29)
 
 Gaps and contradictions found in `docs/CONTRACT.md` v1 while writing the test strategy.
-Each needs a decision by LEVI. "Proposal" is ARMIN's suggestion only. Status: all answered by LEVI in contract v1.1 (commit 0c0564e). ARMIN tests against v1.1.
+Each needs a decision by LEVI. "Proposal" is ARMIN's suggestion only. Status: all answered by LEVI in contract v1.1 (commit 9482d22). ARMIN tests against v1.1.
 
 ## High: affects correctness or security
 

@@ -75,7 +75,7 @@
     "A true positive needs the expected rule, the attacking source and time overlap within 120 s; see docs/qa/TEST_STRATEGY.md section 4.",
     "Detection latency was measured during a flat-out replay with batches of up to 1000 events, on a shared laptop: client wall clock from sending the batch that held the triggering event to receiving alert.created on the WebSocket, over matched alerts only. It includes upload, queueing and the other events in the batch, varies between runs, and is not the latency of a steady live feed.",
     "per_rule: tp = attack episodes matched by an alert of that rule; fn = undetected attack episodes whose first expected rule is that rule; fp = alerts of that rule charged as false positives.",
-    "End to end through /ingest on this machine: 70592 events in 9.0 s, one API worker, database dectovar_test, backend commit 48be229."
+    "End to end through /ingest on this machine: 70592 events in 9.0 s, one API worker, database dectovar_test, backend commit 8b46841."
   ],
   "latency_ms": {
     "p50": 104.6,

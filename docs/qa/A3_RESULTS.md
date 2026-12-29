@@ -1,7 +1,7 @@
 # A3 results: API contract, auth, roles, validation
 
 Run 2026-12-29 against ARMIN's instance: `127.0.0.1:8001`, database `dectovar_test`, `DEMO_MODE=true`,
-backend at commit c508d60. Command (from `qa/`, admin credentials in the environment):
+backend at commit 78fa99a. Command (from `qa/`, admin credentials in the environment):
 
     .venv/bin/pytest -q          # 10 failed, 261 passed, 63 skipped, 109 xfailed, 2 errors (26 s)
 
@@ -39,14 +39,14 @@ guessing and existing sessions keep working; A7 records it as an accepted risk.
 
 ## Detection, tuning only (not published)
 
-Seed 101 through `dectovar.orchestrator.offline.evaluate` at backend 414bc8d, scored by
+Seed 101 through `dectovar.orchestrator.offline.evaluate` at backend 3e969e0, scored by
 `qa/eval/offline.py`: precision 0.9091, recall 1.0, F1 0.9524, false positive rate 0.0652,
 tp 30 / fp 3 / tn 43 / fn 0. The 3 false positives are the three `benign_backup` episodes
 (`ares.data_exfiltration`). They are a fair false positive and the scenario stays as it is; the
 operator's remedy is the rule's allowlist. Same input twice and fully shuffled input give the same
 43 alerts. This is a tuning result only; published numbers come from seed 202 end to end.
 
-## M6 routes (backend c587bd5)
+## M6 routes (backend ffa1178)
 
 `qa/api/test_m6_live.py`: 63 of 63 pass (`.venv/bin/pytest -q api/test_m6_live.py`, about 90 s with the slow test).
 
@@ -66,7 +66,7 @@ operator's remedy is the rule's allowlist. Same input twice and fully shuffled i
 - `multi_stage` gives exactly one incident (`created_by: correlation`) holding all the run's alerts;
   `baseline` gives none.
 
-## Early A8: login and signed-in shell (API c587bd5, web b4a1ad3 on 3001)
+## Early A8: login and signed-in shell (API ffa1178, web 5fa1989 on 3001)
 
 `qa/e2e/test_login_shell.py`: 12 pass, 3 fail (`.venv/bin/pytest -q -p no:playwright e2e`, ~27 s, 3 identical runs).
 
@@ -82,7 +82,7 @@ operator's remedy is the rule's allowlist. Same input twice and fully shuffled i
 - Not tested here: the 4401 close code on deactivation (A4, on the socket itself); screen reader output;
   browsers other than Chromium.
 
-## A6 journey, steps 1-9 (API dba8362, web f913998, clean dectovar_test)
+## A6 journey, steps 1-9 (API 4959dfb, web 3868217, clean dectovar_test)
 
 `qa/e2e/test_journey.py` after `qa/e2e/reset_test_db.sh`: passes, about 36 s. 9 of 10 runs passed; the one
 failure printed a bare `assert (False)`, which points to the stored-note check reading the API before the
@@ -103,7 +103,7 @@ note was saved; that check now polls for 5 s and names what is missing. 3/3 sinc
 
 ## A6 journey, all ten steps (checkpoint 2)
 
-Final: **5 of 5 passed**, each from a freshly reset database. Web d2ef232 and API 33d7986, both built or
+Final: **5 of 5 passed**, each from a freshly reset database. Web 0af209a and API 948813e, both built or
 served from clean `git archive` exports, so no uncommitted change was included. Times per run were 41.1, 41.7,
 41.6, 41.2 and 40.8 s (`journey took`). Database at migration 0001, reset from the same export.
 
@@ -114,15 +114,15 @@ the note; the CSV and JSON contain the incident id, origin simulation and the no
 /reports with a simulation stamp.
 
 Earlier runs, for the record:
-- Steps 1-9 on web f913998: 9 of 10 runs passed. The one failure (a bare `assert (False)`) has no proven
+- Steps 1-9 on web 3868217: 9 of 10 runs passed. The one failure (a bare `assert (False)`) has no proven
   cause, most likely the stored-note check reading the API before the note was saved. After that check
   was made to wait up to 5 s, 3 of 3 passed.
-- Ten steps on web c51fac6: 5 of 5 passed, 37.8 to 39.5 s. The API was served from the working tree at 33d7986,
+- Ten steps on web afc751f: 5 of 5 passed, 37.8 to 39.5 s. The API was served from the working tree at 948813e,
   and the reset ran its migrations from there; the database ended at migration 0002, which was uncommitted
   (MIKASA's work in progress). That run therefore does **not** count as a committed-code result.
   `reset_test_db.sh` now takes a backend export directory to prevent this.
 
-## Reports (M10) and M9 totals (API ecc5e5c from a clean export, clean dectovar_test)
+## Reports (M10) and M9 totals (API acdbfe0 from a clean export, clean dectovar_test)
 
 `qa/api/test_reports_live.py`: 17 of 17 pass.
 - Invalid field combinations are 422 (9 cases); an unknown incident is refused. The summary defaults to 24h.
@@ -152,7 +152,7 @@ Earlier runs, for the record:
 - `/analytics/trends` severity sums and `/analytics/detections` per-rule alerts, resolved and
   false_positives (and the rate) equal `/alerts?window`.
 
-## Approval path in the browser (A6 step 9, web and API 47d58d7 from a clean export)
+## Approval path in the browser (A6 step 9, web and API 4bd752a from a clean export)
 
 `qa/e2e/test_approval.py`: 3 of 3 pass, about 12 s each, with three real accounts in separate browser contexts.
 - An analyst proposes a disruptive action through "Propose action" on the incident page, and gets no Approve button.
@@ -168,7 +168,7 @@ Earlier runs, for the record:
 - My first attempts failed on test bugs: a label that matched twice, reading the API before the dialog's
   request finished, and not choosing the queue a person would choose.
 
-## A4 WebSocket (API 47d58d7 from a clean export)
+## A4 WebSocket (API 4bd752a from a clean export)
 
 `qa/api/test_ws_live.py`: 20 of 20 pass (17 fast in about 41 s, plus 3 slow in about 117 s).
 - Tickets: none, made-up, reused (single use) and 31 s old are all refused; a ticket needs a session (401).
@@ -189,7 +189,7 @@ Earlier runs, for the record:
 
 ## A8 across all pages (2026-12-30)
 
-Commit a98ff52 (web and API from one clean `git archive` export, `qa/tools/clean_stack.sh`), Chromium headless
+Commit 9271f91 (web and API from one clean `git archive` export, `qa/tools/clean_stack.sh`), Chromium headless
 through Playwright, signed in as a fresh admin. Data: live traffic among 90 hosts and 30 external peers (so the
 topology is cut to 60 nodes), a port scan, a multi_stage run at 20x, its incident and a report.
 
@@ -203,9 +203,9 @@ Command: `qa/.venv/bin/pytest -q -p no:playwright qa/e2e/test_pages_a8.py -m "no
   - no console or page error;
   - 40 Tabs that never stay on one element, each focused element drawn with a ring or shadow.
 - 6 pages with `prefers-reduced-motion: reduce`: no animation longer than 50 ms, and none infinite.
-- The first run on a948ea7 found D29 (three sideways-scrolling regions a keyboard could not reach), D30 (landing
+- The first run on 2f5ca2b found D29 (three sideways-scrolling regions a keyboard could not reach), D30 (landing
   header overflow from 768 to 1000 px) and D31 (focus not visible on the Recharts charts and the landing module
-  rows). EREN fixed all three in a98ff52, and this run is the retest (51/51 at 360, 768 and 1280 px; 1920 px came later).
+  rows). EREN fixed all three in 9271f91, and this run is the retest (51/51 at 360, 768 and 1280 px; 1920 px came later).
 
 ### Topology frame rate at 60 nodes
 
@@ -230,8 +230,8 @@ Not tested in A8: browsers other than Chromium, screen-reader output, real GPU o
 
 ## A3 rerun on HEAD (2026-12-30)
 
-Commit c2e2ae1: API and web from one clean export, with a reset `dectovar_test` (`qa/tools/clean_stack.sh HEAD`).
-The product code is the same as a98ff52.
+Commit 99d7677: API and web from one clean export, with a reset `dectovar_test` (`qa/tools/clean_stack.sh HEAD`).
+The product code is the same as 9271f91.
 
 - **Role matrix updated.** The 67 routes in `qa/api/role_matrix.py` match the 67 operations in the served
   `/api/v1/openapi.json` exactly. Intel, analysis and reports are built, so the "not built" outcome is gone:
@@ -247,7 +247,7 @@ The product code is the same as a98ff52.
 
 ## A9 clean clone (2026-12-30)
 
-`git clone` of 7aeadd3 into a new directory (the product code is the same as a98ff52 and c2e2ae1). macOS,
+`git clone` of 385f11e into a new directory (the product code is the same as 9271f91 and 99d7677). macOS,
 Python 3.12.16, Node 26.13.0, PostgreSQL 16. The README was followed literally, with three deviations that
 ARMIN's limits require (port 8001/3001 and the `dectovar_test` database, never `dectovar`):
 
