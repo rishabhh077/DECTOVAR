@@ -305,3 +305,20 @@ def test_storage_failure_is_recorded_not_a_500(api: Api, feeds: dict[str, Any], 
     p = r.json()
     assert p["state"] == "error" and "storing the indicators failed" in p["last_error"]
     assert p["indicators"] is None and admin.get("/api/v1/intel/indicators").json()["total"] == 0
+
+
+def test_source_as_of_is_the_list_date_listed_or_not(api: Api, feeds: dict[str, Any]) -> None:
+    """D34 (EREN) / contract v1.14: `sources[].as_of` is the list's own date for a listed and an unlisted address
+    alike; it was our download time when unlisted, so an old list looked new. Feodo gives no date: download time."""
+    admin, _ = setup(api)
+    assert admin.post("/api/v1/intel/providers/spamhaus_drop/sync", headers=H).status_code == 200
+    feodo = admin.post("/api/v1/intel/providers/feodo_tracker/sync", headers=H).json()
+
+    def src(ip: str, pid: str) -> dict[str, Any]:
+        return {s["provider_id"]: s for s in admin.get(f"/api/v1/intel/ip/{ip}").json()["sources"]}[pid]
+
+    listed, unlisted = src("203.0.113.5", "spamhaus_drop"), src("203.0.113.200", "spamhaus_drop")
+    assert listed["listed"] is True and unlisted["listed"] is False
+    assert listed["as_of"] == unlisted["as_of"] == "2025-12-29T09:20:00.000Z"  # the DROP metadata timestamp
+    f = src("203.0.113.200", "feodo_tracker")
+    assert f["listed"] is False and f["as_of"] == feodo["data_as_of"] == feodo["last_success_at"]

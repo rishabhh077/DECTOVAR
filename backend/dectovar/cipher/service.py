@@ -214,14 +214,12 @@ async def ip_report(session: AsyncSession, ip: str) -> IpReport:
         have = row is not None and row.last_success_at is not None
         mine = [h for h in hits if h.provider_id == spec.id]
         as_of = None
-        if mine:
+        if have:  # D34 / contract v1.14: the list's own date, listed or not; the download time only without one
             as_of = (
                 await session.execute(
                     select(func.max(models.Indicator.as_of)).where(models.Indicator.provider_id == spec.id)
                 )
-            ).scalar_one_or_none()
-        elif have:
-            as_of = row.last_success_at  # type: ignore[union-attr]
+            ).scalar_one_or_none() or row.last_success_at  # type: ignore[union-attr]
         detail = None
         if mine:
             detail = "Matches " + ", ".join(sorted({h.value for h in mine}))
