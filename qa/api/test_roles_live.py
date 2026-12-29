@@ -1,7 +1,7 @@
 """A3: every route by every role, against the live API.
 
-A route that answers 501 where the role is allowed is reported as `not built` (xfail), never a pass.
-A 501 where the role must be refused is a failure: the role check has to run before the handler.
+Every route in the contract is built since M6-M9, so a 501 is now a failure for every role (it was an xfail,
+`not built`, while intel, analysis and reports were stubs). A 5xx of any kind is a failure.
 """
 
 from __future__ import annotations
@@ -73,8 +73,7 @@ def test_route_by_role(clients: dict[str, Api], method: str, path: str, access: 
     try:
         if want == "allow":
             assert got not in (401, 403), f"{role} refused on {method} {path}: {got} {r.text[:200]}"
-            if got == 501:
-                outcome = "not_built"
+            assert got < 500, f"{role} on {method} {path}: server error {got} {r.text[:200]}"
         else:
             assert got == want, f"{role} on {method} {path}: expected {want}, got {got} {r.text[:200]}"
     except AssertionError:
@@ -92,8 +91,6 @@ def test_route_by_role(clients: dict[str, Api], method: str, path: str, access: 
                 "outcome": outcome,
             }
         )
-    if outcome == "not_built":
-        pytest.xfail("not built yet (501)")
 
 
 def test_demo_sign_in_works(clients: dict[str, Api]) -> None:

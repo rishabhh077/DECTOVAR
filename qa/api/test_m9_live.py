@@ -174,5 +174,6 @@ def test_trends_and_detections_reconcile(data: Any, origin: str | None, window: 
         if triaged == 0:
             assert r["false_positive_rate"] is None
         else:
-            assert abs(r["false_positive_rate"] - r["false_positives"] / triaged) < 1e-6
+            # the API rounds rates to 4 decimals (0.4667 for 7/15): within half a unit of the 4th
+            assert abs(r["false_positive_rate"] - r["false_positives"] / triaged) <= 5e-5
     assert {r["rule_id"] for r in rules if r["alerts"]} == set(by_rule), "rules with alerts missing from detections"

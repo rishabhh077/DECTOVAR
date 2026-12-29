@@ -1,0 +1,29 @@
+{
+ "drawn": 60,
+ "transforms": [
+  "translate(538.665px, 276.672px) scale(0.554726)",
+  "translate(606.665px, 308.672px) scale(0.554726)",
+  "translate(283.296px, 203.562px) scale(0.965835)"
+ ],
+ "nodes": 60,
+ "edges": 225,
+ "idle": {
+  "fps": 60.0,
+  "p95_ms": 16.8,
+  "worst_ms": 16.8,
+  "frames": 180
+ },
+ "pan": {
+  "fps": 60.0,
+  "p95_ms": 16.8,
+  "worst_ms": 16.8,
+  "frames": 180
+ },
+ "after_zoom": {
+  "fps": 60.0,
+  "p95_ms": 16.8,
+  "worst_ms": 16.8,
+  "frames": 90
+ },
+ "note": "headless Chromium (rAF capped at 60 Hz), shared 8 GB laptop; requestAnimationFrame intervals"
+}
