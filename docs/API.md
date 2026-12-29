@@ -41,7 +41,7 @@ Logins are throttled per address and per account (`LOGIN_*` in `.env.example`). 
 * No automatic data retention: events, alerts and runs stay until deleted (runs via `DELETE /runs/{id}`).
 * The AbuseIPDB lookup is synchronous within `GET /intel/ip/{ip}` (cached for 24 hours) and bounded by
   `INTEL_HTTP_TIMEOUT_S`.
-* Docker files exist but are untested; see `docker-compose.yml`.
+* The API also runs in Docker; see [DOCKER.md](DOCKER.md).
 
 ## Command-line tools
 

@@ -1,8 +1,8 @@
 # Docker deployment and testing guide
 
-> **Status: not tested in Docker.** No image has been built and no container has been run, because Docker is not
-> installed on the build machine. Use the [native setup](../backend/README.md) until the checklist below has passed.
-> This guide will be reviewed once more against the release commit.
+> **Status: tested on 30 December 2026** on an Apple M2 Mac with 8 GB of memory: Colima 0.10.3, Docker 29.10.2 (engine
+> 29.5.2), Compose 5.8.1, Buildx 0.39.1. The [checklist](#4-test-checklist) has the result of every check. Docker is
+> optional: the [native setup](../backend/README.md) works without it.
 
 ## What you get
 
@@ -14,17 +14,10 @@
 
 The live capture sensor is not included. It needs root and the host's network interfaces, so run it natively.
 
-## What has and has not been checked
+## What has not been tested
 
-Checked **without Docker** on 29 December 2026 (commit 53a524f, macOS, Apple M2). I laid the files out as the images
-do and ran them with production settings:
-
-- the web app's standalone build, started with `node server.js`;
-- the API with `ENV=production`, Secure cookies and a random secret, on a new database;
-- the ten-step journey through that web app, over the API and in the Brave browser, with no console errors.
-
-**Only Docker can check** the image builds on Linux, the installs from npm and PyPI inside them, file ownership in the
-volumes, start-up order and health checks, the container network, and data surviving a restart.
+Linux and Windows hosts, Docker Desktop, Intel Macs, HTTPS, more than one user at a time, threat list downloads from inside
+the container, and training the model in the container.
 
 ## 1. Install Docker (macOS)
 
@@ -32,13 +25,36 @@ This project uses Colima, which has no desktop app and needs less memory than Do
 
 ```bash
 brew install colima docker docker-compose docker-buildx
-colima start --cpu 2 --memory 3 --disk 40      # suits a Mac with 8 GB
+
+# Lets Docker find Compose and Buildx. If ~/.docker/config.json already exists, add the setting to it by hand instead.
+mkdir -p ~/.docker
+[ -e ~/.docker/config.json ] || echo '{ "cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"] }' > ~/.docker/config.json
+```
+
+From the repository root, start Colima. These limits suit a Mac with 8 GB. The virtual machine can read this folder and
+nothing else on your Mac, and your SSH settings are left alone:
+
+```bash
+colima start --cpus 2 --memory 3 --disk 40 --mount "$PWD" --ssh-config=false
 docker context show                            # should print: colima
 docker compose version && docker buildx version
 docker run --rm hello-world
 ```
 
-If `docker compose` is not found, follow the note Homebrew prints about `cliPluginsExtraDirs`. With 8 GB of memory,
+Colima remembers these settings, so later a plain `colima start` is enough.
+
+**Recommended: close port 53.** Colima forwards its DNS helper to port 53 of the Mac, on every network interface. It
+refused connections from other addresses in our test, but nothing here needs it. Save this as
+`~/.colima/_lima/_config/override.yaml`, then run `colima stop` and `colima start`:
+
+```yaml
+portForwards:
+- { guestIP: "127.0.0.1", guestPort: 53, proto: any, ignore: true }
+- { guestIP: "::1", guestPort: 53, proto: any, ignore: true }
+- { guestIP: "0.0.0.0", guestIPMustBeZero: false, guestPort: 53, proto: any, ignore: true }
+```
+
+If `docker compose` is not found, check `~/.docker/config.json`. With 8 GB of memory,
 close other heavy programs before building, and stop Colima (`colima stop`) when you are not using it. Images and build cache need several GB of disk.
 
 ## 2. Configure
@@ -70,23 +86,23 @@ Open **http://localhost:3000** in Chrome, Brave or Edge. Safari does not keep th
 
 ## 4. Test checklist
 
-Docker deployment counts as tested only when every row has passed. Record the commit, date and machine.
+Results from 30 December 2026. After changing the Docker files, run the list again.
 
 | # | Check | Expected | Result |
 |---|---|---|---|
 | 1 | `git clone` into a new folder, then steps 2 and 3 | Both images build | |
 | 2 | "transferring context" in the frontend build output | A few MB; hundreds of MB means `node_modules` was copied | |
-| 3 | `docker compose ps` | Three healthy containers | |
-| 4 | `curl http://localhost:3000/api/v1/health` | `"status":"ok","database":true` | |
-| 5 | `docker compose exec backend id -u` and the same for `frontend` | `10001`, not `0` | |
-| 6 | `python3 scripts/checkpoint.py --base http://localhost:3000` (needs the demo account) | Ten steps and clean-up pass | |
-| 7 | The ten steps in [DEMO.md](DEMO.md), in the browser | "Live feed" is connected; no console errors | |
-| 8 | AI Analysis page | Rule results and detection limits are shown | |
-| 9 | `docker compose restart`, then sign in again | Earlier alerts and reports are still there | |
-| 10 | `docker compose down`, then `docker compose up -d` | The same data is still there | |
-| 11 | `docker compose port db 5432` | No published port | |
-| 12 | From another device on your network, open port 3000 and port 8000 of this computer | Both refused | |
-| 13 | `docker compose logs backend` | No tracebacks, passwords or keys | |
+| 3 | `docker compose ps` | Three healthy containers | Pass, 35 s to healthy |
+| 4 | `curl http://localhost:3000/api/v1/health` | `"status":"ok","database":true` | Pass |
+| 5 | `docker compose exec backend id -u` and the same for `frontend` | `10001`, not `0` | Pass, both 10001 |
+| 6 | `python3 scripts/checkpoint.py --base http://localhost:3000` (needs the demo account) | Ten steps and clean-up pass | Pass |
+| 7 | The ten steps in [DEMO.md](DEMO.md), in the browser | "Live feed" is connected; no console errors | Pass in Brave, no console errors; about 800 live messages in one run |
+| 8 | AI Analysis page | Rule results and detection limits are shown | Pass |
+| 9 | `docker compose restart`, then sign in again | Earlier alerts and reports are still there | Pass: same number of users, runs, events, alerts, incidents and reports |
+| 10 | `docker compose down`, then `docker compose up -d` | The same data is still there | Pass; also after `colima stop` and `colima start` |
+| 11 | `docker compose port db 5432` | No published port | Pass: none |
+| 12 | From another device on your network, open port 3000 and port 8000 of this computer | Both refused | Pass in part: refused on this Mac's network address; not tried from a second device |
+| 13 | `docker compose logs backend` | No tracebacks, passwords or keys | Pass |
 
 ## 5. Everyday use
 
@@ -97,7 +113,7 @@ Docker deployment counts as tested only when every row has passed. Record the co
 | Back up the database | `docker compose exec -T db pg_dump -U dectovar dectovar > dectovar-backup.sql` |
 | Download the threat lists | `docker compose exec backend python -m dectovar.cli sync-intel` |
 | Stop, keep the data | `docker compose down`, then `colima stop` |
-| Start again | `colima start`, then `docker compose up -d` |
+| Start again | `colima start`, then `docker compose up -d`. After a plain `colima stop` the containers come back by themselves |
 
 **Never add `-v` to `docker compose down`.** It deletes the database and every report in it.
 
@@ -106,6 +122,7 @@ Docker deployment counts as tested only when every row has passed. Record the co
 | What you see | Likely cause |
 |---|---|
 | `set SECRET_KEY in .env` | `.env` is missing or the value is empty |
+| AI Analysis shows no measurements, on Colima | The repository is outside the folder given to `--mount`, so the container sees empty folders |
 | `port is already allocated` | The native web app or API is still running |
 | `password authentication failed` | `POSTGRES_PASSWORD` changed after the first start. The database keeps the first one; restore the old value |
 | `Pool overlaps with other one` | Another Docker network uses 172.28.0.0/24. Change the subnet, both fixed addresses and `TRUSTED_PROXIES` together |

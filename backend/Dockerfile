@@ -1,4 +1,4 @@
-# Not tested: no image has been built yet (Docker is not installed on the build machine). See docker-compose.yml.
+# Built and run through docker-compose.yml; results in docs/DOCKER.md.
 # DECTOVAR API. Build context: backend/.
 FROM python:3.12-slim
 

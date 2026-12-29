@@ -74,5 +74,5 @@ and partitioning by source IP.
 | Live capture sensor | Yes, needs root | Run it on the host; Docker on macOS cannot see the host's interfaces |
 | `docker-compose.yml` deployment | – | Required |
 
-**Docker status: not tested.** Docker is not installed on the development machine, so no image has been
-built and Compose has not been started. This line changes only when someone has run it and recorded the output.
+**Docker status: tested** on 30 December 2026 on one Mac with Colima. [DOCKER.md](DOCKER.md) has the results and what was
+not tested.

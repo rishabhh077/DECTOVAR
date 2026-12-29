@@ -1,4 +1,4 @@
-# Not tested: no image has been built yet (Docker is not installed on the build machine). See docker-compose.yml.
+# Built and run through docker-compose.yml; results in docs/DOCKER.md.
 # DECTOVAR web app. Build context: frontend/ (compose sets it); this file lives outside frontend/ on purpose.
 # NEXT_PUBLIC_WS_URL is compiled into the browser code, so it is a build argument, not a runtime setting.
 
