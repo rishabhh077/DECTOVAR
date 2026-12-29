@@ -1,0 +1,89 @@
+# Not tested: no image has been built yet. Docker is not installed on the build machine, so nothing in this file
+# has been built or run. The supported, tested setup is native: see backend/README.md. Nothing depends on Docker.
+#
+# Intended use (from the repository root):
+#   cp .env.example .env          # then set SECRET_KEY and POSTGRES_PASSWORD (letters and digits only)
+#   docker compose up --build
+#   docker compose exec backend python -m dectovar.cli create-admin --email admin@example.test --name Admin
+#   docker compose exec backend python -m dectovar.cli seed-demo     # optional, needs DEMO_MODE=true
+# Web app: http://localhost:3000. The API is published on localhost:8000 because the browser opens the
+# WebSocket to it directly (NEXT_PUBLIC_WS_URL). Both ports listen on 127.0.0.1 only.
+#
+# Not here, by design: the live capture sensor (needs root and the host's interfaces; run it natively), and
+# PHANTOM training data (put the UNSW-NB15 CSVs in the dectovar_data volume under raw/unsw/ and run
+# `docker compose exec backend python -m dectovar.phantom.train`).
+
+name: dectovar
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: dectovar
+      POSTGRES_USER: dectovar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dectovar -d dectovar"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file: .env
+    environment:
+      # these override .env, which is written for a native setup
+      ENV: production
+      HOST: 0.0.0.0
+      PORT: "8000"
+      DATABASE_URL: postgresql+asyncpg://dectovar:${POSTGRES_PASSWORD}@db:5432/dectovar
+      DATABASE_SCHEMA: ""
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      # the web app's server forwards /api/* from inside this network
+      TRUSTED_PROXIES: 172.28.0.0/24
+    volumes:
+      - dectovar_data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      internal:
+        ipv4_address: 172.28.0.10
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/frontend.Dockerfile
+      args:
+        NEXT_PUBLIC_WS_URL: ws://localhost:8000/api/v1/ws
+    environment:
+      DECTOVAR_API_ORIGIN: http://backend:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      internal:
+        ipv4_address: 172.28.0.20
+    restart: unless-stopped
+
+networks:
+  internal:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  pgdata:
+  dectovar_data:

@@ -1,0 +1,12 @@
+# Not tested: no image has been built yet. BuildKit reads this file for docker/frontend.Dockerfile.
+node_modules/
+.next/
+.next-*/
+out/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+coverage/
+.env
+.env.*
