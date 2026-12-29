@@ -350,7 +350,7 @@ function Architecture() {
       <dl className="mt-14 grid gap-x-12 gap-y-6 text-[14px] leading-6 md:grid-cols-3">
         <div className="border-t border-line pt-4">
           <dt className="font-medium text-ink">Deterministic engine</dt>
-          <dd className="mt-1 text-ink-2">The rule engine is plain code with no I/O. The same events always give the same alerts.</dd>
+          <dd className="mt-1 text-ink-2">The rule engine is plain code with no I/O. The same events in the same order always give the same alerts.</dd>
         </div>
         <div className="border-t border-line pt-4">
           <dt className="font-medium text-ink">One worker, on purpose</dt>
