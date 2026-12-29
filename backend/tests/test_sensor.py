@@ -15,7 +15,7 @@ from tests.conftest import Api
 T0 = datetime.now(UTC).timestamp() - 120  # two minutes ago: inside the dashboard windows, not in the future
 
 
-def make_pcap(path: Path, *, scan_ports: int = 0) -> None:
+def make_pcap(path: Path, *, scan_ports: int = 0, sweep_hosts: int = 0, t0: float = T0) -> None:
     from scapy.layers.inet import ICMP, IP, TCP, UDP
     from scapy.layers.l2 import Ether
     from scapy.packet import Raw
@@ -25,7 +25,7 @@ def make_pcap(path: Path, *, scan_ports: int = 0) -> None:
 
     def add(t: float, p: Any) -> None:
         p = Ether() / p
-        p.time = T0 + t
+        p.time = t0 + t
         pk.append(p)
 
     c, s = "10.0.1.5", "10.0.0.10"
@@ -47,6 +47,9 @@ def make_pcap(path: Path, *, scan_ports: int = 0) -> None:
     # a vertical scan from outside: unanswered SYNs, S0
     for i in range(scan_ports):
         add(1.0 + i * 0.01, IP(src="198.51.100.9", dst=s) / TCP(sport=41000, dport=1 + i, flags="S"))
+    # a horizontal sweep from the same source: SSH on many hosts
+    for i in range(sweep_hosts):
+        add(2.0 + i * 0.01, IP(src="198.51.100.9", dst=f"10.0.2.{i + 1}") / TCP(sport=42000, dport=22, flags="S"))
     wrpcap(str(path), pk)
 
 
@@ -143,21 +146,43 @@ def test_sender_batches_and_retries() -> None:
     from dectovar.sensor.send import Sender, SendError
 
     calls: list[int] = []
+    ids: list[str] = []
     fail = {"n": 2}
 
-    def post(batch: list[dict[str, Any]]) -> tuple[int, dict[str, Any]]:
+    def post(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        ids.append(body["batch_id"])
         if fail["n"]:
             fail["n"] -= 1
             return 503, {}
-        calls.append(len(batch))
-        return 202, {"accepted": len(batch), "rejected": []}
+        calls.append(len(body["flows"]))
+        assert body["recording"] == {"id": "r", "name": "x.pcap"}
+        return 202, {"accepted": len(body["flows"]), "rejected": []}
 
-    s = Sender(post, backoff_s=0)
+    s = Sender(post, recording={"id": "r", "name": "x.pcap"}, backoff_s=0)
     s.add({"i": i} for i in range(2500))
     s.flush()
     assert calls == [1000, 1000, 500] and s.accepted == 2500
+    assert ids[0] == ids[1] == ids[2] and len(set(ids)) == 3  # a retry resends the same batch id
     with pytest.raises(SendError, match="401"):
         Sender(lambda b: (401, {}), backoff_s=0).add([{}] * 1000)
+
+
+def test_poster(api: Api) -> Any:
+    """`http_poster`, but through the test client: the same request bodies and headers."""
+
+    def poster(base: str, k: str, timeout_s: float = 20.0) -> Any:
+        c = api.new_client()
+
+        def post(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+            r = c.post("/api/v1/ingest", json=body, headers={"X-Sensor-Key": k})
+            return r.status_code, r.json()
+
+        return post
+
+    return poster
+
+
+test_poster.__test__ = False  # type: ignore[attr-defined]
 
 
 def test_pcap_to_alerts_end_to_end(api: Api, tmp_path: Path, monkeypatch: Any, capsys: Any) -> None:
@@ -170,14 +195,7 @@ def test_pcap_to_alerts_end_to_end(api: Api, tmp_path: Path, monkeypatch: Any, c
     key = api.sensor_key(admin)
     make_pcap(tmp_path / "scan.pcap", scan_ports=40)
 
-    def poster(base: str, k: str, timeout_s: float = 20.0) -> Any:  # the same request, through the test client
-        c = api.new_client()
-
-        def post(flows: list[dict[str, Any]]) -> tuple[int, dict[str, Any]]:
-            r = c.post("/api/v1/ingest", json={"flows": flows}, headers={"X-Sensor-Key": k})
-            return r.status_code, r.json()
-
-        return post
+    poster = test_poster(api)
 
     monkeypatch.setattr(send, "http_poster", poster)
     monkeypatch.setattr(cli, "http_poster", poster)
@@ -185,13 +203,17 @@ def test_pcap_to_alerts_end_to_end(api: Api, tmp_path: Path, monkeypatch: Any, c
     assert cli.main(["pcap", str(tmp_path / "scan.pcap")]) == 2  # no key: refused
     monkeypatch.setenv("DECTOVAR_SENSOR_KEY", key)
     assert cli.main(["pcap", str(tmp_path / "scan.pcap")]) == 0
-    assert "sent 44 flows in 1 batches: 44 accepted, 0 rejected" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "sent 44 flows in 1 batches: 44 accepted, 0 rejected" in out and "stored as recording 'scan.pcap'" in out
     alerts = admin.get("/api/v1/alerts?rule_id=ares.port_scan.vertical").json()["items"]
-    assert len(alerts) == 1 and alerts[0]["src_ip"] == "198.51.100.9" and alerts[0]["origin"] == "live"
+    assert len(alerts) == 1 and alerts[0]["src_ip"] == "198.51.100.9" and alerts[0]["origin"] == "replay"
     flows = admin.get("/api/v1/flows?window=15m&limit=200").json()
-    assert flows["total"] == 44 and all(f["sensor_id"] for f in flows["items"])
+    assert flows["total"] == 44 and all(f["origin"] == "replay" and f["run_id"] for f in flows["items"])
+    run = admin.get(f"/api/v1/runs/{alerts[0]['run_id']}").json()
+    assert run["scenario_id"] == "recording" and run["scenario_name"] == "scan.pcap" and run["kind"] == "replay"
+    assert run["status"] == "completed" and run["events_emitted"] == 44 and run["alerts_created"] == 1
     sensors = admin.get("/api/v1/sensors").json()["items"]
-    assert sensors[0]["state"] == "online"
+    assert sensors[0]["state"] == "never_seen"  # a recording does not make the sensor online
 
 
 def test_rebase_and_dry_run(tmp_path: Path, capsys: Any) -> None:
@@ -211,3 +233,91 @@ def test_rebase_and_dry_run(tmp_path: Path, capsys: Any) -> None:
     lines = capsys.readouterr().out.strip().splitlines()
     assert len(lines) == 4 and json.loads(lines[0])["protocol"] in ("tcp", "udp", "icmp")
     assert cli.main(["live", "--interface", "lo0"]) == 2  # no key; and nothing here ever runs as root
+
+
+def test_recording_is_replay_and_never_live(api: Api, tmp_path: Path, monkeypatch: Any, capsys: Any) -> None:
+    """D20 / contract v1.8: an old capture, rebased to now, is replay in flows, alerts, incidents and reports, never
+    merges with the same traffic sent live, and deletes without touching live data."""
+    import dectovar.sensor.__main__ as cli
+    from tests.conftest import H
+
+    api.make_user("admin@x.test", "admin")
+    admin = api.login("admin@x.test")
+    key = api.sensor_key(admin)
+    monkeypatch.setattr(cli, "http_poster", test_poster(api))
+    monkeypatch.setenv("DECTOVAR_SENSOR_KEY", key)
+    old = datetime(2024, 3, 1, 12, 0, tzinfo=UTC).timestamp()
+    make_pcap(tmp_path / "old.pcap", scan_ports=40, sweep_hosts=30, t0=old)
+    assert cli.main(["pcap", str(tmp_path / "old.pcap"), "--rebase"]) == 0
+    capsys.readouterr()
+
+    # the same traffic, live, from the same sensor (as live capture would send it)
+    from dectovar.sensor.flows import pcap_flows
+    from dectovar.sensor.send import Sender, capture_span, rebase
+
+    flows = list(pcap_flows(str(tmp_path / "old.pcap")))
+    first, end = capture_span(flows)
+    live = Sender(test_poster(api)("", key))
+    live.add(rebase(flows, first, end_ts=end))
+    live.flush()
+
+    a = admin.get("/api/v1/alerts?window=15m&limit=200").json()["items"]
+    by_origin: dict[str, set[str]] = {}
+    for x in a:
+        by_origin.setdefault(x["origin"], set()).add(x["rule_id"])
+    assert by_origin["replay"] == by_origin["live"] >= {"ares.port_scan.vertical", "ares.port_scan.horizontal"}
+    rid = next(x["run_id"] for x in a if x["origin"] == "replay")
+    assert all(x["run_id"] == rid for x in a if x["origin"] == "replay")
+    assert all(x["run_id"] is None for x in a if x["origin"] == "live")
+    incs = admin.get("/api/v1/incidents?limit=200").json()["items"]
+    assert {i["origin"] for i in incs} == {"replay", "live"}  # one each: never one incident mixing both
+    for i in incs:
+        members = admin.get(f"/api/v1/alerts?incident_id={i['id']}&limit=200").json()["items"]
+        assert {m["origin"] for m in members} == {i["origin"]}
+    rep = admin.post("/api/v1/reports", json={"kind": "summary", "origin": "replay", "window": "1h"}, headers=H)
+    assert rep.status_code == 201 and rep.json()["origins"] == ["replay"]
+    live_rep = admin.post("/api/v1/reports", json={"kind": "summary", "origin": "live", "window": "1h"}, headers=H)
+    assert live_rep.json()["origins"] == ["live"]
+
+    # delete the import: the live data stays
+    n_live = len([x for x in a if x["origin"] == "live"])
+    assert admin.delete(f"/api/v1/runs/{rid}", headers=H).status_code == 204
+    left = admin.get("/api/v1/alerts?window=15m&limit=200").json()["items"]
+    assert {x["origin"] for x in left} == {"live"} and len(left) == n_live
+    fl = admin.get("/api/v1/flows?window=15m&limit=1").json()["total"]
+    assert fl == len(flows)  # only the live copy remains
+    assert {i["origin"] for i in admin.get("/api/v1/incidents?limit=200").json()["items"]} == {"live"}
+
+
+def test_recording_ids_and_batch_ids(api: Api) -> None:
+    import uuid
+
+    from tests.test_ingest import flow
+
+    api.make_user("admin@x.test", "admin")
+    admin = api.login("admin@x.test")
+    k1, k2 = api.sensor_key(admin), api.sensor_key(admin)
+    c = api.new_client()
+    t0 = datetime.now(UTC) - __import__("datetime").timedelta(seconds=30)
+    rec = {"id": str(uuid.uuid4()), "name": "a.pcap"}
+    body = {"flows": [flow(i, t0) for i in range(5)], "recording": rec}
+    assert c.post("/api/v1/ingest", json=body, headers={"X-Sensor-Key": k1}).status_code == 202
+    # another sensor cannot add to (or take over) this import
+    r = c.post("/api/v1/ingest", json=body, headers={"X-Sensor-Key": k2})
+    assert r.status_code == 409
+    # a name with a path is refused (the importer sends the base name only)
+    bad = {**body, "recording": {"id": rec["id"], "name": "dir/a.pcap"}}
+    assert c.post("/api/v1/ingest", json=bad, headers={"X-Sensor-Key": k1}).status_code == 422
+    # a resent batch (same batch_id) is answered again, not stored twice
+    bid = str(uuid.uuid4())
+    b = {"flows": [flow(i, t0) for i in range(10, 17)], "recording": rec, "batch_id": bid}
+    r1 = c.post("/api/v1/ingest", json=b, headers={"X-Sensor-Key": k1}).json()
+    r2 = c.post("/api/v1/ingest", json=b, headers={"X-Sensor-Key": k1}).json()
+    assert r1 == r2 == {"accepted": 7, "rejected": []}
+    run = admin.get(f"/api/v1/runs/{rec['id']}").json()
+    assert run["events_emitted"] == 12
+    assert admin.get(f"/api/v1/flows?run_id={rec['id']}&window=15m").json()["total"] == 12
+    assert (
+        c.post("/api/v1/ingest", json={"flows": [], "batch_id": "nope"}, headers={"X-Sensor-Key": k1}).status_code
+        == 422
+    )

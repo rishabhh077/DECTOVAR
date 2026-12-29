@@ -157,6 +157,10 @@ class Run(Base):
     finished_at: Mapped[datetime | None] = tscol(nullable=True)
     started_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # recordings (contract v1.8): the sensor whose import created this replay run
+    sensor_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("sensors.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     started_by: Mapped[User | None] = relationship(lazy="joined")
 

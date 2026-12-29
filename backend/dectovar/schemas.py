@@ -226,9 +226,20 @@ class AuthIn(StrictIn):
     outcome: Literal["success", "failure"]
 
 
+class RecordingIn(StrictIn):
+    id: uuid.UUID = Field(description="chosen by the importer, the same for every batch of one import")
+    name: str = Field(min_length=1, max_length=120, description="the file's base name, not its path")
+
+
 class IngestIn(StrictIn):
     flows: list[FlowIn] | None = None
     auth_events: list[AuthIn] | None = None
+    recording: RecordingIn | None = Field(
+        default=None, description="pcap or Zeek import: stored as its own replay run, never as live (v1.8)"
+    )
+    batch_id: uuid.UUID | None = Field(
+        default=None, description="resending a batch with the same id returns the first answer; it is not stored twice"
+    )
 
 
 class IngestRejection(Schema):

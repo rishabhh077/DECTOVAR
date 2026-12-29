@@ -73,6 +73,7 @@ never runs as root. Create a key under Settings → Sensors (admin); it is shown
 export DECTOVAR_SENSOR_KEY='<the key>'      # read from the environment, never from the command line
 
 # A capture file: no privileges needed. Tested end to end (pcap → flows → /ingest → alerts).
+# Imports are recordings: their own replay run (origin "replay"), never live data; delete them like any run.
 .venv/bin/python -m dectovar.sensor pcap capture.pcap --rebase   # --rebase: the capture ends "now"
 
 # A Zeek conn.log, TSV or JSON lines. UNTESTED on real Zeek output: tested only on hand-written log lines.
@@ -82,7 +83,7 @@ export DECTOVAR_SENSOR_KEY='<the key>'      # read from the environment, never f
 .venv/bin/python -m dectovar.sensor --dry-run pcap capture.pcap | head
 
 # Live capture on an interface. UNTESTED: it needs root, which the build machine does not have. Run it yourself:
-sudo DECTOVAR_SENSOR_KEY="$DECTOVAR_SENSOR_KEY" .venv/bin/python -m dectovar.sensor live --interface en0
+sudo --preserve-env=DECTOVAR_SENSOR_KEY .venv/bin/python -m dectovar.sensor live --interface en0
 ```
 
 `--api http://127.0.0.1:8000` (or `DECTOVAR_API`) points at another API. Only capture traffic you are allowed to

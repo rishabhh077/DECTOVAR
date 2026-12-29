@@ -2,11 +2,14 @@
 
     python -m dectovar.sensor pcap  capture.pcap   [--rebase] [--api http://127.0.0.1:8000]
     python -m dectovar.sensor zeek  conn.log       [--rebase]
-    sudo ... python -m dectovar.sensor live --interface en0 [--filter "ip or ip6"]   (needs root; untested)
+    sudo --preserve-env=DECTOVAR_SENSOR_KEY python -m dectovar.sensor live --interface en0 [--filter "ip"]
+                                                          (needs root; UNTESTED)
 
 The sensor key is read from DECTOVAR_SENSOR_KEY (create one under Settings → Sensors, or POST /sensors), not from
 the command line, where other users could see it. --dry-run prints the flows as JSON lines instead of sending.
-Events keep their capture times; --rebase shifts them so the capture ends now, to land in the dashboard's windows.
+pcap and Zeek imports are recordings: stored as their own replay run (origin "replay"), never as live data, and
+deletable like any run. Only `live` sends live data. Events keep their capture times; --rebase shifts them so the
+capture ends now, to land in the dashboard's windows (the origin stays replay).
 """
 
 from __future__ import annotations
@@ -70,7 +73,11 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
-    sender = Sender(http_poster(a.api, key))
+    # pcap and Zeek files are recordings (origin replay, their own run); only live capture is live
+    from dectovar.sensor.send import new_recording
+
+    rec = None if a.cmd == "live" else new_recording(a.file)
+    sender = Sender(http_poster(a.api, key), recording=rec)
     try:
         if a.cmd == "live":
             from dectovar.sensor.live import NeedsRoot, run
@@ -97,6 +104,8 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"sent {sender.sent} flows in {sender.batches} batches: {sender.accepted} accepted, {sender.rejected} rejected"
     )
+    if rec is not None:
+        print(f"stored as recording {rec['name']!r} (replay run {rec['id']}); it never appears as live data")
     if sender.rejected and not a.rebase:
         print("some rows were rejected; times more than 5 minutes in the future are refused", file=sys.stderr)
     return 0

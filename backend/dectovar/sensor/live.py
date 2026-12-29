@@ -1,6 +1,7 @@
 """Live capture. Needs root (BPF devices on macOS), so it runs as its own process and never inside the API.
 
-    sudo DECTOVAR_SENSOR_KEY=... backend/.venv/bin/python -m dectovar.sensor live --interface en0
+    export DECTOVAR_SENSOR_KEY=...
+    sudo --preserve-env=DECTOVAR_SENSOR_KEY backend/.venv/bin/python -m dectovar.sensor live --interface en0
 
 UNTESTED in this project: building and running it needs root, which the build machine does not grant. The pcap
 path, which shares the flow tracker and the sender, is tested.
@@ -29,7 +30,7 @@ def run(interface: str, bpf: str | None, sender: Sender, *, sweep_s: float = 2.0
     if hasattr(os, "geteuid") and os.geteuid() != 0:
         raise NeedsRoot(
             "live capture needs root. Run it yourself, for example:\n"
-            "  sudo DECTOVAR_SENSOR_KEY=<key> backend/.venv/bin/python -m dectovar.sensor live "
+            "  sudo --preserve-env=DECTOVAR_SENSOR_KEY backend/.venv/bin/python -m dectovar.sensor live "
             f"--interface {interface}\n"
             "or capture with tcpdump and import the file: python -m dectovar.sensor pcap capture.pcap"
         )

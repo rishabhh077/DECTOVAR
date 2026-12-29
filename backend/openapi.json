@@ -518,7 +518,7 @@
           "telemetry"
         ],
         "summary": "Ingest",
-        "description": "Sensor ingest. At most 1000 rows in total. Rows are validated one by one: bad rows are listed in\n`rejected` and the rest are accepted. Events are always stored with `origin: \"live\"`.",
+        "description": "Sensor ingest. At most 1000 rows in total. Rows are validated one by one: bad rows are listed in\n`rejected` and the rest are accepted. Events are stored with `origin: \"live\"`, except a `recording`\n(an imported pcap or Zeek log), which becomes its own replay run with `origin: \"replay\"`. A recording id that\nbelongs to another sensor's import is 409.",
         "operationId": "ingest_api_v1_ingest_post",
         "parameters": [
           {
@@ -551,6 +551,16 @@
           },
           "401": {
             "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -12374,9 +12384,59 @@
             ],
             "default": null,
             "title": "Auth Events"
+          },
+          "recording": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordingIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "pcap or Zeek import: stored as its own replay run, never as live (v1.8)"
+          },
+          "batch_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "resending a batch with the same id returns the first answer; it is not stored twice",
+            "title": "Batch Id"
           }
         },
         "title": "IngestIn",
+        "type": "object"
+      },
+      "RecordingIn": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "chosen by the importer, the same for every batch of one import",
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "description": "the file's base name, not its path",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "RecordingIn",
         "type": "object"
       },
       "WsAction": {

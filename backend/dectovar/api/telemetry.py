@@ -37,7 +37,7 @@ INGEST_BODY = {
     "/ingest",
     status_code=202,
     response_model=IngestResult,
-    responses=responses(401, 413, 422, 429),
+    responses=responses(401, 409, 413, 422, 429),
     openapi_extra=INGEST_BODY,
 )
 async def ingest(
@@ -46,7 +46,9 @@ async def ingest(
     x_sensor_key: Annotated[str | None, Header(alias="X-Sensor-Key")] = None,
 ) -> IngestResult:
     """Sensor ingest. At most 1000 rows in total. Rows are validated one by one: bad rows are listed in
-    `rejected` and the rest are accepted. Events are always stored with `origin: "live"`."""
+    `rejected` and the rest are accepted. Events are stored with `origin: "live"`, except a `recording`
+    (an imported pcap or Zeek log), which becomes its own replay run with `origin: "replay"`. A recording id that
+    belongs to another sensor's import is 409."""
     return await ghost_ingest.handle_ingest(request, session, x_sensor_key)
 
 

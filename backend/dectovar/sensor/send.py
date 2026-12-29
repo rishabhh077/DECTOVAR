@@ -11,7 +11,7 @@ from typing import Any
 log = logging.getLogger("dectovar.sensor")
 
 BATCH = 1000  # the API's limit per request
-Post = Callable[[list[dict[str, Any]]], tuple[int, dict[str, Any]]]
+Post = Callable[[dict[str, Any]], tuple[int, dict[str, Any]]]  # the request body → (status, response body)
 
 
 class SendError(RuntimeError):
@@ -25,8 +25,8 @@ def http_poster(api: str, key: str, timeout_s: float = 20.0) -> Post:
         base_url=api.rstrip("/"), timeout=timeout_s, headers={"X-Sensor-Key": key, "User-Agent": "dectovar-sensor/1.0"}
     )
 
-    def post(flows: list[dict[str, Any]]) -> tuple[int, dict[str, Any]]:
-        r = client.post("/api/v1/ingest", json={"flows": flows})
+    def post(body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+        r = client.post("/api/v1/ingest", json=body)
         try:
             body = r.json()
         except ValueError:
@@ -36,9 +36,23 @@ def http_poster(api: str, key: str, timeout_s: float = 20.0) -> Post:
     return post
 
 
+def new_recording(path: str) -> dict[str, str]:
+    """A pcap or Zeek import is a recording (contract v1.8): one id for the whole import, the base name only."""
+    import os
+    import uuid
+
+    return {"id": str(uuid.uuid4()), "name": os.path.basename(path)[:120] or "recording"}
+
+
 class Sender:
-    def __init__(self, post: Post, *, retries: int = 5, backoff_s: float = 1.0) -> None:
+    """Batches of at most 1000. Each batch has its own `batch_id`, reused on retry, so a request that timed out
+    after the server stored it is not stored twice. `recording` is sent with every batch of an import."""
+
+    def __init__(
+        self, post: Post, *, recording: dict[str, str] | None = None, retries: int = 5, backoff_s: float = 1.0
+    ) -> None:
         self.post, self.retries, self.backoff_s = post, retries, backoff_s
+        self.recording = recording
         self.sent = self.accepted = self.rejected = self.batches = 0
         self.buf: list[dict[str, Any]] = []
 
@@ -54,10 +68,15 @@ class Sender:
             self._send(batch)
 
     def _send(self, batch: list[dict[str, Any]]) -> None:
+        import uuid
+
+        req: dict[str, Any] = {"flows": batch, "batch_id": str(uuid.uuid4())}
+        if self.recording is not None:
+            req["recording"] = self.recording
         delay = self.backoff_s
         for attempt in range(self.retries + 1):
             try:
-                status, body = self.post(batch)
+                status, body = self.post(req)
             except Exception as e:  # noqa: BLE001 - connection errors are retried
                 status, body = 0, {"error": {"message": f"{type(e).__name__}: {e}"}}
             if status == 202:
@@ -72,7 +91,7 @@ class Sender:
             msg = (body.get("error") or {}).get("message", "") if isinstance(body, dict) else ""
             if status == 401:
                 raise SendError("the API refused the sensor key (401). Check DECTOVAR_SENSOR_KEY.")
-            if status in (400, 403, 404, 413, 422):
+            if status in (400, 403, 404, 409, 413, 422):
                 raise SendError(f"the API rejected the batch ({status}): {msg}")
             if attempt == self.retries:
                 raise SendError(f"giving up after {self.retries + 1} attempts ({status or 'no connection'}): {msg}")
