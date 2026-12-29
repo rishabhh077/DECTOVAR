@@ -151,3 +151,19 @@ Earlier runs, for the record:
 - Topology: at most 60 nodes, every edge refers to a node, edge flows never exceed flows.
 - `/analytics/trends` severity sums and `/analytics/detections` per-rule alerts, resolved and
   false_positives (and the rate) equal `/alerts?window`.
+
+## Approval path in the browser (A6 step 9, web and API 47d58d7 from a clean export)
+
+`qa/e2e/test_approval.py`: 3 of 3 pass, about 12 s each, with three real accounts in separate browser contexts.
+- An analyst proposes a disruptive action through "Propose action" on the incident page, and gets no Approve button.
+- An admin proposes a disruptive action: no Approve button, the reason is shown, and Reject is still
+  offered. `POST /actions/{id}/decision` with their own token gives 403. They can still approve someone
+  else's action.
+- A second admin approves both through the dialog, which says DECTOVAR will not do it itself.
+  `decided_by` is that admin.
+- The analyst opens the "To carry out" queue and uses "Mark as carried out". The status becomes completed,
+  `execution: manual` and `completed_at` are set, and the action moves to "Carried out", whose history
+  shows the proposer and the approver.
+- The incident timeline has every action entry, and there were no console errors.
+- My first attempts failed on test bugs: a label that matched twice, reading the API before the dialog's
+  request finished, and not choosing the queue a person would choose.
