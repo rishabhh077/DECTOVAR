@@ -31,3 +31,6 @@ backend/reports_out/
 !qa/fixtures/*.pcap
 *.log
 .claude/settings.local.json
+# design tool cache (surface briefs are kept)
+.impeccable/hook.cache.json
+.impeccable/questions/
