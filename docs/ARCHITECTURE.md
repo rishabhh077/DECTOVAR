@@ -6,7 +6,7 @@ Owner: LEVI. Change it by proposing to LEVI, not by editing it in passing.
 
 ```
  packet source                 backend (FastAPI, one process)                       browser
-┌───────────────┐   HTTPS    ┌───────────────────────────────────────────┐        ┌────────────┐
+┌───────────────┐   HTTP(S)  ┌───────────────────────────────────────────┐        ┌────────────┐
 │ sensor        │  X-Sensor  │ GHOST ingest → validate → normalise       │  REST  │ Next.js    │
 │  scapy live   ├──────────► │   │                                       │◄──────►│ (proxies   │
 │  pcap file    │   -Key     │   ├─► persist batch ─────► PostgreSQL     │  /api  │  /api/*)   │
@@ -57,7 +57,7 @@ Nothing downstream of ingest may special-case them, other than carrying `origin`
 
 | Service | Dev | Notes |
 |---|---|---|
-| web | `127.0.0.1:3000` | Next.js; rewrites `/api/*` to the API so cookies are same-origin |
+| web | `127.0.0.1:3000` | Next.js; `src/proxy.ts` forwards `/api/*` to the API so cookies are same-origin |
 | api | `127.0.0.1:8000` | Uvicorn, **one worker** (engine windows and the WS hub are in memory) |
 | db | `127.0.0.1:5432` | PostgreSQL 16; databases `dectovar` and `dectovar_test` |
 

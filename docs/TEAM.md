@@ -4,7 +4,7 @@
 |---|---|---|
 | LEVI | CEO, architecture, integration | `docs/*.md` except those below, `README.md`, `.gitignore`, `scripts/` |
 | MIKASA | Engine and API | `backend/` except `backend/tests/qa/`, `docker-compose.yml`, `.env.example`, `docs/{API,DATABASE,DETECTION,ML}.md` |
-| EREN | UI | `frontend/`, `PRODUCT.md`, `DESIGN.md` |
+| EREN | UI | `frontend/`, `PRODUCT.md`, `DESIGN.md`, `.impeccable/surfaces/` |
 | ARMIN | QA | `qa/`, `docs/qa/`, `backend/tests/qa/` |
 
 1. All four share this working tree. Do not switch branches, stash, reset, or run `git add -A` / `git add .`.

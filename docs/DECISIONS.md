@@ -12,3 +12,4 @@
 | 8 | No LLM in "AI Analysis" | The page shows model scores and feature attributions. Calling a template "AI" would be a false claim |
 | 9 | Intelligence starts from keyless public blocklists; keyed lookups are optional | Works on first run, and no address leaves the machine unless a key is configured |
 | 10 | Native local services are the supported way to run and test. Docker is packaging only and is not installed during development (user decision, 2026-12-29) | 8 GB machine with four agents. No feature, test or script may depend on Docker |
+| 11 | The web app strips client-supplied forwarding headers unless `DECTOVAR_TRUST_FORWARDED=1` | Next passes them through unchanged, so they can be forged. Cost: without a reverse proxy, all browsers share the 20-per-IP login limit, so 20 failures block web sign-in for up to 15 minutes. Acceptable on loopback; a deployment needs a reverse proxy that sets the header |

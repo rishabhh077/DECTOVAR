@@ -27,8 +27,8 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 
 | ID | Task | Pri | Needs | Status | Acceptance | Files |
 |---|---|---|---|---|---|---|
-| E1 | Next.js skeleton, tokens, type, core components, `DESIGN.md` | P1 | – | doing | Builds under `strict` | `frontend/` |
-| E2 | API client, auth flow, WebSocket client with resync | P1 | M2 M3 | todo | Handles 401 refresh, reconnect and `seq` gaps | `lib/` |
+| E1 | Next.js skeleton, tokens, type, core components, `DESIGN.md` | P1 | – | done | Builds under `strict` | `frontend/` |
+| E2 | API client, auth flow, WebSocket client with resync | P1 | M2 M3 | doing | Handles 401 refresh, reconnect and `seq` gaps | `lib/` |
 | E3 | App shell, login, demo entry, page transitions | P1 | E1 | doing | Keyboard usable; works at 360 px | `app/` |
 | E4 | Command Centre | P1 | E2 M9 | todo | Real data; origin labelled | |
 | E5 | Live Threat Monitor with run controls | P1 | E2 M7 M8 | todo | Start a scenario, watch alerts arrive | |
