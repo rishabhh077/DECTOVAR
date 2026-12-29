@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowRight, Ban, Check, FlaskConical } from "lucide-react";
 import type { ReactNode } from "react";
 import { LogoMark, Wordmark } from "@/components/brand/logo";
-import { ObservationTable, RiskBreakdown } from "@/components/evidence/observations";
 import { ButtonLink } from "@/components/ui/button";
 import { Exhibit } from "@/components/ui/exhibit";
 import { OriginBand, OriginStamp } from "@/components/ui/origin";
@@ -14,6 +13,7 @@ import { Pipeline } from "./pipeline";
 
 const NAV = [
   { href: "#modules", label: "Modules" },
+  { href: "#interface", label: "Interface" },
   { href: "#how", label: "How it works" },
   { href: "#architecture", label: "Architecture" },
   { href: "#trust", label: "Security" },
@@ -24,6 +24,72 @@ function Section({ id, children, className }: { id: string; children: ReactNode;
     <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-20 ${className ?? ""}`}>
       <div className="mx-auto max-w-[1240px] px-5 sm:px-8">{children}</div>
     </section>
+  );
+}
+
+/** Captured from the running app (demo account, a Multi-stage simulation run, 29 Dec 2026, build 3208df8). */
+const SHOTS = {
+  command: { src: "command-centre", w: 2160, h: 1350, alt: "The Command Centre: security posture 88 of 100 for simulation data, open alerts by severity and alerts over time, under a band saying the view contains no live traffic." },
+  investigation: { src: "investigation", w: 2160, h: 1350, alt: "Incident INC-0008, stamped SIMULATION: a template summary of six alerts from 198.51.100.66 against 10.42.0.10, why they were grouped, and the attack progression timeline." },
+  evidence: { src: "evidence", w: 2160, h: 1350, alt: "A data exfiltration alert, stamped SIMULATION: 650.3 MB sent against a 200 MB threshold, marked Crossed, with the risk score broken into its reasons and the rule's recommendations." },
+  topology: { src: "topology", w: 1692, h: 983, alt: "Network topology: internal hosts and external addresses, with the alerting links from 10.42.0.10 to 198.51.100.66 drawn in their severity." },
+} as const;
+
+function Shot({ shot, eager, sizes, className }: { shot: (typeof SHOTS)[keyof typeof SHOTS]; eager?: boolean; sizes: string; className?: string }) {
+  return (
+    <a href={`/screens/${shot.src}.jpg`} className="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--dv-line-focus)]">
+    {/* Plain <img>: the files are pre-sized JPEGs in public/screens, so no runtime optimiser is needed. */}
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img
+      src={`/screens/${shot.src}.jpg`}
+      srcSet={`/screens/${shot.src}-1080.jpg 1080w, /screens/${shot.src}.jpg ${shot.w}w`}
+      sizes={sizes}
+      width={shot.w}
+      height={shot.h}
+      alt={shot.alt}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      className={`block h-auto w-full rounded-md border border-line-strong transition-[border-color] group-hover:border-[oklch(0.76_0.15_162/0.5)] ${className ?? ""}`}
+    />
+    <span className="sr-only"> (opens the full-size screenshot)</span>
+    </a>
+  );
+}
+
+function ShotCaption({ mark, children }: { mark: string; children: ReactNode }) {
+  return (
+    <figcaption className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] text-ink-3">
+      <Exhibit mark={mark} source="screenshot of the running app" />
+      <OriginStamp origin="simulation" size="xs" />
+      <span>{children}</span>
+    </figcaption>
+  );
+}
+
+function Interface() {
+  return (
+    <Section id="interface" className="py-20 sm:py-24">
+      <SectionHead id="interface" title="The interface, as it runs">
+        <p>
+          Screenshots of DECTOVAR during a built-in Multi-stage simulation: a scan, a brute force, a login and an upload from
+          one external address. Every screen says the data is simulated, because it is.
+        </p>
+      </SectionHead>
+      <figure className="mt-12">
+        <Shot shot={SHOTS.command} sizes="(min-width: 1280px) 1180px, 100vw" />
+        <ShotCaption mark="EXHIBIT C">Command Centre, posture shown for one origin at a time.</ShotCaption>
+      </figure>
+      <div className="mt-12 grid gap-10 lg:grid-cols-2">
+        <figure>
+          <Shot shot={SHOTS.investigation} sizes="(min-width: 1024px) 580px, 100vw" />
+          <ShotCaption mark="EXHIBIT D">Incident investigation: six alerts, grouped, with the reason.</ShotCaption>
+        </figure>
+        <figure>
+          <Shot shot={SHOTS.topology} sizes="(min-width: 1024px) 580px, 100vw" />
+          <ShotCaption mark="EXHIBIT E">Topology: the alerting links in their severity.</ShotCaption>
+        </figure>
+      </div>
+    </Section>
   );
 }
 
@@ -76,7 +142,7 @@ function Hero() {
           </h1>
           <p className="mt-6 max-w-[46ch] text-[17px] leading-7 text-ink-2">
             DECTOVAR reads flow and authentication telemetry, raises alerts that carry their own evidence, groups them
-            into incidents, and records the response your team approves.
+            into incidents, and records the response your team approves. DECTOVAR recommends; people act.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <ButtonLink href="/login" variant="primary" size="lg" icon={<FlaskConical className="size-4" aria-hidden />}>
@@ -103,7 +169,7 @@ const STEPS = [
   },
   {
     title: "Watch detections arrive",
-    body: "Rules, the anomaly model and indicator matching inspect every event. Alerts reach the Live Threat Monitor as they are raised.",
+    body: "Rules and indicator matching inspect every event, and so does the anomaly model once it has been trained. Alerts reach the Live Threat Monitor as they are raised.",
   },
   {
     title: "Investigate the incident",
@@ -159,42 +225,8 @@ function Evidence() {
           </SectionHead>
         </div>
         <figure className="lg:col-span-7">
-          <div className="rounded-lg border border-line bg-panel p-5 shadow-panel sm:p-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <SeverityBadge severity="high" />
-              <OriginStamp origin="simulation" />
-              <span className="ml-auto font-mono text-[12px] text-ink-3">ares.port_scan.vertical</span>
-            </div>
-            <p className="mt-3 font-display text-[18px] font-semibold tracking-[-0.01em] text-ink">Vertical port scan against 10.0.4.12</p>
-            <p className="mt-1 font-mono text-[12.5px] text-ink-3">203.0.113.7 → 10.0.4.12</p>
-            <div className="mt-6 grid gap-8 md:grid-cols-[1.35fr_1fr]">
-              <div>
-                <p className="mb-2 text-[12.5px] font-medium text-ink-3">Observed against threshold</p>
-                <ObservationTable
-                  observations={[
-                    { key: "ports", label: "Distinct ports", observed: 214, threshold: 100, unit: null },
-                    { key: "window", label: "Window", observed: 60, threshold: null, unit: "s" },
-                    { key: "rejected", label: "Rejected connections", observed: "94%", threshold: null, unit: null },
-                  ]}
-                />
-              </div>
-              <div>
-                <p className="mb-2 text-[12.5px] font-medium text-ink-3">Why the risk score is what it is</p>
-                <RiskBreakdown
-                  score={72}
-                  factors={[
-                    { label: "Rule base severity", points: 40 },
-                    { label: "Target criticality", points: 20 },
-                    { label: "Source is external", points: 12 },
-                  ]}
-                />
-              </div>
-            </div>
-          </div>
-          <figcaption className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] text-ink-3">
-            <Exhibit mark="EXHIBIT B" source="live render of the alert evidence component" />
-            <span>Sample values, not a real detection.</span>
-          </figcaption>
+          <Shot shot={SHOTS.evidence} sizes="(min-width: 1024px) 680px, 100vw" />
+          <ShotCaption mark="EXHIBIT B">A real alert from the simulation run: observed against threshold, and the reasons behind its risk score.</ShotCaption>
         </figure>
       </div>
     </Section>
@@ -236,7 +268,7 @@ function Origins() {
             </div>
           </div>
           <figcaption className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] text-ink-3">
-            <Exhibit mark="EXHIBIT C" source="live render of DECTOVAR components" />
+            <Exhibit mark="EXHIBIT F" source="live render of DECTOVAR components" />
             <span>The count in the band is a sample.</span>
           </figcaption>
         </figure>
@@ -326,7 +358,7 @@ function Architecture() {
         </div>
         <div className="border-t border-line pt-4">
           <dt className="font-medium text-ink">Evaluated, not asserted</dt>
-          <dd className="mt-1 text-ink-2">Detection and model figures are read from files that evaluation scripts write. None are typed in by hand.</dd>
+          <dd className="mt-1 text-ink-2">Detection figures are read from files that evaluation scripts write, measured on synthetic traffic and shown with their limitations. None are typed in by hand.</dd>
         </div>
       </dl>
     </Section>
@@ -339,7 +371,7 @@ const REFUSALS: [string, string][] = [
   ["Let a simulation pass for live traffic.", "Every non-live row, chart and report section carries its origin."],
   ["Send internal addresses to third parties.", "Lookups go out only for external addresses, and only when a provider key is configured."],
   ["Send packets during a simulation.", "Scenarios write events into the pipeline. External addresses come from documentation ranges."],
-  ["Dress a template up as a language model.", "Incident summaries are templates over stored evidence, labelled as such. The analysis page shows model scores and limits."],
+  ["Dress a template up as a language model.", "Incident summaries are templates over stored evidence, labelled as such. The anomaly model needs training before it scores anything, and the analysis page says so."],
 ];
 
 const CONTROLS = [
@@ -471,6 +503,7 @@ export function Landing() {
           </div>
         </Section>
         <Evidence />
+        <Interface />
         <HowItWorks />
         <Architecture />
         <Origins />
