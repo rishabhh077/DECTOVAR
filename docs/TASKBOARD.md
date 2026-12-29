@@ -31,11 +31,11 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | E2 | API client, auth flow, WebSocket client with resync | P1 | M2 M3 | done | Handles 401 refresh, reconnect and `seq` gaps | `lib/` |
 | E3 | App shell, login, demo entry, page transitions | P1 | E1 | review | Keyboard usable; works at 360 px | `app/` |
 | E4 | Command Centre | P1 | E2 M9 | done | Real data; origin labelled | |
-| E5 | Live Threat Monitor with run controls | P1 | E2 M7 M8 | done, except D12 | Start a scenario, watch alerts arrive | `/live`; frame-batched, capped, pausable |
+| E5 | Live Threat Monitor with run controls | P1 | E2 M7 M8 | done | Start a scenario, watch alerts arrive | `/live`; frame-batched, capped, pausable |
 | E6 | Network Activity with topology | P1 | E2 M9 | done; frame rate at 60 nodes not measured yet (A8) | 60 nodes stays smooth; has a table alternative | `/network`; graph and table views |
-| E7 | Incident list and investigation, alert evidence | P1 | E2 M6 | done, except D17 and D18 | Evidence shows observed against threshold | |
-| E8 | Incident Response with approval | P1 | E2 M6 | todo | Says plainly that DECTOVAR executes nothing | |
-| E9 | Reports and Analytics | P1 | E2 M9 M10 | done, except D19 | Generate and download | |
+| E7 | Incident list and investigation, alert evidence | P1 | E2 M6 | done | Evidence shows observed against threshold | |
+| E8 | Incident Response with approval | P1 | E2 M6 | doing | Says plainly that DECTOVAR executes nothing | |
+| E9 | Reports and Analytics | P1 | E2 M9 M10 | done | Generate and download | |
 | E10 | Landing page | P1 | E1 | doing | Previews are the real UI, no invented customers or numbers | |
 | E11 | Threat Intelligence | P2 | E2 M11 | todo | `unavailable` and `no_match` look different | |
 | E12 | AI Analysis | P2 | E2 M12 | todo | Shows evaluation limits; handles `not_trained` | |
@@ -87,12 +87,12 @@ ARMIN adds rows. The owner fixes, ARMIN retests and closes.
 | D9 | medium | MIKASA | `engine.py:279` passes source and destination to the allowlist, so allowlisting a host also hides attacks against it. Contract v1.3 defines the direction | done (ARMIN retest on 015bc5d: `backend/tests/qa/test_d9_allowlist.py` 7/7 pass; on 460d13d 3 fail exactly at the bug and both exceptions) |
 | D10 | high | MIKASA | A summary report can show simulated incidents while stating `origins: []` and "This report contains no events": `origins` counts flows, sign-ins and alerts in the window, but incidents are listed by `updated_at`. Repro: age all events and alerts by 3 days, update an incident today, `POST /reports {"kind":"summary","window":"24h"}` | done (LEVI retest on 3d67587: aged repro now gives origins [simulation] and the simulated statement) |
 | D11 | medium | MIKASA | A summary report cuts high and critical alerts at 50 and incidents at 25 without saying so. Repro: 210 such alerts in the window, 50 listed, no total next to the list | done (LEVI retest on 3d67587: 50 of 210 stated in content and CSV) |
-| D12 | medium | EREN | `/live` at 1440 px: the flow stream table is wider than its panel, so the origin stamp in the last column is cut off to a sliver. The stamp must be visible without scrolling sideways | open |
-| D13 | medium | EREN | The top bar is see-through while scrolling: on `/live` the run panel's text shows through behind "Demo account" and the account menu, and both become hard to read | open |
+| D12 | medium | EREN | `/live` at 1440 px: the flow stream table is wider than its panel, so the origin stamp in the last column is cut off to a sliver. The stamp must be visible without scrolling sideways | done (LEVI retest in Brave on d2ef232) |
+| D13 | medium | EREN | The top bar is see-through while scrolling: on `/live` the run panel's text shows through behind "Demo account" and the account menu, and both become hard to read | done (LEVI retest in Brave on d2ef232) |
 | D14 | low | EREN | `topology.tsx:250` hides the React Flow attribution; its authors ask that only paying subscribers do that, and the console says so. Show it | done (shown on /network, checked by LEVI on c51fac6) |
 | D15 | medium | EREN | Shell text in `ink-4` has a contrast of 3.37:1 against the 4.5:1 minimum, 11 nodes on `/command` (ARMIN, `qa/e2e/test_login_shell.py`; first reported as D14) | done (ARMIN retest on web f913998: `qa/e2e` 15/15, shell axe clean at 360/768/1280 px) |
 | D16 | low | EREN | The account button's accessible name does not contain its visible initials (ARMIN; first reported as D15) | done (ARMIN retest on web f913998: `qa/e2e` 15/15, shell axe clean at 360/768/1280 px) |
-| D17 | medium | EREN | The incident and alert lists default to the last 7 days, so older open work is hidden. The contract gives these lists no default window for that reason. Add "All time" and make it the default | open |
-| D18 | low | EREN | Alert evidence says a feature's contribution is "how much it pushed the anomaly score". Contract v1.7: it is the feature's share of the distance from normal traffic, not the model's reasoning | open |
-| D19 | medium | EREN | Toasts are see-through and stack up over the page: after three downloads they cover the "Create report" button on `/reports` for several seconds, and the text behind shows through | open |
+| D17 | medium | EREN | The incident and alert lists default to the last 7 days, so older open work is hidden. The contract gives these lists no default window for that reason. Add "All time" and make it the default | done (LEVI retest in Brave on d2ef232) |
+| D18 | low | EREN | Alert evidence says a feature's contribution is "how much it pushed the anomaly score". Contract v1.7: it is the feature's share of the distance from normal traffic, not the model's reasoning | done (LEVI read the new text in d2ef232; not seen on screen, there is no trained model) |
+| D19 | medium | EREN | Toasts are see-through and stack up over the page: after three downloads they cover the "Create report" button on `/reports` for several seconds, and the text behind shows through | done (LEVI retest in Brave on d2ef232) |
 | D20 | high | MIKASA | Importing a pcap file or a Zeek log stores its events and alerts as `origin: live`, and `--rebase` moves their times to now, so an old recording appears as a live attack. `tests/test_sensor.py:190` expects `live`. Contract v1.8 defines recordings as `replay` | open (LEVI, from the code and test at 33d7986) |
