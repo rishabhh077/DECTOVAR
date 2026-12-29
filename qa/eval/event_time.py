@@ -9,6 +9,8 @@ batches it; the shuffled pass shuffles events inside each 30 s bucket of event t
 250, cut without regard to time, so events reach the API out of order within and across batches.
 The passes are shifted to two separate time ranges in the past, so their alerts can be told apart by time.
 Writes results/event-time.json. Exit 1 on any difference.
+`--no-shuffle` is P-2 (deterministic engine): the same events in the same batches, twice;
+writes results/determinism.json.
 """
 
 from __future__ import annotations
@@ -58,6 +60,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--data", type=Path, required=True)
     p.add_argument("--bucket-s", type=float, default=30.0)
+    p.add_argument("--no-shuffle", action="store_true", help="P-2: the same events in the same order, twice")
     a = p.parse_args()
     labels = json.loads((a.data / "labels.json").read_text())
     if labels["meta"].get("seed") == HELDOUT_SEED:
@@ -79,14 +82,17 @@ def main() -> None:
     shuffled: list[dict[str, Any]] = []
     for b in sorted(buckets):
         grp = buckets[b][:]
-        rng.shuffle(grp)
+        if not a.no_shuffle:
+            rng.shuffle(grp)
         shuffled += grp
     out_of_order = sum(
         1
         for x, y in zip(shuffled, shuffled[1:], strict=False)
         if parse_ts(y["event"]["ts"]) < parse_ts(x["event"]["ts"])
     )
-    n_b = send(c, [shuffled[i : i + 250] for i in range(0, len(shuffled), 250)], shift_b)
+    n_b = send(
+        c, batches(rows) if a.no_shuffle else [shuffled[i : i + 250] for i in range(0, len(shuffled), 250)], shift_b
+    )
     prev, stable = -1, 0
     while stable < 3:  # alerts are created in the pipeline; wait until the count is stable
         time.sleep(2)
@@ -115,7 +121,8 @@ def main() -> None:
         "ran_at": iso(began),
     }
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "event-time.json").write_text(json.dumps(out, indent=1) + "\n")
+    out["check"] = "P-2 same order twice" if a.no_shuffle else "P-1 shuffled within bucket_s"
+    (RESULTS / ("determinism.json" if a.no_shuffle else "event-time.json")).write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps({k: v for k, v in out.items() if not k.startswith("only_")}))
     for k in only_a[:5]:
         print("only in order:", k)

@@ -1,0 +1,19 @@
+{
+ "data": "scenarios/out/tuning",
+ "seed": 101,
+ "events": 59711,
+ "accepted": [
+  59711,
+  59711
+ ],
+ "bucket_s": 30.0,
+ "out_of_order_pairs": 0,
+ "alerts_in_order": 43,
+ "alerts_shuffled": 43,
+ "only_in_order": [],
+ "only_shuffled": [],
+ "equal": true,
+ "seconds": 23.4,
+ "ran_at": "2026-12-29T19:21:38.806Z",
+ "check": "P-2 same order twice"
+}

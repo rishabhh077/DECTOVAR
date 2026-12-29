@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import secrets
+import time
 import uuid
 from collections.abc import Iterator
 from typing import Any
@@ -37,7 +38,8 @@ def planted(admin_token: str) -> Iterator[dict[str, Any]]:  # noqa: F811
     viewer_email = f"qa-xss-{MARK}@qa.test"
     u = c.post("/users", json={"email": viewer_email, "name": payload("user"), "role": "admin", "password": pw}).json()
     s = c.post("/sensors", json={"name": payload("sensor")}).json()
-    src = f"203.0.113.{secrets.randbelow(200) + 20}"
+    # a source no other test uses, so the scan makes a new alert instead of joining an earlier open one
+    src = f"2001:db8:5e:{secrets.randbelow(65536):x}::{secrets.randbelow(65536):x}"
     k = {"X-Sensor-Key": s["key"]}
     assert httpx.post(API + "/ingest", json={"flows": scan_flows(src)}, headers=k).status_code == 202
     rec_flows = scan_flows(f"198.51.100.{secrets.randbelow(200) + 20}", ports=20)
@@ -48,11 +50,20 @@ def planted(admin_token: str) -> Iterator[dict[str, Any]]:  # noqa: F811
         headers=k,
     )
     assert rr.status_code == 202 and rr.json()["accepted"] == len(rec_flows), rr.text
-    alert = c.get("/alerts", params={"src_ip": src, "rule_id": "ares.port_scan.vertical"}).json()["items"][0]
+    found: list[dict] = []
+    for _ in range(20):  # the pipeline creates alerts asynchronously
+        found = c.get("/alerts", params={"src_ip": src, "limit": 20}).json()["items"]
+        if any(not a.get("incident_id") for a in found):
+            break
+        time.sleep(0.5)
+    # correlation may put the scan alert straight into an open incident that earlier tests left for the same
+    # target; any alert of this source that is not in an incident will do
+    alert = next(a for a in found if not a.get("incident_id"))
     c.post(f"/alerts/{alert['id']}/notes", json={"body": payload("alert_note")})
     inc = c.post(
         "/incidents", json={"title": payload("incident_title"), "severity": "high", "alert_ids": [alert["id"]]}
     ).json()
+    assert "id" in inc, inc
     c.post(f"/incidents/{inc['id']}/notes", json={"body": payload("incident_note")})
     c.post(
         f"/incidents/{inc['id']}/actions",
@@ -86,7 +97,7 @@ def planted(admin_token: str) -> Iterator[dict[str, Any]]:  # noqa: F811
 
 
 PAGES = [
-    ("/command", ["incident_title"]),
+    ("/command", ["incident_title", "user"]),  # it lists only the top incidents; the shell always shows the user
     ("/incidents", ["incident_title"]),
     (
         "/incidents/{incident}",
