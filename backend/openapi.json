@@ -8271,6 +8271,20 @@
             ],
             "title": "Features"
           },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources"
+          },
           "sample_flow_ids": {
             "items": {
               "type": "string"
@@ -8292,6 +8306,7 @@
           "observations",
           "risk_factors",
           "features",
+          "sources",
           "sample_flow_ids",
           "sample_auth_event_ids"
         ],

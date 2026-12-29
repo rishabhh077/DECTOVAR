@@ -10,7 +10,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M2 | OpenAPI for the whole contract; every route present with its final schema | P1 | M1 | done | EREN can generate types. Unfinished routes return 501, never made-up data | `backend/dectovar/api` |
 | M3 | Auth, roles, CSRF header, rate limit, audit log, WS tickets | P1 | M1 | doing | Contract section passes ARMIN's tests | `core/` |
 | M4 | Ingest pipeline and persistence | P1 | M1 | todo | 1000-event batch accepted; bad rows are reported individually | `ghost/` |
-| M5 | ARES rule engine, pure and event-time | P1 | – | todo | Unit tests on both sides of every threshold, and out-of-order events | `ares/` |
+| M5 | ARES rule engine, pure and event-time | P1 | – | review | Unit tests on both sides of every threshold, and out-of-order events | `ares/` |
 | M6 | Orchestrator: dedupe, risk score, correlation, incidents | P1 | M4 M5 | todo | `multi_stage` gives one incident, not many | `orchestrator/` `titan/` |
 | M7 | Simulation and replay run engine | P1 | M4 | todo | Same seed gives same alerts at 1x and 20x | `runs/` |
 | M8 | WebSocket hub | P1 | M3 | todo | Slow client cannot stall ingest | `core/` |

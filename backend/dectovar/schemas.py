@@ -426,6 +426,8 @@ class Evidence(Schema):
     observations: list[Observation]
     risk_factors: list[RiskFactor]
     features: list[FeatureAttribution] | None = None
+    # distributed attacks: the sources, most active first (alert src_ip is then null)
+    sources: list[str] | None = None
     sample_flow_ids: list[str]
     sample_auth_event_ids: list[str]
 
