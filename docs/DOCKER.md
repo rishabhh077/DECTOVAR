@@ -28,16 +28,18 @@ volumes, start-up order and health checks, the container network, and data survi
 
 ## 1. Install Docker (macOS)
 
-Either Docker Desktop, or Colima, which has no desktop app:
+This project uses Colima, which has no desktop app and needs less memory than Docker Desktop:
 
 ```bash
 brew install colima docker docker-compose docker-buildx
-colima start --cpu 4 --memory 4 --disk 30
+colima start --cpu 2 --memory 3 --disk 40      # suits a Mac with 8 GB
+docker context show                            # should print: colima
 docker compose version && docker buildx version
+docker run --rm hello-world
 ```
 
 If `docker compose` is not found, follow the note Homebrew prints about `cliPluginsExtraDirs`. With 8 GB of memory,
-close other heavy programs before building. Images and build cache need several GB of disk.
+close other heavy programs before building, and stop Colima (`colima stop`) when you are not using it. Images and build cache need several GB of disk.
 
 ## 2. Configure
 
@@ -94,8 +96,10 @@ Docker deployment counts as tested only when every row has passed. Record the co
 | Update after pulling new code | `docker compose up -d --build` |
 | Back up the database | `docker compose exec -T db pg_dump -U dectovar dectovar > dectovar-backup.sql` |
 | Download the threat lists | `docker compose exec backend python -m dectovar.cli sync-intel` |
-| Stop, keep the data | `docker compose down` |
-| Stop and **delete all data** | `docker compose down -v` |
+| Stop, keep the data | `docker compose down`, then `colima stop` |
+| Start again | `colima start`, then `docker compose up -d` |
+
+**Never add `-v` to `docker compose down`.** It deletes the database and every report in it.
 
 ## 6. If something goes wrong
 
