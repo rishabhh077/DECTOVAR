@@ -100,3 +100,24 @@ note was saved; that check now polls for 5 s and names what is missing. 3/3 sinc
 - No console errors or uncaught exceptions during the journey.
 - Not yet covered: the action approval path as admin (step 9, needs E8 /response) and step 10, reports
   (needs E9).
+
+## A6 journey, all ten steps (checkpoint 2)
+
+Final: **5 of 5 passed**, each from a freshly reset database. Web d2ef232 and API 33d7986, both built or
+served from clean `git archive` exports, so no uncommitted change was included. Times per run were 41.1, 41.7,
+41.6, 41.2 and 40.8 s (`journey took`). Database at migration 0001, reset from the same export.
+
+Step 10: "Create report" on the incident → /reports/<id> shows the simulated-origin statement, status Resolved
+and the step-9 note; API `origins == ["simulation"]` and `incident_id` match. "Download PDF", "Download CSV" and
+"Download JSON" each give a file: the PDF starts `%PDF-` and its text states simulated origin, the status and
+the note; the CSV and JSON contain the incident id, origin simulation and the note. The report is listed on
+/reports with a simulation stamp.
+
+Earlier runs, for the record:
+- Steps 1-9 on web f913998: 9 of 10 runs passed. The one failure (a bare `assert (False)`) has no proven
+  cause, most likely the stored-note check reading the API before the note was saved. After that check
+  was made to wait up to 5 s, 3 of 3 passed.
+- Ten steps on web c51fac6: 5 of 5 passed, 37.8 to 39.5 s. The API was served from the working tree at 33d7986,
+  and the reset ran its migrations from there; the database ended at migration 0002, which was uncommitted
+  (MIKASA's work in progress). That run therefore does **not** count as a committed-code result.
+  `reset_test_db.sh` now takes a backend export directory to prevent this.

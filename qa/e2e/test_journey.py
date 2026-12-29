@@ -1,4 +1,4 @@
-"""A6: the ten-step journey in a real browser (steps 1-9; step 10 is added when E9 lands).
+"""A6: the ten-step journey in a real browser.
 
 Every step is driven through the page; the API is used only for set-up, clean-up and to check that what the page
 shows equals what the database holds. Expects a clean dectovar_test (qa/e2e/reset_test_db.sh), the API on 8001
@@ -23,6 +23,7 @@ from e2e.test_login_shell import API, WEB, Watched, admin_token, browser, settle
 
 SHOTS = Path(__file__).parent / "shots"
 SCENARIO = "Multi-stage intrusion"
+NOTE = "Contained at the firewall by hand; checked by ARMIN's journey."
 WINDOW_FROM_LABEL = {
     "15 min": "15m",
     "1 hour": "1h",
@@ -231,7 +232,7 @@ def test_journey(browser: Browser, admin: httpx.Client) -> None:  # noqa: F811
                 break
             p.wait_for_timeout(250)
         assert j.api(f"/incidents/{detail['incident_id']}")["status"] == status, f"page set {label}, API disagrees"
-    p.get_by_role("textbox", name="Note").fill("Contained at the firewall by hand; checked by ARMIN's journey.")
+    p.get_by_role("textbox", name="Note").fill(NOTE)
     p.get_by_role("button", name="Add note").click()
     expect(p.get_by_text("Contained at the firewall by hand")).to_be_visible()
     for _ in range(20):  # the page shows the note; the API must have stored it
@@ -243,6 +244,63 @@ def test_journey(browser: Browser, admin: httpx.Client) -> None:  # noqa: F811
     assert "note" in kinds, f"note shown on the page but not on the stored timeline after 5 s: {kinds}"
     assert inc["resolved_at"], f"incident resolved on the page but resolved_at is empty: {inc['status']}"
     j.shot("incident-resolved")
+
+    # 10. report generated from the incident, shown, downloaded in every format, listed with its origin
+    note = NOTE
+    iid = detail["incident_id"]
+    p.get_by_role("button", name="Create report").click()
+    p.wait_for_url(re.compile(r"/reports/[0-9a-f-]{36}"), timeout=15_000)
+    settled(p)
+    rid = p.url.rstrip("/").split("/")[-1].split("?")[0]
+    rep = j.api(f"/reports/{rid}")
+    assert rep["kind"] == "incident" and rep["incident_id"] == iid and rep["origins"] == ["simulation"], rep
+    statement = p.get_by_role("note").filter(has_text=re.compile("simulat", re.I)).first
+    expect(statement).to_be_visible()
+    j.simulated_label_shown("/reports/<id>")
+    expect(p.locator("main")).to_contain_text("Resolved")
+    expect(p.locator("main")).to_contain_text(note)
+    j.shot("report")
+    files: dict[str, bytes] = {}
+    for fmt in ("PDF", "CSV", "JSON"):
+        with p.expect_download(timeout=20_000) as dl:
+            p.get_by_role("main").get_by_role("button", name=f"Download {fmt}").or_(
+                p.get_by_role("main").get_by_role("link", name=f"Download {fmt}")
+            ).first.click()
+        path = dl.value.path()
+        assert path, f"{fmt} download failed: {dl.value.failure()}"
+        files[fmt] = Path(path).read_bytes()
+    assert files["PDF"].startswith(b"%PDF-"), "the PDF download is not a PDF"
+    import io
+
+    from pypdf import PdfReader
+
+    pdf_text = " ".join((pg.extract_text() or "") for pg in PdfReader(io.BytesIO(files["PDF"])).pages)
+    flat = re.sub(r"\s+", " ", pdf_text)
+    assert re.search("simulat", flat, re.I), "the PDF does not state its simulated origin"
+    assert "Resolved" in flat or "resolved" in flat, "the PDF does not show the incident status"
+    assert note[:40] in flat, "the PDF does not contain the note"
+    csv_text = files["CSV"].decode("utf-8-sig")
+    assert iid in csv_text and "simulation" in csv_text and note[:40] in csv_text, (
+        "CSV lacks the incident id, origin or note"
+    )
+    import json as _json
+
+    js = _json.loads(files["JSON"])
+    blob = _json.dumps(js)
+    assert iid in blob and note[:40] in blob, "JSON lacks the incident id or the note"
+    assert (
+        js.get("origins") == ["simulation"]
+        or js.get("report", {}).get("origins") == ["simulation"]
+        or ('"origins": ["simulation"]' in blob)
+    ), "JSON does not state origins [simulation]"
+    j.shot("downloads")
+    p.get_by_role("navigation", name="Primary").locator('a[href="/reports"]').click()
+    p.wait_for_url(re.compile(r"/reports$|/reports\?"))
+    settled(p)
+    row = p.get_by_role("list", name="Reports").locator("li").filter(has=p.locator(f'a[href="/reports/{rid}"]'))
+    expect(row).to_have_count(1)
+    expect(row.locator('[data-origin="simulation"]').first).to_be_visible()
+    j.shot("reports-list")
 
     # ---- the whole journey: no console errors, about a minute
     assert not w.errors, w.errors
