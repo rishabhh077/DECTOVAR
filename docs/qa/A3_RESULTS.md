@@ -3,9 +3,9 @@
 Run 2026-12-29 against ARMIN's instance: `127.0.0.1:8001`, database `dectovar_test`, `DEMO_MODE=true`,
 backend at commit c508d60. Command (from `qa/`, admin credentials in the environment):
 
-    .venv/bin/pytest -q          # 10 failed, 260 passed, 64 skipped, 109 xfailed, 2 errors (26 s)
+    .venv/bin/pytest -q          # 10 failed, 261 passed, 63 skipped, 109 xfailed, 2 errors (26 s)
 
-All 10 failures and 2 errors trace to D4, D5, D6 and D7. Skips: 62 demo cases + 1 demo detail (D5), 1 last-admin.
+All 10 failures and 2 errors trace to D4, D5, D6 and D7. Skips: 62 demo cases + 1 demo detail (D5).
 
 Role matrix (`qa/api/results/role_matrix.json`, 62 routes × 6 roles = 372 cases):
 
@@ -19,7 +19,7 @@ Role matrix (`qa/api/results/role_matrix.json`, 62 routes × 6 roles = 372 cases
 Every response is validated against the live OpenAPI document (status documented for the operation,
 body matches its schema) and against the contract's error shape.
 
-Auth section: 37 of 45 checks pass. Covered and passing: CSRF on every auth POST and on cookie
+Auth section: 38 of 45 checks pass. Covered and passing: CSRF on every auth POST and on cookie
 mutations, Bearer exemption, Bearer ignores cookies even when invalid; cookie attributes; logout
 (cookie), password change and deactivation/role-change revocation of access, refresh and other
 sessions; refresh rotation, 409 within 10 s (D2 backend), family revocation after 10 s; throttling per
@@ -29,9 +29,19 @@ skipped, garbage headers harmless, audit `ip` uses it; enumeration: identical bo
 timing medians 51.9 ms vs 51.9 ms (n=24 each); password policy bounds; duplicate email (also by case);
 413, 405, 422, no internals in error bodies; Argon2 off the event loop (D3).
 
-Failing: D4, D5, D6, D7 (see the board). Not tested: last-active-admin 409 (skipped: the run had two
-active admins); WebSocket ticket use (A4).
+Failing: D4, D5, D6, D7 (see the board). Last-active-admin: the test deactivates the other QA-created
+admins, checks that demoting or deactivating the only admin is 409 and keeps its session, then restores them.
+Not tested here: WebSocket ticket use (A4).
 
-Observation, not a defect: the per-account limit means anyone can lock an account out of password
-sign-in for 15 minutes with 50 wrong guesses from any addresses. That is what the contract asks for;
-it is listed for the A7 security write-up.
+Accepted risk (LEVI, 2026-12-29): the per-account limit means anyone can lock an account out of password
+sign-in for 15 minutes with 50 wrong guesses from any addresses. It is kept because it slows distributed
+guessing and existing sessions keep working; A7 records it as an accepted risk.
+
+## Detection, tuning only (not published)
+
+Seed 101 through `dectovar.orchestrator.offline.evaluate` at backend 414bc8d, scored by
+`qa/eval/offline.py`: precision 0.9091, recall 1.0, F1 0.9524, false positive rate 0.0652,
+tp 30 / fp 3 / tn 43 / fn 0. The 3 false positives are the three `benign_backup` episodes
+(`ares.data_exfiltration`). They are a fair false positive and the scenario stays as it is; the
+operator's remedy is the rule's allowlist. Same input twice and fully shuffled input give the same
+43 alerts. This is a tuning result only; published numbers come from seed 202 end to end.
