@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { PendingScreen } from "@/components/screens/pending";
+import { Suspense } from "react";
+import { IncidentsScreen } from "@/components/screens/incidents-screen";
 
 export const metadata: Metadata = { title: "Incident Investigation" };
 
 export default function Page() {
-  return <PendingScreen title="Incident Investigation" description="Correlated incidents and the alerts and evidence behind them." task="E7" />;
+  return (
+    <Suspense>
+      <IncidentsScreen />
+    </Suspense>
+  );
 }

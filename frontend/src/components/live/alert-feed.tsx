@@ -58,7 +58,7 @@ export function AlertFeed({
               className="relative"
             >
               <Link
-                href={`/incidents?alert=${encodeURIComponent(r.id)}`}
+                href={`/alerts/${encodeURIComponent(r.id)}`}
                 className={cn(
                   "group grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 rounded-sm py-3 pr-1 pl-3 outline-offset-[-2px] hover:bg-[oklch(1_0_0/0.025)]",
                 )}

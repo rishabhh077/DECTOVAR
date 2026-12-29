@@ -140,3 +140,37 @@ export const ALERT_TRANSITIONS: Record<AlertStatus, readonly AlertStatus[]> = {
 
 export const RUN_SPEEDS = [1, 5, 10, 20] as const;
 export type RunSpeed = (typeof RUN_SPEEDS)[number];
+
+export const INCIDENT_STATUSES = ["open", "investigating", "contained", "resolved", "closed"] as const;
+export type IncidentStatus = (typeof INCIDENT_STATUSES)[number];
+export const INCIDENT_STATUS_LABEL: Record<IncidentStatus, string> = {
+  open: "Open",
+  investigating: "Investigating",
+  contained: "Contained",
+  resolved: "Resolved",
+  closed: "Closed",
+};
+
+/**
+ * Contract "Incidents": open → investigating → contained → resolved → closed. Any earlier state may
+ * skip forward; resolved or closed → investigating reopens. Anything else is 409.
+ */
+export function incidentTransitions(from: IncidentStatus): IncidentStatus[] {
+  const i = INCIDENT_STATUSES.indexOf(from);
+  const forward = INCIDENT_STATUSES.slice(i + 1);
+  return from === "resolved" || from === "closed" ? ["investigating", ...forward] : [...forward];
+}
+
+/** Alert statuses an analyst can pick, from the contract table, without the current one. */
+export function alertTransitions(from: AlertStatus): AlertStatus[] {
+  return ALERT_TRANSITIONS[from].filter((s) => s !== from);
+}
+
+export const ACTION_STATUSES = ["proposed", "approved", "rejected", "completed"] as const;
+export type ActionStatus = (typeof ACTION_STATUSES)[number];
+export const ACTION_STATUS_LABEL: Record<ActionStatus, string> = {
+  proposed: "Awaiting approval",
+  approved: "Approved",
+  rejected: "Rejected",
+  completed: "Completed",
+};

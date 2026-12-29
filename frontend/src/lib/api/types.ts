@@ -2,7 +2,7 @@
  * API types, generated from the backend's OpenAPI schema (`npm run gen:api` writes schema.d.ts).
  * Do not hand-write response shapes; add an alias here instead.
  */
-import type { AlertStatus, Module, Origin, Role, RunSpeed, Severity } from "@/lib/domain";
+import type { ActionStatus, AlertStatus, IncidentStatus, Module, Origin, Role, RunSpeed, Severity } from "@/lib/domain";
 import type { components, paths } from "./schema";
 
 export type Schemas = components["schemas"];
@@ -149,5 +149,9 @@ void roleMatches;
 void moduleMatches;
 const alertStatusMatches: Exact<AlertStatus, Alert["status"]> = true;
 const speedMatches: Exact<RunSpeed, RunCreate["speed"]> = true;
+const incidentStatusMatches: Exact<IncidentStatus, Incident["status"]> = true;
+const actionStatusMatches: Exact<ActionStatus, ResponseAction["status"]> = true;
+void incidentStatusMatches;
+void actionStatusMatches;
 void alertStatusMatches;
 void speedMatches;
