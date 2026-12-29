@@ -294,3 +294,26 @@ def test_error_envelope_and_request_id(api: Api) -> None:
 def test_health_and_config(api: Api) -> None:
     assert api.client.get("/api/v1/health").json() == {"status": "ok", "database": True, "version": "1.0.0"}
     assert api.client.get("/api/v1/config").json()["demo_mode"] is True
+
+
+def test_secret_answers_are_not_cacheable(api: Api) -> None:
+    """D27 (ARMIN): token, login, ws-ticket and the new sensor key are `no-store`; every answer has nosniff and
+    DENY framing, also errors the guard sends itself and pages outside the API."""
+    api.make_user("a@x.test", "admin")
+    c = api.new_client()
+    answers = [
+        c.post(LOGIN, json={"email": "a@x.test", "password": PASSWORD}, headers=H),
+        c.post("/api/v1/auth/ws-ticket", headers=H),
+        c.post("/api/v1/sensors", json={"name": "s"}, headers=H),
+        api.new_client().post("/api/v1/auth/token", data={"username": "a@x.test", "password": PASSWORD}),
+        c.post("/api/v1/sensors", json={"name": "s"}),  # 403 from the guard, no CSRF header
+        c.get("/api/v1/alerts"),
+    ]
+    assert [r.status_code for r in answers] == [200, 200, 201, 200, 403, 200]
+    assert "key" in answers[2].json() and "access_token" in answers[3].json()
+    for r in answers:
+        assert r.headers["cache-control"] == "no-store", r.request.url
+        assert r.headers["x-content-type-options"] == "nosniff" and r.headers["x-frame-options"] == "DENY"
+        assert "server" not in r.headers
+    docs = c.get("/openapi.json")
+    assert docs.headers["x-content-type-options"] == "nosniff" and "cache-control" not in docs.headers

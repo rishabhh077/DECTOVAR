@@ -27,7 +27,15 @@ def main() -> int:
         print(f"DECTOVAR cannot start: {e}", file=sys.stderr)
         return 3
     # One worker by design: engine windows and the WebSocket hub live in this process.
-    uvicorn.run("dectovar.main:app", host=s.host, port=s.port, workers=1, proxy_headers=False, log_level="info")
+    uvicorn.run(
+        "dectovar.main:app",
+        host=s.host,
+        port=s.port,
+        workers=1,
+        proxy_headers=False,
+        log_level="info",
+        server_header=False,  # D27: do not announce the server software
+    )
     return 0
 
 

@@ -74,6 +74,39 @@ class GuardMiddleware:
             await _send_error(send, 413, "payload_too_large", f"request body is over {limit} bytes")
 
 
+class HeadersMiddleware:
+    """Headers on every HTTP answer, also when the API is reached directly rather than through the web proxy (D27).
+    API answers carry tokens, cookies, tickets, sensor keys and private data, so none may be cached: `no-store`
+    unless a route set its own Cache-Control."""
+
+    FIXED = [
+        (b"x-content-type-options", b"nosniff"),
+        (b"x-frame-options", b"DENY"),
+        (b"referrer-policy", b"no-referrer"),
+    ]
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        api = scope["path"].startswith(API_PREFIX)
+
+        async def _send(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers", []))
+                have = {k.lower() for k, _ in headers}
+                headers += [(k, v) for k, v in self.FIXED if k not in have]
+                if api and b"cache-control" not in have:
+                    headers.append((b"cache-control", b"no-store"))
+                message = {**message, "headers": headers}
+            await send(message)
+
+        await self.app(scope, receive, _send)
+
+
 class _BodyTooLarge(Exception):
     pass
 
@@ -192,6 +225,7 @@ def create_app() -> FastAPI:
             allow_headers=["Content-Type", "X-Requested-With", "Authorization"],
         )
     app.add_middleware(RequestIdMiddleware)
+    app.add_middleware(HeadersMiddleware)  # outermost: also on the 403/413 answers the guard sends itself
     app.openapi = lambda: _custom_openapi(app)  # type: ignore[method-assign]
     return app
 
