@@ -125,6 +125,18 @@ Only monitor networks you are authorised to monitor.
 - **Docker is untested.** Nothing has been built or run in Docker. [docs/DOCKER.md](docs/DOCKER.md) lists what must pass first.
 - **Encrypted traffic is not inspected.** Detection uses flow details (who, when, how much), not packet contents.
 
+## Future improvements
+
+In the order we would do them:
+
+1. Train and evaluate PHANTOM on UNSW-NB15, then publish its recall and false alarms.
+2. Test on recorded traffic from a real, authorised lab network, not only on generated traffic.
+3. Run and test the Docker setup.
+4. Test live capture, and import output from Zeek itself.
+5. Delete old events automatically after a period you choose.
+6. Reduce false alarms on large backups, for example by learning each host's usual upload volume.
+7. Keep detection history outside the API process, so it survives a restart and more than one worker can run.
+
 ## Status
 
 | Area | State |
