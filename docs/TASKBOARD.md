@@ -55,7 +55,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | A6 | Browser test of the ten-step journey | P1 | E4–E9 | done: ten steps, 5 of 5 runs from a reset database, about 41 s each (web d2ef232, API 33d7986); the approval path passes 3 of 3 with three real accounts (47d58d7) | Passes from a clean database | `qa/e2e` |
 | A7 | Security assessment | P2 | M3 | done: docs/qa/SECURITY.md (f37f953); two low defects, D27 fixed, D28 open | Written findings with reproduction | `docs/qa/` |
 | A8 | Responsive, accessibility, browser checks | P2 | E14 | done: 66 of 66 page checks at four widths, 60 fps at 60 nodes (29b7e17); LEVI found no sideways scroll on 15 pages at 17 widths | 360, 768, 1280, 1920 | `qa/e2e` |
-| A9 | Clean-clone startup check of the README, native services only | P2 | L4 | review | Followed literally | |
+| A9 | Clean-clone startup check of the README, native services only | P2 | L4 | done: a clean clone of 7aeadd3 set up from the README, all tests and the ten steps pass; five unclear points fixed in the README | Followed literally | |
 | A10 | Regression and release-readiness report | P2 | all | done: docs/qa/RELEASE_READINESS.md (df3f883) | Lists what was not tested | `docs/qa/` |
 
 ## LEVI
