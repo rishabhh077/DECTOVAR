@@ -437,8 +437,8 @@
   "access": "any",
   "role": "admin",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -446,23 +446,14 @@
   "access": "any",
   "role": "analyst",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
- },
- {
-  "method": "GET",
-  "path": "/analysis/anomalies",
-  "access": "any",
-  "role": "anonymous",
-  "expected": 401,
-  "status": 401,
+  "status": 200,
   "outcome": "pass"
  },
  {
   "method": "GET",
   "path": "/analysis/anomalies",
   "access": "any",
-  "role": "deactivated",
+  "role": "anonymous",
   "expected": 401,
   "status": 401,
   "outcome": "pass"
@@ -471,10 +462,19 @@
   "method": "GET",
   "path": "/analysis/anomalies",
   "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/anomalies",
+  "access": "any",
   "role": "demo",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -482,8 +482,8 @@
   "access": "any",
   "role": "viewer",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -491,8 +491,8 @@
   "access": "any",
   "role": "admin",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -500,8 +500,8 @@
   "access": "any",
   "role": "analyst",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -527,8 +527,8 @@
   "access": "any",
   "role": "demo",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -536,8 +536,8 @@
   "access": "any",
   "role": "viewer",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -545,8 +545,8 @@
   "access": "any",
   "role": "admin",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -554,8 +554,8 @@
   "access": "any",
   "role": "analyst",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -581,8 +581,8 @@
   "access": "any",
   "role": "demo",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -590,8 +590,8 @@
   "access": "any",
   "role": "viewer",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -1895,8 +1895,8 @@
   "access": "any",
   "role": "admin",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -1904,8 +1904,8 @@
   "access": "any",
   "role": "analyst",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -1931,8 +1931,8 @@
   "access": "any",
   "role": "demo",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -1940,8 +1940,8 @@
   "access": "any",
   "role": "viewer",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -1949,8 +1949,8 @@
   "access": "any",
   "role": "admin",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -1958,8 +1958,8 @@
   "access": "any",
   "role": "analyst",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -1985,8 +1985,8 @@
   "access": "any",
   "role": "demo",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -1994,8 +1994,8 @@
   "access": "any",
   "role": "viewer",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2003,8 +2003,8 @@
   "access": "any",
   "role": "admin",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2012,8 +2012,8 @@
   "access": "any",
   "role": "analyst",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2039,8 +2039,8 @@
   "access": "any",
   "role": "demo",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2048,8 +2048,8 @@
   "access": "any",
   "role": "viewer",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2057,8 +2057,8 @@
   "access": "any",
   "role": "admin",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2066,8 +2066,8 @@
   "access": "any",
   "role": "analyst",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2093,8 +2093,8 @@
   "access": "any",
   "role": "demo",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2102,8 +2102,8 @@
   "access": "any",
   "role": "viewer",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "POST",
@@ -2111,8 +2111,8 @@
   "access": "admin",
   "role": "admin",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 404,
+  "outcome": "pass"
  },
  {
   "method": "POST",
@@ -2327,8 +2327,8 @@
   "access": "any",
   "role": "admin",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2336,8 +2336,8 @@
   "access": "any",
   "role": "analyst",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2363,8 +2363,8 @@
   "access": "any",
   "role": "demo",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2372,8 +2372,8 @@
   "access": "any",
   "role": "viewer",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 200,
+  "outcome": "pass"
  },
  {
   "method": "POST",
@@ -2435,8 +2435,8 @@
   "access": "any",
   "role": "admin",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 404,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2444,8 +2444,8 @@
   "access": "any",
   "role": "analyst",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 404,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2471,8 +2471,8 @@
   "access": "any",
   "role": "demo",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 404,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2480,8 +2480,8 @@
   "access": "any",
   "role": "viewer",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 404,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2489,8 +2489,8 @@
   "access": "any",
   "role": "admin",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 404,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2498,8 +2498,8 @@
   "access": "any",
   "role": "analyst",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 404,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2525,8 +2525,8 @@
   "access": "any",
   "role": "demo",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 404,
+  "outcome": "pass"
  },
  {
   "method": "GET",
@@ -2534,8 +2534,8 @@
   "access": "any",
   "role": "viewer",
   "expected": "allow",
-  "status": 501,
-  "outcome": "not_built"
+  "status": 404,
+  "outcome": "pass"
  },
  {
   "method": "GET",
