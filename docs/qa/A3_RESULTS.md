@@ -244,3 +244,41 @@ The product code is the same as a98ff52.
   - D33: 1 failure. `Provider.attribution` and `data_as_of` are served but not in CONTRACT.md.
   - Test too strict: 4 failures. `false_positive_rate` is rounded to 4 decimals (0.4667 for 7/15), and the
     tolerance was 1e-6; it is now 5e-5. Run on its own afterwards, `test_m9_live.py` gives 21 passed.
+
+## A9 clean clone (2026-12-30)
+
+`git clone` of 7aeadd3 into a new directory (the product code is the same as a98ff52 and c2e2ae1). macOS,
+Python 3.12.16, Node 26.13.0, PostgreSQL 16. The README was followed literally, with three deviations that
+ARMIN's limits require (port 8001/3001 and the `dectovar_test` database, never `dectovar`):
+
+1. Instead of `createdb dectovar`, the public schema of `dectovar_test` was dropped and recreated, and
+   `DATABASE_URL` in `.env` was pointed at it.
+2. `.env`: `PORT=8001` and `ALLOWED_ORIGINS` for 3001; `frontend/.env.local`: both lines changed to 8001; then
+   `PORT=3001 npm run dev`. All of this comes from backend/README.md and the comments in `.env.example`.
+3. In the Tests section, `createdb dectovar_test` was skipped because the database exists (see unclear point 2).
+
+| Step | Result |
+|---|---|
+| `python3.12 -m venv .venv`; `pip install -c constraints.txt -e '.[dev]'` | ok, 16 s |
+| `cp ../.env.example ../.env`, DEMO_MODE=true | ok |
+| `dectovar.cli migrate` | ok, "database migrated to 0002" |
+| `dectovar.cli seed-demo` | ok, three demo runs (1, 1, 6 alerts) |
+| `python -m dectovar.serve` | ok, /health `{"status":"ok","database":true}` |
+| `cp .env.example .env.local`; `npm ci`; `npm run dev` | ok, 5 s; /, /login and /command answer 200 |
+| Open the app, "Open the interactive demo" | ok: landing page → /login → demo button → /command, WebSocket open, no console errors (Chromium) |
+| `cd backend && .venv/bin/pytest -q` | **139 passed** in 66 s |
+| `cd frontend && npm test && npm run typecheck && npm run lint` | **109 passed** (17 files); typecheck and lint clean |
+| `python3 scripts/checkpoint.py --base http://127.0.0.1:3001` | **10 of 10 PASS**, clean-up PASS, 22 s |
+
+Unclear points (nothing failed):
+1. Quick start: "choose **Open the interactive demo**". On the landing page that control is a link to /login, and
+   the demo itself is a second control with the same name there, so it takes two clicks.
+2. Tests: `createdb dectovar_test && .venv/bin/pytest -q`. On a machine where `dectovar_test` exists,
+   `createdb` fails and, because of `&&`, the tests never run. `createdb dectovar_test 2>/dev/null; …` or a
+   separate line would avoid this.
+3. Tests: the three lines each start from the repository root (`cd backend`, then `cd frontend`). As one block
+   pasted into a single shell, the second `cd frontend` runs inside backend/ and fails.
+4. `npm ci` prints `npm warn install-scripts … fsevents@2.3.3`. It is harmless (an optional macOS dependency),
+   but the README does not say so.
+5. Running on other ports takes four edits across two files (`PORT`, `ALLOWED_ORIGINS`, and both `.env.local`
+   lines). backend/README.md says this, but the Quick start only points there.
