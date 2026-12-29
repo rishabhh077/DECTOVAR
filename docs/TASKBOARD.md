@@ -12,7 +12,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M4 | Ingest pipeline and persistence | P1 | M1 | review | 1000-event batch accepted; bad rows are reported individually | `ghost/` |
 | M5 | ARES rule engine, pure and event-time | P1 | – | review | Unit tests on both sides of every threshold, and out-of-order events | `ares/` |
 | M6 | Orchestrator: dedupe, risk score, correlation, incidents | P1 | M4 M5 | todo | `multi_stage` gives one incident, not many | `orchestrator/` `titan/` |
-| M7 | Simulation and replay run engine | P1 | M4 | todo | Same seed gives same alerts at 1x and 20x | `runs/` |
+| M7 | Simulation and replay run engine | P1 | M4 | review | Same seed gives same alerts at 1x and 20x | `runs/` |
 | M8 | WebSocket hub | P1 | M3 | todo | Slow client cannot stall ingest | `core/` |
 | M9 | Overview, network, analytics endpoints | P1 | M4 | todo | Totals reconcile with the lists | `ghost/` `oracle/` |
 | M10 | Reports: PDF, CSV, JSON | P1 | M6 | todo | Opens, states its origins, CSV is injection-safe | `oracle/` |
@@ -29,7 +29,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 |---|---|---|---|---|---|---|
 | E1 | Next.js skeleton, tokens, type, core components, `DESIGN.md` | P1 | – | done | Builds under `strict` | `frontend/` |
 | E2 | API client, auth flow, WebSocket client with resync | P1 | M2 M3 | doing | Handles 401 refresh, reconnect and `seq` gaps | `lib/` |
-| E3 | App shell, login, demo entry, page transitions | P1 | E1 | doing | Keyboard usable; works at 360 px | `app/` |
+| E3 | App shell, login, demo entry, page transitions | P1 | E1 | review | Keyboard usable; works at 360 px | `app/` |
 | E4 | Command Centre | P1 | E2 M9 | todo | Real data; origin labelled | |
 | E5 | Live Threat Monitor with run controls | P1 | E2 M7 M8 | todo | Start a scenario, watch alerts arrive | |
 | E6 | Network Activity with topology | P1 | E2 M9 | todo | 60 nodes stays smooth; has a table alternative | |

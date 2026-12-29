@@ -57,6 +57,16 @@ async def stats() -> dict[str, Any]:
     }
 
 
+def publish_run(row: models.Run) -> None:
+    from dectovar.runs.service import run_out
+
+    if hub.clients:
+        hub.publish("run.updated", run_out(row).model_dump(mode="json"))
+
+
 def install() -> None:
+    from dectovar.runs.engine import manager
+
     pipeline.notifier = on_batch
     hub.stats_provider = stats
+    manager.publish = publish_run

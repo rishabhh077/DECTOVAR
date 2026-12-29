@@ -39,6 +39,9 @@ async def startup(app: FastAPI) -> None:
     from dectovar.orchestrator.pipeline import pipeline
 
     set_internal_cidrs(get_settings().internal_cidrs)
+    from dectovar.runs.engine import mark_interrupted
+
+    await mark_interrupted()
     async with sessionmaker()() as db:
         await pipeline.load(db)
     notify.install()
@@ -49,7 +52,9 @@ async def startup(app: FastAPI) -> None:
 
 async def shutdown(app: FastAPI) -> None:
     from dectovar.core.ws import hub
+    from dectovar.runs.engine import manager
 
+    await manager.shutdown()
     await hub.stop()
     for fn in reversed(_stoppers):
         try:
