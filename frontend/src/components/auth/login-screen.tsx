@@ -82,7 +82,7 @@ export function LoginScreen() {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(440px,1fr)_1.15fr]">
       <main id="main" className="relative flex flex-col px-6 py-8 sm:px-12 lg:px-16">
-        <Link href="/" className="self-start rounded-sm" aria-label="DECTOVAR home">
+        <Link href="/" className="flex items-center self-start rounded-sm" aria-label="DECTOVAR home">
           <Wordmark />
         </Link>
 
@@ -152,7 +152,7 @@ export function LoginScreen() {
                 disabled={busy !== null}
                 icon={<FlaskConical className="size-4 text-origin" aria-hidden />}
               >
-                Open the live demo
+                Open the interactive demo
               </Button>
             </div>
           ) : config.status === "unreachable" ? (

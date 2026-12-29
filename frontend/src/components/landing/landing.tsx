@@ -33,7 +33,7 @@ function SectionHead({ id, title, children }: { id: string; title: string; child
       <h2 id={`${id}-title`} className="font-display text-[30px] leading-[1.15] font-semibold tracking-[-0.025em] text-ink sm:text-[38px]">
         {title}
       </h2>
-      {children ? <div className="mt-4 text-[16px] leading-7 text-ink-2">{children}</div> : null}
+      {children ? <div className="mt-4 text-[17px] leading-7 text-ink-2">{children}</div> : null}
     </div>
   );
 }
@@ -42,7 +42,7 @@ function Header() {
   return (
     <header className="dv-sleeve sticky top-0 z-50 border-x-0 border-t-0 shadow-none">
       <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-6 px-5 sm:px-8">
-        <Link href="/" className="rounded-sm" aria-label="DECTOVAR home">
+        <Link href="/" className="flex items-center rounded-sm" aria-label="DECTOVAR home">
           <Wordmark />
         </Link>
         <nav aria-label="Sections" className="ml-6 hidden items-center gap-1 md:flex">
@@ -57,7 +57,7 @@ function Header() {
             Sign in
           </ButtonLink>
           <ButtonLink href="/login" variant="primary" size="sm" className="max-sm:hidden">
-            Open the live demo
+            Open the interactive demo
           </ButtonLink>
         </div>
       </div>
@@ -80,7 +80,7 @@ function Hero() {
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-3">
             <ButtonLink href="/login" variant="primary" size="lg" icon={<FlaskConical className="size-4" aria-hidden />}>
-              Open the live demo
+              Open the interactive demo
             </ButtonLink>
             <ButtonLink href="/login" variant="secondary" size="lg">
               Sign in
@@ -121,7 +121,7 @@ const STEPS = [
 
 function HowItWorks() {
   return (
-    <Section id="how" className="py-24 sm:py-28">
+    <Section id="how" className="py-20 sm:py-24">
       <SectionHead id="how" title="From first packet to a recorded response">
         <p>The same five steps whether the traffic comes from a sensor or from a simulation.</p>
       </SectionHead>
@@ -144,7 +144,7 @@ function HowItWorks() {
 
 function Evidence() {
   return (
-    <Section id="evidence" className="border-y border-line bg-sunken/60 py-24 sm:py-28">
+    <Section id="evidence" className="border-y border-line bg-sunken/60 py-20 sm:py-24">
       <div className="grid items-start gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <SectionHead id="evidence" title="Every alert brings its evidence">
@@ -203,7 +203,7 @@ function Evidence() {
 
 function Origins() {
   return (
-    <Section id="origin" className="py-24 sm:py-28">
+    <Section id="origin" className="py-20 sm:py-24">
       <div className="grid items-start gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5 lg:order-2">
           <SectionHead id="origin" title="A simulation can never pass for live traffic">
@@ -254,11 +254,21 @@ function ArchBox({ title, children, className }: { title: string; children: Reac
   );
 }
 
-function Arrow({ label, vertical = false }: { label: string; vertical?: boolean }) {
+/** A real connector: on wide screens a line that spans the gap between boxes, ending in an arrowhead,
+ * with its label stacked above; on narrow screens a vertical line with the label beside it. */
+function Arrow({ lines }: { lines: string[] }) {
   return (
-    <div className={vertical ? "flex flex-col items-center gap-1 py-2" : "flex flex-col items-center justify-center gap-1 px-1 lg:py-0"}>
-      <span className="text-center text-[11.5px] leading-4 text-ink-3">{label}</span>
-      <span className={vertical ? "h-6 w-px bg-[oklch(0.82_0.12_212/0.5)]" : "h-6 w-px bg-[oklch(0.82_0.12_212/0.5)] lg:h-px lg:w-14"} aria-hidden />
+    <div className="flex items-stretch justify-center py-1 lg:min-w-[132px] lg:flex-col lg:px-0 lg:py-0" aria-hidden>
+      <div className="flex items-center gap-3 lg:flex-col lg:items-stretch lg:justify-center lg:gap-2">
+        <span className="relative ml-6 block h-12 w-px bg-[oklch(0.82_0.12_212/0.55)] lg:ml-0 lg:h-px lg:w-full">
+          <span className="absolute -bottom-px left-1/2 size-0 -translate-x-1/2 border-x-[4px] border-t-[6px] border-x-transparent border-t-[oklch(0.82_0.12_212/0.8)] lg:top-1/2 lg:right-[-1px] lg:bottom-auto lg:left-auto lg:translate-x-0 lg:-translate-y-1/2 lg:border-y-[4px] lg:border-t-[4px] lg:border-r-0 lg:border-l-[6px] lg:border-y-transparent lg:border-t-transparent lg:border-l-[oklch(0.82_0.12_212/0.8)]" />
+        </span>
+        <span className="flex flex-col text-[12px] leading-4 text-ink-3 lg:order-first lg:px-3 lg:text-center">
+          {lines.map((l) => (
+            <span key={l}>{l}</span>
+          ))}
+        </span>
+      </div>
     </div>
   );
 }
@@ -266,7 +276,7 @@ function Arrow({ label, vertical = false }: { label: string; vertical?: boolean 
 function Architecture() {
   const modules = ["GHOST", "ARES", "PHANTOM", "CIPHER", "LEVI", "TITAN", "ORACLE"];
   return (
-    <Section id="architecture" className="border-y border-line bg-sunken/60 py-24 sm:py-28">
+    <Section id="architecture" className="border-y border-line bg-sunken/60 py-20 sm:py-24">
       <SectionHead id="architecture" title="Small enough to read, built to be checked">
         <p>
           One FastAPI process holds the seven modules, PostgreSQL stores everything, and the browser reaches the API only
@@ -274,12 +284,12 @@ function Architecture() {
         </p>
       </SectionHead>
 
-      <div className="mt-14 grid items-stretch gap-0 lg:grid-cols-[1fr_auto_1.6fr_auto_1fr]">
+      <div className="mt-14 grid items-center gap-0 lg:grid-cols-[1fr_auto_1.6fr_auto_1fr]">
         <div className="flex flex-col gap-3">
           <ArchBox title="Sensor">Live interface, pcap file or Zeek conn.log. A separate process, so the API never runs as root.</ArchBox>
           <ArchBox title="Run engine">Simulation scenarios and dataset replays, entering through the same ingest path.</ArchBox>
         </div>
-        <Arrow label="HTTPS · sensor key" />
+        <Arrow lines={["HTTP API", "sensor key"]} />
         <div className="rounded-lg border border-[oklch(0.76_0.15_162/0.35)] bg-panel p-5">
           <div className="flex items-center justify-between gap-3">
             <p className="font-display text-[14px] font-semibold text-ink">API · one process</p>
@@ -299,8 +309,8 @@ function Architecture() {
             <span className="font-medium text-ink">PostgreSQL 16</span> · events, alerts, incidents, actions, audit log
           </div>
         </div>
-        <Arrow label="REST via same-origin proxy · WebSocket with single-use ticket" />
-        <ArchBox title="Browser" className="self-center">
+        <Arrow lines={["REST via same-origin proxy", "WebSocket, single-use ticket"]} />
+        <ArchBox title="Browser">
           The web app you are looking at. REST is the source of truth; the socket only says when to look again.
         </ArchBox>
       </div>
@@ -344,7 +354,7 @@ const CONTROLS = [
 
 function Trust() {
   return (
-    <Section id="trust" className="py-24 sm:py-28">
+    <Section id="trust" className="py-20 sm:py-24">
       <SectionHead id="trust" title="What DECTOVAR will not do">
         <p>A security tool earns trust by being plain about its limits. These are design rules the code enforces, not settings.</p>
       </SectionHead>
@@ -404,7 +414,7 @@ function DemoCta() {
           </p>
         </div>
         <ButtonLink href="/login" variant="primary" size="lg" icon={<ArrowRight className="size-4" aria-hidden />} className="flex-row-reverse">
-          Open the live demo
+          Open the interactive demo
         </ButtonLink>
       </div>
     </section>
@@ -432,7 +442,7 @@ function Footer() {
             Sign in
           </Link>
           <Link href="/login" className="text-ink-2 hover:text-ink">
-            Live demo
+            Interactive demo
           </Link>
         </nav>
       </div>
@@ -449,7 +459,7 @@ export function Landing() {
       <Header />
       <main id="main">
         <Hero />
-        <Section id="modules" className="border-t border-line py-24 sm:py-28">
+        <Section id="modules" className="border-t border-line py-20 sm:py-24">
           <SectionHead id="modules" title="Seven modules. One pipeline.">
             <p>
               Events enter through GHOST and are inspected by three detectors side by side. What they find flows on to

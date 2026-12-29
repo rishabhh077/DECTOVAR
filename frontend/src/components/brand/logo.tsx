@@ -31,12 +31,12 @@ export function LogoMark({ className, title }: { className?: string; title?: str
 
 export function Wordmark({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
+    <span className={cn("inline-flex items-center gap-2.5 leading-none", className)}>
       <LogoMark className="size-6.5" />
       {compact ? (
         <span className="sr-only">DECTOVAR</span>
       ) : (
-        <span className="font-display text-[15px] font-bold tracking-[0.16em] text-ink">DECTOVAR</span>
+        <span className="font-display text-[15px] leading-none font-bold tracking-[0.16em] text-ink">DECTOVAR</span>
       )}
     </span>
   );

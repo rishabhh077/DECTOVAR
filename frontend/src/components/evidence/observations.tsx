@@ -29,8 +29,8 @@ export function ObservationTable({ observations, className }: { observations: Ob
       <thead>
         <tr className="text-left text-[12px] text-ink-3">
           <th scope="col" className="pb-2 font-medium">Measure</th>
-          <th scope="col" className="pb-2 text-right font-medium">Observed</th>
-          <th scope="col" className="pb-2 text-right font-medium">Threshold</th>
+          <th scope="col" className="pb-2 pl-4 text-right font-medium">Observed</th>
+          <th scope="col" className="pb-2 pl-6 text-right font-medium">Threshold</th>
           <th scope="col" className="hidden w-[34%] pb-2 pl-5 font-medium sm:table-cell">
             <span className="sr-only">Comparison</span>
           </th>
@@ -49,7 +49,7 @@ export function ObservationTable({ observations, className }: { observations: Ob
               <td className={cn("py-2.5 text-right font-mono tabular-nums", over ? "text-sev-high" : "text-ink")}>
                 {formatMeasure(o.observed, o.unit)}
               </td>
-              <td className="py-2.5 pl-3 text-right font-mono text-ink-3 tabular-nums">
+              <td className="py-2.5 pl-6 text-right font-mono text-ink-3 tabular-nums">
                 {o.threshold == null ? "none" : formatMeasure(o.threshold, o.unit)}
               </td>
               <td className="hidden py-2.5 pl-5 sm:table-cell" aria-hidden>

@@ -47,20 +47,29 @@ export function Pipeline() {
           <text x="20" y="104" className="fill-ink-3 font-sans text-[12px]">
             Sensors · run engine
           </text>
-          {TRACKS.map((d, i) => (
-            <motion.path
-              key={d}
-              d={d}
-              fill="none"
-              stroke="oklch(0.76 0.15 162 / 0.5)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              initial={reduce ? false : { pathLength: 0 }}
-              whileInView={{ pathLength: 1 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.9, delay: 0.08 * i, ease: [0.16, 1, 0.3, 1] }}
-            />
+          {/* Static track: always present, so print, full-page capture and no-script still show the line. */}
+          {TRACKS.map((d) => (
+            <path key={`base-${d}`} d={d} fill="none" stroke="oklch(0.76 0.15 162 / 0.22)" strokeWidth="2" strokeLinecap="round" />
           ))}
+          {/* Drawn-in overlay. Under reduced motion it is not rendered at all. */}
+          {!reduce
+            ? TRACKS.map((d, i) => (
+                <motion.path
+                  key={d}
+                  d={d}
+                  fill="none"
+                  stroke="oklch(0.76 0.15 162 / 0.6)"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  whileInView={{ pathLength: 1 }}
+                  viewport={{ once: true, margin: "-80px" }}
+                  transition={{ duration: 0.9, delay: 0.08 * i, ease: [0.16, 1, 0.3, 1] }}
+                />
+              ))
+            : TRACKS.map((d) => (
+                <path key={`still-${d}`} d={d} fill="none" stroke="oklch(0.76 0.15 162 / 0.6)" strokeWidth="2" strokeLinecap="round" />
+              ))}
           {!reduce ? (
             <circle r="3.5" fill="var(--dv-cyan)">
               <animateMotion dur="5.5s" repeatCount="indefinite">
