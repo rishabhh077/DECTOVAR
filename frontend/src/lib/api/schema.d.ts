@@ -1596,6 +1596,42 @@ export interface components {
             /** Keys */
             keys: string[];
         };
+        /** DetectionLimitRow */
+        DetectionLimitRow: {
+            /** Attack */
+            attack: string;
+            /** Rule */
+            rule: string;
+            /** Unit */
+            unit: string;
+            /** Value */
+            value: number;
+            /** Trials */
+            trials: number;
+            /** Detected */
+            detected: number;
+            /** Recall */
+            recall: number;
+            /** Other Rules On Misses */
+            other_rules_on_misses: string[];
+        };
+        /**
+         * DetectionLimits
+         * @description qa/limits/results/limits.json, served as the sweep wrote it (contract v1.10).
+         */
+        DetectionLimits: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Note */
+            note: string;
+            /** Seeds */
+            seeds: number[];
+            /** Rows */
+            rows: components["schemas"]["DetectionLimitRow"][];
+        };
         /** Detections */
         Detections: {
             /** Rules */
@@ -1665,6 +1701,7 @@ export interface components {
             rules: components["schemas"]["Evaluation"] | null;
             model: components["schemas"]["Evaluation"] | null;
             throughput: components["schemas"]["Throughput"] | null;
+            detection_limits: components["schemas"]["DetectionLimits"] | null;
         };
         /** Evidence */
         Evidence: {

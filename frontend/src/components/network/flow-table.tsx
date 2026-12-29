@@ -17,7 +17,7 @@ export const CONN_STATE_MEANING: Record<string, string> = {
  */
 export function FlowTable({ flows, caption, compact = false }: { flows: Flow[]; caption: string; compact?: boolean }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[680px] border-collapse text-[13px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
         <caption className="sr-only">{caption}</caption>
         <thead>

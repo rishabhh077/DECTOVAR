@@ -51,7 +51,7 @@ export function ChartFrame({
           </>
         }
       />
-      <div className="px-5 pb-5">{view === "chart" ? chart : <div className="max-h-[360px] overflow-auto">{table}</div>}</div>
+      <div className="px-5 pb-5">{view === "chart" ? chart : <div className="relative max-h-[360px] overflow-auto">{table}</div>}</div>
       <span className="sr-only">
         <BarChart3 aria-hidden />
         <Table2 aria-hidden />

@@ -16,7 +16,7 @@ import { EmptyState, ErrorState } from "@/components/ui/states";
 import { endpoints, flowOriginCounts } from "@/lib/api/endpoints";
 import { useResource } from "@/lib/api/use-resource";
 import { WINDOW_LABEL } from "@/lib/domain";
-import { formatBytes, formatClock, formatCompact, formatInt } from "@/lib/format";
+import { formatBytes, formatClock, formatCompact, formatCount, formatInt } from "@/lib/format";
 import { OriginControl, WindowControl, originParam, useOriginFilter, useWindowFilter } from "./filters";
 
 const REFRESH_MS = 15_000;
@@ -195,7 +195,7 @@ export function NetworkScreen() {
                       value: t.bytes,
                       detail: (
                         <span className="text-[11.5px] text-ink-3">
-                          {t.is_internal ? "internal" : "external"} · {formatInt(t.flows)} flows
+                          {t.is_internal ? "internal" : "external"} · {formatCount(t.flows, "flow")}
                         </span>
                       ),
                     }))}

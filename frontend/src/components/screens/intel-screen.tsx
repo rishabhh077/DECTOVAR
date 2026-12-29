@@ -20,7 +20,7 @@ import type { IpReport } from "@/lib/api/types";
 import { useResource } from "@/lib/api/use-resource";
 import { cn } from "@/lib/cn";
 import { WINDOW_LABEL } from "@/lib/domain";
-import { formatDate, formatDateTime, formatInt, formatRelative } from "@/lib/format";
+import { formatCount, formatDate, formatDateTime, formatInt, formatRelative } from "@/lib/format";
 import { can } from "@/lib/roles";
 import { useSession } from "@/lib/session";
 import { OriginControl, WindowControl, originParam, useOriginFilter, useWindowFilter } from "./filters";
@@ -170,7 +170,7 @@ export function IntelScreen() {
                   : "No list has been downloaded yet, so nothing can match. An admin can sync a source above."}
               </EmptyState>
             ) : (
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <DataTable
                   caption="Flow addresses that match an indicator"
                   columns={[
@@ -260,7 +260,7 @@ export function IntelScreen() {
             <p className="text-[13px] text-ink-3">{indQ ? "No indicator starts with that." : "No list has been downloaded yet."}</p>
           ) : (
             <>
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <DataTable
                   caption="Indicators from downloaded lists"
                   columns={[
@@ -322,7 +322,7 @@ function IpReportView({ r }: { r: IpReport }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-mono text-[18px] text-ink">{r.ip}</p>
         <p className="text-[12.5px] text-ink-3">
-          {formatInt(r.activity.flows)} flows and {formatInt(r.activity.alerts)} alerts
+          {formatCount(r.activity.flows, "flow")} and {formatCount(r.activity.alerts, "alert")}
           {r.activity.last_seen ? `, last seen ${formatRelative(r.activity.last_seen)}` : ""}
         </p>
       </div>

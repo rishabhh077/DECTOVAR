@@ -13,6 +13,11 @@ export function formatInt(n: number | null | undefined): string {
 }
 
 /** Compact counts: 950 → "950", 12_400 → "12.4k", 3_200_000 → "3.2M". */
+/** "1 alert", "3 alerts", "1,548 flows": the count with its noun, singular when it is one. */
+export function formatCount(n: number, one: string, many = `${one}s`): string {
+  return `${formatInt(n)} ${n === 1 ? one : many}`;
+}
+
 export function formatCompact(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return "–";
   const abs = Math.abs(n);

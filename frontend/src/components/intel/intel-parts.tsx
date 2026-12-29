@@ -9,7 +9,7 @@ import { toProblem } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
 import type { IpReport, Provider } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { formatDateTime, formatInt, formatRelative } from "@/lib/format";
+import { formatCount, formatDateTime, formatInt, formatRelative } from "@/lib/format";
 
 type State = Provider["state"];
 
@@ -96,7 +96,7 @@ export function ProviderCard({ p, canSync, onSynced }: { p: Provider; canSync: b
               try {
                 const r = await endpoints.syncProvider(p.id);
                 if (r.last_error) toast.push({ tone: "error", title: "The download failed", body: `${r.last_error} The previous indicators are kept.` });
-                else toast.push({ tone: "success", title: `${formatInt(r.indicators ?? 0)} indicators`, body: creditLine(r) });
+                else toast.push({ tone: "success", title: formatCount(r.indicators ?? 0, "indicator"), body: creditLine(r) });
                 onSynced();
               } catch (e) {
                 toast.push({ tone: "error", title: "Not synced", body: toProblem(e).message });
