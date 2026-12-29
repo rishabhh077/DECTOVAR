@@ -355,11 +355,22 @@ def test_duplicate_email_is_409(admin: Api, accounts: dict[str, Account]) -> Non
     assert upper.status_code == 409, "emails differing only in case create a second account"
 
 
+def all_users(api: Api) -> list[dict[str, Any]]:
+    """Every user, across all pages (the list caps `limit` at 200)."""
+    out: list[dict[str, Any]] = []
+    while True:
+        page = api.get("/users", params={"limit": 200, "offset": len(out)}).json()
+        out += page["items"]
+        if not page["items"] or len(out) >= page["total"]:
+            return out
+
+
 def test_cannot_remove_last_active_admin(admin: Api, admin_creds: tuple[str, str]) -> None:
     """Make the QA admin the only active admin by deactivating the other admins this suite created
     (emails `qa-*@qa.test`), try to demote and deactivate it (409 each), then restore them.
-    Skips only if an admin exists that QA did not create, since QA must not touch it."""
-    users = admin.get("/users", params={"limit": 200}).json()["items"]
+    Skips if an admin exists that QA did not create, since QA must not touch it. Before each attempt it
+    re-checks that exactly one active admin is left, so a listing error can never demote the QA admin."""
+    users = all_users(admin)
     me = next(u for u in users if u["email"] == admin_creds[0])
     others = [u for u in users if u["role"] == "admin" and u["is_active"] and u["id"] != me["id"]]
     foreign = [u["email"] for u in others if not (u["email"].startswith("qa-") and u["email"].endswith("@qa.test"))]
@@ -370,6 +381,8 @@ def test_cannot_remove_last_active_admin(admin: Api, admin_creds: tuple[str, str
             r = admin.patch(f"/users/{u['id']}", template="/users/{id}", json={"is_active": False})
             assert r.status_code == 200, r.text
         for change in ({"role": "analyst"}, {"is_active": False}):
+            active = [u["email"] for u in all_users(admin) if u["role"] == "admin" and u["is_active"]]
+            assert active == [me["email"]], f"aborting before touching the QA admin: active admins {active}"
             r = admin.patch(f"/users/{me['id']}", template="/users/{id}", json=change)
             assert r.status_code == 409, (change, r.text)
         assert admin.get("/auth/me").status_code == 200, "the refused change still ended the admin's session"
@@ -379,7 +392,7 @@ def test_cannot_remove_last_active_admin(admin: Api, admin_creds: tuple[str, str
 
 
 def test_password_never_returned(admin: Api) -> None:
-    body = admin.get("/users", params={"limit": 200}).text.lower()
+    body = str(all_users(admin)).lower()
     assert "password" not in body and "argon2" not in body and "hash" not in body
 
 
