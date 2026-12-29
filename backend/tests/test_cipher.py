@@ -254,3 +254,54 @@ def test_internal_never_sent_to_lookup(api: Api, monkeypatch: Any) -> None:
     assert ab["listed"] is True and ab["score"] == 90 and "12 reports" in ab["detail"]
     v.get("/api/v1/intel/ip/198.51.100.40")
     assert sent == ["198.51.100.40"]  # cached for 24 hours
+
+
+DROP_DUP = (
+    "\n".join(
+        json.dumps(x)
+        for x in [
+            {"cidr": "45.221.116.0/22", "sblid": "SBL000010", "rir": "test"},
+            {"cidr": "203.0.113.0/25", "sblid": "SBL000001", "rir": "test"},
+            {"cidr": "45.221.116.0/22", "sblid": "SBL000011", "rir": "test"},  # the real list repeated this one
+            {
+                "type": "metadata",
+                "timestamp": 1767000000,
+                "size": 3,
+                "records": 3,
+                "copyright": "(c) 2026 The Spamhaus Project SLU",
+            },
+        ]
+    )
+    + "\n"
+).encode()
+
+
+def test_repeated_entry_is_merged_not_a_500(api: Api, feeds: dict[str, Any]) -> None:
+    """EREN, 2026-12-29: DROP listed 45.221.116.0/22 twice and the sync failed with a 500 on the unique key."""
+    from dectovar.cipher.feeds import parse_spamhaus_drop
+
+    items, info = parse_spamhaus_drop(DROP_DUP)
+    assert info["records"] == 3 and [i.value for i in items] == ["45.221.116.0/22", "203.0.113.0/25"]
+    assert items[0].categories == ["drop", "sbl:SBL000010", "sbl:SBL000011"]
+    feeds["https://www.spamhaus.org/drop/drop_v4.json"] = DROP_DUP
+    admin, _ = setup(api)
+    r = admin.post("/api/v1/intel/providers/spamhaus_drop/sync", headers=H)
+    assert r.status_code == 200 and r.json()["state"] == "ok" and r.json()["indicators"] == 2
+    rep = admin.get("/api/v1/intel/ip/45.221.117.1").json()
+    src = {s["provider_id"]: s for s in rep["sources"]}["spamhaus_drop"]
+    assert rep["verdict"] == "malicious" and src["categories"] == ["drop", "sbl:SBL000010", "sbl:SBL000011"]
+
+
+def test_storage_failure_is_recorded_not_a_500(api: Api, feeds: dict[str, Any], monkeypatch: Any) -> None:
+    import dectovar.cipher.sync as sync
+    from dectovar.cipher.feeds import Parsed
+
+    admin, _ = setup(api)
+    # a parser bug that slips past de-duplication: two rows that normalise differently but collide in the table
+    real_dedupe = sync.dedupe
+    monkeypatch.setattr(sync, "dedupe", lambda items: [*real_dedupe(items), Parsed("198.18.0.0/16", "cidr", [])])
+    r = admin.post("/api/v1/intel/providers/spamhaus_drop/sync", headers=H)
+    assert r.status_code == 200
+    p = r.json()
+    assert p["state"] == "error" and "storing the indicators failed" in p["last_error"]
+    assert p["indicators"] is None and admin.get("/api/v1/intel/indicators").json()["total"] == 0

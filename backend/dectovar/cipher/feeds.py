@@ -62,10 +62,26 @@ def _norm(value: str) -> Parsed | None:
         return None
 
 
+def dedupe(items: list[Parsed]) -> list[Parsed]:
+    """One entry per value, categories merged and the earliest first_seen kept. Published lists can repeat an entry
+    (DROP listed 45.221.116.0/22 twice on 2026-12-29), and the table holds one row per provider and value."""
+    by: dict[str, Parsed] = {}
+    for i in items:
+        prev = by.get(i.value)
+        if prev is None:
+            by[i.value] = i
+            continue
+        cats = list(dict.fromkeys([*prev.categories, *i.categories]))
+        first = min((t for t in (prev.first_seen, i.first_seen) if t), default=None)
+        by[i.value] = Parsed(i.value, i.type, cats, first)
+    return list(by.values())
+
+
 def parse_spamhaus_drop(raw: bytes) -> tuple[list[Parsed], dict[str, Any]]:
     """drop_v4.json: one JSON object per line, `{"cidr": ..., "sblid": ..., "rir": ...}`, then a metadata line."""
     out: list[Parsed] = []
     meta: dict[str, Any] = {}
+    records = 0
     for n, line in enumerate(raw.decode("utf-8", "replace").splitlines(), 1):
         line = line.strip()
         if not line:
@@ -79,6 +95,7 @@ def parse_spamhaus_drop(raw: bytes) -> tuple[list[Parsed], dict[str, Any]]:
         if obj.get("type") == "metadata":
             meta = obj
             continue
+        records += 1
         p = _norm(str(obj.get("cidr", "")))
         if p is None:
             continue
@@ -86,9 +103,10 @@ def parse_spamhaus_drop(raw: bytes) -> tuple[list[Parsed], dict[str, Any]]:
         out.append(Parsed(p.value, p.type, cats))
     if not meta:
         raise FeedFormatError("no metadata line; the DROP format may have changed")
-    if isinstance(meta.get("records"), int) and meta["records"] != len(out):
-        raise FeedFormatError(f"metadata says {meta['records']} records, parsed {len(out)}")
-    info: dict[str, Any] = {"copyright": meta.get("copyright"), "terms": meta.get("terms")}
+    if isinstance(meta.get("records"), int) and meta["records"] != records:
+        raise FeedFormatError(f"metadata says {meta['records']} records, found {records}")
+    out = dedupe(out)
+    info: dict[str, Any] = {"copyright": meta.get("copyright"), "terms": meta.get("terms"), "records": records}
     ts = meta.get("timestamp")
     if isinstance(ts, (int, float)):
         info["as_of"] = datetime.fromtimestamp(ts, UTC)

@@ -22,7 +22,7 @@ from sqlalchemy import delete, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from dectovar import models
-from dectovar.cipher.feeds import PROVIDERS, USER_AGENT, FeedFormatError, ProviderSpec
+from dectovar.cipher.feeds import PROVIDERS, USER_AGENT, FeedFormatError, ProviderSpec, dedupe
 from dectovar.core.config import get_settings
 
 log = logging.getLogger("dectovar.cipher")
@@ -117,28 +117,37 @@ async def sync_provider(db: AsyncSession, pid: str, *, now: datetime | None = No
     except OSError:
         log.warning("could not keep a copy of %s at %s", pid, path)
     as_of = info.get("as_of") or now
-    row = await provider_row(db, pid, lock=True)
-    await db.execute(delete(models.Indicator).where(models.Indicator.provider_id == pid))
-    if items:
-        await db.execute(
-            insert(models.Indicator),
-            [
-                {
-                    "value": i.value,
-                    "type": i.type,
-                    "provider_id": pid,
-                    "categories": i.categories,
-                    "first_seen": i.first_seen,
-                    "as_of": as_of,
-                }
-                for i in items
-            ],
-        )
-    row.indicators = len(items)
-    row.last_success_at = now
-    row.last_error = None
-    row.source_sha256 = digest
-    await db.commit()
+    items = dedupe(items)  # whatever the parser, one row per value
+    try:
+        row = await provider_row(db, pid, lock=True)
+        await db.execute(delete(models.Indicator).where(models.Indicator.provider_id == pid))
+        if items:
+            await db.execute(
+                insert(models.Indicator),
+                [
+                    {
+                        "value": i.value,
+                        "type": i.type,
+                        "provider_id": pid,
+                        "categories": i.categories,
+                        "first_seen": i.first_seen,
+                        "as_of": as_of,
+                    }
+                    for i in items
+                ],
+            )
+        row.indicators = len(items)
+        row.last_success_at = now
+        row.last_error = None
+        row.source_sha256 = digest
+        await db.commit()
+    except Exception as e:  # noqa: BLE001 - storing failed: record it like a failed download, keep the old set
+        await db.rollback()
+        log.exception("intel sync %s: storing %d indicators failed", pid, len(items))
+        row = await provider_row(db, pid, lock=True)
+        row.last_error = f"downloaded, but storing the indicators failed ({type(e).__name__}); the previous set is kept"
+        await db.commit()
+        return row
     log.info("intel sync %s: %d indicators (sha256 %s)", pid, len(items), digest[:12])
     from dectovar.cipher import index
 

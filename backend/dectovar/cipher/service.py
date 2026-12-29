@@ -98,13 +98,14 @@ async def list_providers(session: AsyncSession) -> ProviderPage:
 async def sync_provider(session: AsyncSession, user: models.User, provider_id: str) -> Provider:
     if provider_id not in PROVIDERS:
         raise not_found("intelligence provider")
+    actor_id = user.id  # read now: a failed store rolls the session back, which expires every loaded object
     try:
         row = await feed_sync.sync_provider(session, provider_id)
     except (TooSoon, NotAFeed) as e:
         raise conflict(str(e)) from None
     session.add(
         models.AuditLog(
-            actor_id=user.id,
+            actor_id=actor_id,
             action="intel.sync",
             target_type="intel_provider",
             target_id=provider_id,
