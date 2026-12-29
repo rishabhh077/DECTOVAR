@@ -46,8 +46,8 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 
 | ID | Task | Pri | Needs | Status | Acceptance | Files |
 |---|---|---|---|---|---|---|
-| A1 | Test strategy and cases mapped to the acceptance list | P1 | – | review | Each acceptance item has a check | `docs/qa/` |
-| A2 | Independent labelled scenario generator, including hard benign cases | P1 | – | review | Written from the contract, not from MIKASA's code | `qa/scenarios` |
+| A1 | Test strategy and cases mapped to the acceptance list | P1 | – | done | Each acceptance item has a check | `docs/qa/` |
+| A2 | Independent labelled scenario generator, including hard benign cases | P1 | – | done | Written from the contract, not from MIKASA's code | `qa/scenarios` |
 | A3 | API contract, auth, role and validation tests | P1 | M2 M3 | todo | Every route by every role | `qa/api` |
 | A4 | WebSocket tests | P1 | M8 | todo | Ticket reuse, origin, order, slow client | `qa/api` |
 | A5 | Detection evaluation: P, R, F1, FPR, FNR, latency | P1 | A2 M6 | todo | Script writes the JSON that the API serves | `qa/eval` |
