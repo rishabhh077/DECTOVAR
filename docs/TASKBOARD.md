@@ -20,7 +20,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | todo | One command reproduces the metrics file | `phantom/` |
 | M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | todo | pcap to alerts, end to end, without root | `sensor/` |
 | M14 | Dockerfiles for both apps, Compose (files only) | P2 | M1 E1 | todo | Files written and reviewed, marked **untested**. Nothing else depends on them | root |
-| M16 | Native setup: npm, venv and local PostgreSQL, without Docker | P1 | M1 | todo | Documented commands go from a clean clone to a running API; the database is set by `DATABASE_URL` alone | `backend/` `.env.example` |
+| M16 | Native setup: npm, venv and local PostgreSQL, without Docker | P1 | M1 | review | Documented commands go from a clean clone to a running API; the database is set by `DATABASE_URL` alone | `backend/` `.env.example` |
 | M15 | Throughput and latency benchmark | P2 | M6 | todo | Script writes the results file | `bench/` |
 
 ## EREN

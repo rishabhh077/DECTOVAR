@@ -4,6 +4,7 @@ create-admin   create the first admin (or another one)
 seed-demo      create the demo analyst and demo data
 sync-intel     download the keyless threat-intelligence feeds
 check          check the database connection and migrations
+migrate        create or upgrade the database schema (alembic upgrade head)
 """
 
 from __future__ import annotations
@@ -26,6 +27,37 @@ from dectovar.core.security import hash_password
 
 async def _check() -> None:
     await check_database(get_engine())
+
+
+def migrate() -> int:
+    """Upgrade to head. Unreachable server, missing database or bad credentials give one clear message."""
+    from alembic.config import Config
+
+    from alembic import command
+    from dectovar.core.config import BACKEND_DIR, get_settings
+
+    async def reach() -> None:
+        try:
+            await check_database(get_engine())
+        except SetupError as e:
+            if "no schema" not in str(e) and "is at migration" not in str(e):
+                raise
+        finally:
+            await dispose_engine()
+
+    try:
+        asyncio.run(reach())
+    except SetupError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 3
+    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+    cfg.set_main_option("script_location", str(BACKEND_DIR / "alembic"))
+    command.upgrade(cfg, "head")
+    from dectovar.core.dbcheck import head_revision
+
+    s = get_settings()
+    print(f"database migrated to {head_revision()}" + (f" (schema {s.database_schema})" if s.database_schema else ""))
+    return 0
 
 
 async def create_admin(email: str, name: str, password: str | None) -> int:
@@ -95,7 +127,11 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("sync-intel", help="download keyless intelligence feeds")
     s.add_argument("--provider", default=None, help="one provider id; default all")
     sub.add_parser("check", help="check database connection and migrations")
-    return asyncio.run(_run(p.parse_args(argv)))
+    sub.add_parser("migrate", help="create or upgrade the database schema")
+    args = p.parse_args(argv)
+    if args.cmd == "migrate":  # alembic runs its own event loop
+        return migrate()
+    return asyncio.run(_run(args))
 
 
 if __name__ == "__main__":

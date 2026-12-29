@@ -51,9 +51,8 @@ async def check_database(engine: AsyncEngine) -> None:
             f"cannot reach PostgreSQL at {where} ({msg}). Is it running? e.g. brew services start postgresql@16"
         ) from None
     head = head_revision()
+    fix = "Run: cd backend && .venv/bin/python -m dectovar.cli migrate"
     if rev is None:
-        raise SetupError(f"database {dbname!r} has no schema. Run: cd backend && .venv/bin/alembic upgrade head")
+        raise SetupError(f"database {dbname!r} has no schema. {fix}")
     if rev != head:
-        raise SetupError(
-            f"database {dbname!r} is at migration {rev}, code expects {head}. Run: .venv/bin/alembic upgrade head"
-        )
+        raise SetupError(f"database {dbname!r} is at migration {rev}, code expects {head}. {fix}")
