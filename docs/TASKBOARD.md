@@ -38,7 +38,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | E9 | Reports and Analytics | P1 | E2 M9 M10 | done | Generate and download | |
 | E10 | Landing page | P1 | E1 | doing | Previews are the real UI, no invented customers or numbers | |
 | E11 | Threat Intelligence | P2 | E2 M11 | done, except the synced state on screen (one download after 20:45) | `unavailable` and `no_match` look different | |
-| E12 | AI Analysis | P2 | E2 M12 | todo | Shows evaluation limits; handles `not_trained` | |
+| E12 | AI Analysis | P2 | E2 M12 | done; the screens for a trained model are not seen on real data yet (M12) | Shows evaluation limits; handles `not_trained` | |
 | E13 | Settings, users, sensors, rules, profile | P2 | E2 M3 | todo | Hidden and refused by role | |
 | E14 | Loading, empty, error, offline, reduced motion, a11y pass | P2 | E3–E13 | todo | axe has no serious issues | |
 
