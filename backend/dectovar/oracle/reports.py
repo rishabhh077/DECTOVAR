@@ -16,7 +16,7 @@ from typing import Any
 from xml.sax.saxutils import escape
 
 from fastapi.responses import Response
-from sqlalchemy import func, select, union_all
+from sqlalchemy import any_, func, literal, select, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from dectovar import __version__, models
@@ -69,7 +69,6 @@ async def _summary_content(db: AsyncSession, window: str, origin: str | None) ->
         _o(select(A.origin.label("o")).where(A.created_at >= start), A.origin, origin),
     ).subquery()
     by_origin = dict((await db.execute(select(u.c.o, func.count()).group_by(u.c.o))).all())
-    origins = [o for o in ("live", "replay", "simulation") if by_origin.get(o)]
     flows = (
         await db.execute(_o(select(func.count()).select_from(F).where(F.ts >= start), F.origin, origin))
     ).scalar_one()
@@ -112,6 +111,24 @@ async def _summary_content(db: AsyncSession, window: str, origin: str | None) ->
         .scalars()
         .all()
     )
+    notable_total = (
+        await db.execute(
+            _o(
+                select(func.count()).select_from(A).where(A.created_at >= start, A.severity.in_(("critical", "high"))),
+                A.origin,
+                origin,
+            )
+        )
+    ).scalar_one()
+    inc_rows = (
+        await db.execute(
+            _o(select(Inc.origin, func.count()).where(Inc.updated_at >= start), Inc.origin, origin).group_by(Inc.origin)
+        )
+    ).all()
+    incidents_total = sum(int(c) for _, c in inc_rows)
+    # D10: the origins of everything the report shows: events, alerts and incidents
+    present = {o for o, c in by_origin.items() if c} | {o for o, c in inc_rows if c}
+    origins = [o for o in ("live", "replay", "simulation") if o in present]
     n = await counts(db, [i.id for i in incs])
     det = await detections(db, window, origin)
     content = {
@@ -132,7 +149,9 @@ async def _summary_content(db: AsyncSession, window: str, origin: str | None) ->
             "by_status": {k: int(v) for k, v in status.items()},
         },
         "incidents": [incident_out(i, n[i.id]).model_dump(mode="json") for i in incs],
+        "incidents_total": int(incidents_total),
         "notable_alerts": [Alert.model_validate(a).model_dump(mode="json") for a in notable],
+        "notable_alerts_total": int(notable_total),
         "detections": [r.model_dump(mode="json") for r in det.rules if r.alerts],
     }
     return content, origins
@@ -174,7 +193,7 @@ async def list_reports(session: AsyncSession, *, origin: str | None, limit: int,
     R = models.Report
     stmt = select(R)
     if origin:
-        stmt = stmt.where(R.origins.any(origin))
+        stmt = stmt.where(literal(origin) == any_(R.origins))
     stmt = stmt.order_by(R.created_at.desc(), R.id.desc())
     rows, total = await paginate(session, stmt, limit, offset)
     return ReportPage(items=[_out(r) for r in rows], total=total, limit=limit, offset=offset)
@@ -341,12 +360,12 @@ def render_csv(c: dict[str, Any]) -> str:
         for s, n in c["alerts"]["by_severity"].items():
             row(f"alerts_{s}", n)
         row()
-        row("section", "notable_alerts")
+        row("section", "notable_alerts", "shown", len(c["notable_alerts"]), "of", c.get("notable_alerts_total", 0))
         row(*ALERT_HEADER)
         for r in _alert_rows(c["notable_alerts"]):
             row(*r)
         row()
-        row("section", "incidents")
+        row("section", "incidents", "shown", len(c["incidents"]), "of", c.get("incidents_total", 0))
         row("incident_id", "ref", "title", "severity", "status", "risk_score", "alert_count", "src_ips", "origin")
         for i in c["incidents"]:
             row(
@@ -392,6 +411,13 @@ def render_csv(c: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------- PDF
+
+
+def shown(items: list[Any], total: int | None) -> str:
+    """' (50 of 210, highest risk first)' when a list was cut short, else ''."""
+    if total is None or total <= len(items):
+        return ""
+    return f" ({len(items)} of {total}, highest risk first)"
 
 
 def when(ts: str | None) -> str:
@@ -508,7 +534,8 @@ def render_pdf(c: dict[str, Any]) -> bytes:
                 ],
             )
         )
-        story += [Spacer(1, 5 * mm), p("Incidents", styles["Heading2"])]
+        h2 = styles["Heading2"]
+        story += [Spacer(1, 5 * mm), p("Incidents" + shown(c["incidents"], c.get("incidents_total")), h2)]
         story.append(
             table(
                 ["Ref", "Title", "Severity", "Status", "Alerts", "Origin"],
@@ -520,7 +547,10 @@ def render_pdf(c: dict[str, Any]) -> bytes:
                 [18 * mm, 80 * mm, 18 * mm, 22 * mm, 14 * mm, 26 * mm],
             )
         )
-        story += [Spacer(1, 5 * mm), p("High and critical alerts", styles["Heading2"])]
+        story += [
+            Spacer(1, 5 * mm),
+            p("High and critical alerts" + shown(c["notable_alerts"], c.get("notable_alerts_total")), h2),
+        ]
         story.append(alert_table(c["notable_alerts"]) if c["notable_alerts"] else p("None in this window."))
         if c["detections"]:
             story += [Spacer(1, 5 * mm), p("Detections by rule", styles["Heading2"])]

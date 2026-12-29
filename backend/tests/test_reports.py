@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+from typing import Any
 
 from tests.conftest import Api, H
 from tests.test_alerts import scan
@@ -88,3 +89,71 @@ def test_empty_summary(api: Api) -> None:
         a.get(f"/api/v1/reports/{rep['id']}").json()["content"]["origin_statement"] == "This report contains no events."
     )
     assert a.get(f"/api/v1/reports/{rep['id']}/download").content.startswith(b"%PDF")
+
+
+def test_d10_origins_include_incidents_shown(api: Api) -> None:
+    from sqlalchemy import text
+
+    admin, _ = scan(api)
+    fast_run(api, admin, "ssh_brute_force")  # gives a simulated incident
+    inc = admin.get("/api/v1/incidents?origin=simulation").json()["items"][0]
+
+    async def age(s: Any) -> None:
+        await s.execute(text("UPDATE flows SET ts = ts - interval '3 days'"))
+        await s.execute(text("UPDATE auth_events SET ts = ts - interval '3 days'"))
+        await s.execute(
+            text(
+                "UPDATE alerts SET created_at = created_at - interval '3 days', "
+                "first_seen = first_seen - interval '3 days', last_seen = last_seen - interval '3 days'"
+            )
+        )
+        await s.execute(
+            text(
+                "UPDATE incidents SET created_at = created_at - interval '3 days', "
+                "updated_at = updated_at - interval '3 days'"
+            )
+        )
+
+    api.db(age)
+    # a note today brings last week's simulated incident into today's summary
+    admin.post(f"/api/v1/incidents/{inc['id']}/notes", json={"body": "follow-up"}, headers=H)
+    rep = admin.post("/api/v1/reports", json={"kind": "summary", "window": "24h"}, headers=H).json()
+    c = admin.get(f"/api/v1/reports/{rep['id']}").json()["content"]
+    assert [i["id"] for i in c["incidents"]] == [inc["id"]]
+    assert rep["origins"] == ["simulation"] == c["origins"]
+    assert "simulated" in c["origin_statement"] and "no events" not in c["origin_statement"]
+
+
+def test_d11_cut_lists_say_how_many(api: Api) -> None:
+    import uuid as _uuid
+
+    from sqlalchemy import insert, select
+
+    from dectovar import models
+
+    admin, _ = scan(api)
+
+    async def many(s: Any) -> None:
+        a = (await s.execute(select(models.Alert))).scalar_one()
+        base = {c.key: getattr(a, c.key) for c in models.Alert.__mapper__.column_attrs}
+        rows = [
+            {**base, "id": _uuid.uuid4(), "severity": "high", "dedupe_key": f"x|{i}", "risk_score": i % 100}
+            for i in range(60)
+        ]
+        await s.execute(insert(models.Alert), rows)
+        for i in range(30):
+            s.add(models.Incident(title=f"i{i}", severity="low", created_by="analyst", origin="live", src_ips=[]))
+
+    api.db(many)
+    rep = admin.post("/api/v1/reports", json={"kind": "summary", "window": "1h"}, headers=H).json()
+    c = admin.get(f"/api/v1/reports/{rep['id']}").json()["content"]
+    assert len(c["notable_alerts"]) == 50 and c["notable_alerts_total"] == 60
+    assert len(c["incidents"]) == 25 and c["incidents_total"] == 30
+    text_csv = admin.get(f"/api/v1/reports/{rep['id']}/download?format=csv").content.decode("utf-8-sig")
+    rows = list(csv.reader(io.StringIO(text_csv)))
+    assert ["section", "notable_alerts", "shown", "50", "of", "60"] in rows
+    assert ["section", "incidents", "shown", "25", "of", "30"] in rows
+    from dectovar.oracle.reports import render_pdf, shown
+
+    assert shown([1] * 50, 60) == " (50 of 60, highest risk first)" and shown([1], 1) == ""
+    assert render_pdf(c).startswith(b"%PDF")
