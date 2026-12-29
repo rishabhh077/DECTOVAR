@@ -35,7 +35,7 @@ These steps were followed literally from a fresh clone on macOS. Linux has not b
 # API
 cd backend
 python3.12 -m venv .venv
-.venv/bin/pip install -e '.[dev]'
+.venv/bin/pip install -c constraints.txt -e '.[dev]'   # the exact versions we tested
 createdb dectovar
 cp ../.env.example ../.env          # then set DEMO_MODE=true in ../.env for the demo account
 .venv/bin/python -m dectovar.cli migrate
@@ -102,6 +102,7 @@ Only monitor networks you are authorised to monitor.
 
 - **One API process.** Detection keeps its recent history in memory, so the API runs as a single worker. More would need a message broker.
 - **Restarting loses recent detection history.** An attack in progress during a restart may need to cross its threshold again.
+- **Old data is not removed automatically.** Events and alerts stay until you delete them; there is no retention setting yet.
 - **Shared sign-in limit.** Without a reverse proxy, all browsers count as one address: 20 failed sign-ins within
   15 minutes block web sign-in for everyone until the window passes. A real deployment needs a proxy that passes on the client's address.
 - **Live capture is untested.** It needs root. Importing a capture file is tested from end to end.
@@ -115,11 +116,11 @@ Only monitor networks you are authorised to monitor.
 |---|---|
 | Sign-in and roles, ingest, rule detection, incidents, live updates, reports | Working and tested |
 | Command Centre, Live Threat Monitor, Network Activity, Incident Investigation, Reports & Analytics | Working and tested |
-| Incident Response page | In progress |
-| Threat Intelligence, AI Analysis, Settings and Profile pages | Not built yet; the API for threat intelligence works |
+| Incident Response and Threat Intelligence pages | Working; independent tests still to come |
+| AI Analysis, Settings and Profile pages | In progress |
 | PHANTOM model | Code ready, waiting for the dataset |
-| Capture file import | In progress |
-| Docker deployment | Not started |
+| Capture file import | Working and tested |
+| Docker deployment | Files written, never built or run |
 
 ## Tests
 
@@ -140,6 +141,10 @@ See [docs/qa/TEST_STRATEGY.md](docs/qa/TEST_STRATEGY.md).
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the parts fit together |
 | [docs/CONTRACT.md](docs/CONTRACT.md) | The API and WebSocket interface |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Why it was built this way |
+| [docs/API.md](docs/API.md) | Using the API, retries and command-line tools |
+| [docs/DATABASE.md](docs/DATABASE.md) | Tables, migrations and what deleting a run removes |
+| [docs/DETECTION.md](docs/DETECTION.md) | Every rule, its threshold, risk scoring and threat lists |
+| [docs/ML.md](docs/ML.md) | How PHANTOM is trained and how to read its results |
 | [backend/README.md](backend/README.md) | Setup, sensor and troubleshooting |
 | [docs/qa/](docs/qa/) | Test strategy, results and detection limits |
 
