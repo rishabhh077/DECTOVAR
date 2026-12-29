@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.11
+# DECTOVAR interface contract v1.12
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -201,7 +201,7 @@ interface IncidentDetail extends Incident {
   timeline: { id: string; ts: string; kind: "alert" | "status" | "note" | "action" | "assignment"; title: string; detail: string | null; actor: UserRef | null; alert_id: string | null; severity: Severity | null }[];
   actions: ResponseAction[];
 }
-interface ResponseAction { id: string; incident_id: string; incident_ref: string; title: string; rationale: string; target: string | null; disruptive: boolean; status: ActionStatus; requested_by: UserRef | null; decided_by: UserRef | null; decided_at: string | null; decision_note: string | null; completed_at: string | null; execution: "manual"; created_at: string }
+interface ResponseAction { id: string; incident_id: string; incident_ref: string; origin: Origin /* the incident's */; title: string; rationale: string; target: string | null; disruptive: boolean; status: ActionStatus; requested_by: UserRef | null; decided_by: UserRef | null; decided_at: string | null; decision_note: string | null; completed_at: string | null; execution: "manual"; created_at: string }
 ```
 
 | Method | Path | Notes |
@@ -366,6 +366,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.12 (2026-12-29): `ResponseAction.origin`, so an action on a simulated incident carries its stamp.
 - v1.11 (2026-12-29): `Rule.updated_at` is null for a rule nobody has changed (it was a made-up date).
 - v1.10 (2026-12-29): `detection_limits` on `/analytics/evaluation`, so the limits are always shown next to the metrics.
 - v1.9 (2026-12-29): optional `batch_id` on `/ingest`, so a resend is not stored twice.
