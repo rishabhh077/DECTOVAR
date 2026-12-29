@@ -111,7 +111,7 @@ function Header() {
         <Link href="/" className="flex items-center rounded-sm" aria-label="DECTOVAR home">
           <Wordmark />
         </Link>
-        <nav aria-label="Sections" className="ml-6 hidden items-center gap-1 md:flex">
+        <nav aria-label="Sections" className="ml-2 hidden items-center gap-0.5 lg:flex xl:ml-6 xl:gap-1">
           {NAV.map((n) => (
             <a key={n.href} href={n.href} className="rounded-sm px-3 py-2 text-[13.5px] text-ink-2 transition-colors hover:text-ink">
               {n.label}

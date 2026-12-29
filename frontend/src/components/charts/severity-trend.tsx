@@ -40,7 +40,7 @@ export function SeverityTrend({ series, window }: { series: TrendPoint[]; window
       </div>
       <div className="h-[220px] w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={series} margin={{ top: 4, right: 4, bottom: 0, left: 0 }} barCategoryGap="18%">
+          <BarChart data={series} margin={{ top: 4, right: 4, bottom: 0, left: 0 }} barCategoryGap="18%" title="Alerts over time, stacked by severity" desc="Left and right arrow keys move between intervals and show their values. The Table view lists every value.">
             <CartesianGrid stroke={CHART.grid} vertical={false} />
             <XAxis dataKey="ts" tickFormatter={(t: string) => tick(t, window)} tick={CHART.tick} axisLine={{ stroke: CHART.axis }} tickLine={false} minTickGap={36} />
             <YAxis allowDecimals={false} tick={CHART.tick} axisLine={false} tickLine={false} width={32} />

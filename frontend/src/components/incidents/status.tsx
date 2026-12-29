@@ -208,7 +208,7 @@ export function StatusMenu<T extends string>({
                   onPick(o.value);
                 }}
                 onPointerEnter={() => setActive(i)}
-                className="flex w-full items-start gap-2 rounded-sm px-2.5 py-2 text-left text-[13px] text-ink outline-none focus:bg-[oklch(1_0_0/0.07)]"
+                className="flex w-full items-start gap-2 rounded-sm px-2.5 py-2 text-left text-[13px] text-ink outline-none focus:bg-[oklch(1_0_0/0.07)] focus-visible:shadow-[inset_0_0_0_2px_var(--dv-line-focus)]"
               >
                 <Check className={cn("mt-0.5 size-3.5 shrink-0", o.value === current ? "text-emerald" : "invisible")} aria-hidden />
                 <span>

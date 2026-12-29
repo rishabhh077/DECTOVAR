@@ -1,6 +1,7 @@
 import { OriginStamp } from "@/components/ui/origin";
 import type { Flow } from "@/lib/api/types";
 import { formatBytes, formatClock, formatDurationMs, formatEndpoint } from "@/lib/format";
+import { ScrollRegion } from "@/components/ui/scroll-region";
 
 export const CONN_STATE_MEANING: Record<string, string> = {
   S0: "Connection attempt, no reply",
@@ -17,7 +18,7 @@ export const CONN_STATE_MEANING: Record<string, string> = {
  */
 export function FlowTable({ flows, caption, compact = false }: { flows: Flow[]; caption: string; compact?: boolean }) {
   return (
-    <div className="relative overflow-x-auto">
+    <ScrollRegion label={`${caption}, scrolls sideways`} className="overflow-x-auto">
       <table className="w-full min-w-[680px] border-collapse text-[13px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -57,6 +58,6 @@ export function FlowTable({ flows, caption, compact = false }: { flows: Flow[]; 
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 }

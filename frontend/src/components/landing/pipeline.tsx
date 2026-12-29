@@ -5,6 +5,7 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { MODULE_INFO, type Module } from "@/lib/domain";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
+import { ScrollRegion } from "@/components/ui/scroll-region";
 
 /**
  * The seven modules as one line: GHOST ingests, three detectors run side by side, LEVI
@@ -39,7 +40,7 @@ export function Pipeline() {
 
   return (
     <div>
-      <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <ScrollRegion label="Pipeline diagram, scrolls sideways" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         <svg viewBox="0 0 1000 250" className="block h-auto w-full min-w-[640px]" role="img" aria-label="Pipeline: sensors and the run engine feed GHOST; ARES, PHANTOM and CIPHER inspect every event in parallel; LEVI deduplicates, scores and correlates; TITAN runs incidents and response; ORACLE reports.">
           <defs>
             <path id="dv-main-track" d="M20,120 H940" />
@@ -111,7 +112,7 @@ export function Pipeline() {
             );
           })}
         </svg>
-      </div>
+      </ScrollRegion>
 
       <dl className="mt-10 grid gap-x-12 md:grid-cols-2">
         {MODULE_INFO.map((m) => (
@@ -123,7 +124,7 @@ export function Pipeline() {
             onFocus={() => setActive(m.id)}
             onBlur={() => setActive(null)}
             className={cn(
-              "grid grid-cols-[112px_1fr] gap-x-5 border-t border-line py-5 transition-colors duration-200 outline-none",
+              "grid grid-cols-[112px_1fr] gap-x-5 border-t border-line py-5 transition-colors duration-200",
               "focus-visible:bg-[oklch(1_0_0/0.025)]",
               active === m.id && "border-[oklch(0.82_0.12_212/0.4)]",
             )}

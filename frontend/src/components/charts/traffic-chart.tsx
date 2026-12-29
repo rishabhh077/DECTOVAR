@@ -38,7 +38,7 @@ export function TrafficChart({ series, window }: { series: Point[]; window: Time
       <span className="pointer-events-none absolute top-1 left-14 z-10 text-[11.5px] text-ink-3">Sent (out)</span>
       <span className="pointer-events-none absolute bottom-7 left-14 z-10 text-[11.5px] text-ink-3">Received (in)</span>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 14, right: 8, bottom: 6, left: 0 }}>
+        <AreaChart data={data} margin={{ top: 14, right: 8, bottom: 6, left: 0 }} title="Traffic over time: bytes sent above the line, received below" desc="Left and right arrow keys move between intervals and show their values. The Table view lists every value.">
           <CartesianGrid stroke={CHART.grid} vertical={false} />
           <XAxis
             dataKey="ts"

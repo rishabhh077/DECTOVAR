@@ -4,6 +4,7 @@ import { BarChart3, Table2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { Segmented } from "@/components/ui/segmented";
+import { ScrollRegion } from "@/components/ui/scroll-region";
 
 /**
  * Every chart ships with a table view of the same rows, so nothing depends on reading
@@ -51,7 +52,7 @@ export function ChartFrame({
           </>
         }
       />
-      <div className="px-5 pb-5">{view === "chart" ? chart : <div className="relative max-h-[360px] overflow-auto">{table}</div>}</div>
+      <div className="px-5 pb-5">{view === "chart" ? chart : <ScrollRegion label={`${title}: table, scrolls`} className="max-h-[360px] overflow-auto">{table}</ScrollRegion>}</div>
       <span className="sr-only">
         <BarChart3 aria-hidden />
         <Table2 aria-hidden />

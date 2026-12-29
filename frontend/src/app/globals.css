@@ -317,9 +317,14 @@
   background: var(--dv-overlay);
 }
 
-/* Recharts focus outline on SVG surfaces is noisy; the chart has its own keyboard affordances. */
+/* Recharts surfaces are Tab stops (arrow keys move the tooltip). No ring for mouse focus; a ring for keyboard focus. */
 .recharts-surface:focus {
   outline: none;
+}
+.recharts-surface:focus-visible {
+  outline: 2px solid var(--dv-line-focus);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 @media (prefers-reduced-motion: reduce) {

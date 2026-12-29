@@ -1,5 +1,6 @@
 import { cn } from "@/lib/cn";
 import { formatMeasure } from "@/lib/format";
+import { ScrollRegion } from "@/components/ui/scroll-region";
 
 export interface Observation {
   key: string;
@@ -53,7 +54,7 @@ export function ObservationTable({
     );
   }
   return (
-    <div className="-mx-1 overflow-x-auto px-1">
+    <ScrollRegion label="Observed against threshold, scrolls sideways" className="-mx-1 overflow-x-auto px-1">
       <table className={cn("w-full border-collapse text-[13px]", className)}>
         <caption className="sr-only">
           Observed values against the thresholds that applied
@@ -164,7 +165,7 @@ export function ObservationTable({
           })}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 }
 
