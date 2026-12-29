@@ -9,6 +9,12 @@
 # Web app: http://localhost:3000. The API is published on localhost:8000 because the browser opens the
 # WebSocket to it directly (NEXT_PUBLIC_WS_URL). Both ports listen on 127.0.0.1 only.
 #
+# Known limits of this file, besides being untested:
+# - ENV=production sets Secure cookies. Over plain http they work only on localhost, and not in every browser
+#   (Safari refuses them). Anything beyond localhost needs HTTPS in front.
+# - The rule evaluation file (qa/eval/results/rules.json) is not in the image, so the evaluation panel stays
+#   empty unless you mount it: see the commented volume under backend.
+#
 # Not here, by design: the live capture sensor (needs root and the host's interfaces; run it natively), and
 # PHANTOM training data (put the UNSW-NB15 CSVs in the dectovar_data volume under raw/unsw/ and run
 # `docker compose exec backend python -m dectovar.phantom.train`).
@@ -47,9 +53,12 @@ services:
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
       ALLOWED_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
       # the web app's server forwards /api/* from inside this network
-      TRUSTED_PROXIES: 172.28.0.0/24
+      # only the web container: the subnet would include the gateway, so a client on the published port 8000
+      # could set its own X-Forwarded-For
+      TRUSTED_PROXIES: 172.28.0.20/32
     volumes:
       - dectovar_data:/app/data
+      # - ./qa/eval/results:/app/eval:ro      # with RULE_EVALUATION_PATH: /app/eval/rules.json
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -68,6 +77,8 @@ services:
         NEXT_PUBLIC_WS_URL: ws://localhost:8000/api/v1/ws
     environment:
       DECTOVAR_API_ORIGIN: http://backend:8000
+      # read at runtime too: src/proxy.ts builds the CSP connect-src from it; must match the build argument
+      NEXT_PUBLIC_WS_URL: ws://localhost:8000/api/v1/ws
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

@@ -12,8 +12,8 @@ RUN useradd --system --uid 10001 --home-dir /app dectovar
 
 # Dependencies first, so code changes do not reinstall them. The package is installed in editable mode on purpose:
 # dectovar locates alembic.ini, alembic/ and data/ next to itself (/app), as in a native checkout.
-COPY pyproject.toml ./
-RUN mkdir dectovar && touch dectovar/__init__.py && pip install -e . && rm -rf dectovar
+COPY pyproject.toml constraints.txt ./
+RUN mkdir dectovar && touch dectovar/__init__.py && pip install -c constraints.txt -e . && rm -rf dectovar
 COPY alembic.ini ./
 COPY alembic ./alembic
 COPY dectovar ./dectovar

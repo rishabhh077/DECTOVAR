@@ -19,7 +19,7 @@ brew services start postgresql@16
 # 1. Backend: virtual environment and dependencies
 cd backend
 python3.12 -m venv .venv
-.venv/bin/pip install -e '.[dev]'
+.venv/bin/pip install -c constraints.txt -e '.[dev]'   # exact tested versions
 
 # 2. Configuration and database. DATABASE_URL is the only database setting.
 DB=dectovar
