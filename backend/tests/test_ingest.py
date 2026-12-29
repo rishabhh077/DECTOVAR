@@ -177,7 +177,16 @@ def test_d5_seed_demo_enables_demo_login(api: Api) -> None:
 def test_d8_failed_commit_does_not_lose_the_alert(api: Api, monkeypatch: Any) -> None:
     from sqlalchemy.ext.asyncio import AsyncSession
 
+    from dectovar.core.ws import hub
+    from dectovar.orchestrator.pipeline import pipeline
+
     _, key = setup(api)
+    # record everything the WebSocket hub is asked to send, as if a browser were connected
+    sent: list[tuple[str, Any]] = []
+    monkeypatch.setattr(hub, "clients", {object()})
+    monkeypatch.setattr(hub, "publish", lambda kind, data: sent.append((kind, data)))
+    monkeypatch.setattr(hub, "publish_flows", lambda flows, total=None: sent.append(("flows", total)))
+    assert pipeline.notifier is not None
     c = api.new_client(raise_server_exceptions=False)
     k = {"X-Sensor-Key": key}
     t0 = datetime.now(UTC) - timedelta(seconds=60)
@@ -192,14 +201,22 @@ def test_d8_failed_commit_does_not_lose_the_alert(api: Api, monkeypatch: Any) ->
             raise RuntimeError("simulated commit failure")
         await real(self)
 
+    assert sent == [("flows", 10)]
     monkeypatch.setattr(AsyncSession, "commit", flaky)
     assert c.post(INGEST, json={"flows": [flow(i, t0) for i in range(10, 40)]}, headers=k).status_code == 500
     monkeypatch.setattr(AsyncSession, "commit", real)
     assert count(api, models.Alert) == 0 and count(api, models.Flow) == 10
+    assert sent == [("flows", 10)]  # nothing at all went out for the rolled-back batch: no flows, no alert.created
     # the sensor resends (or the attack continues): the alert is created, not "updated" into nothing
     r = c.post(INGEST, json={"flows": [flow(i, t0) for i in range(40, 45)]}, headers=k)
     assert r.status_code == 202
     assert count(api, models.Alert) == 1
+    created = [d for kind, d in sent if kind == "alert.created"]
+    assert len(created) == 1 and sent[1] == ("flows", 5)
+    async def ids(db: Any) -> list[str]:
+        return [str(x) for x in (await db.execute(select(models.Alert.id))).scalars()]
+
+    assert [created[0]["id"]] == api.db(ids)  # the one alert.created is the committed alert
 
 
 def test_seed_demo_fails_visibly(api: Api, monkeypatch: Any, capsys: Any) -> None:
