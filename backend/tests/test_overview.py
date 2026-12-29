@@ -138,3 +138,49 @@ def test_series_sum_to_totals_with_a_fast_sensor_clock(api: Api) -> None:
         sev = ("info", "low", "medium", "high", "critical")
         assert sum(p[k] for p in tr for k in sev) == ov["alerts_window"], window
         assert sum(tr[-1][k] for k in sev) >= 1, window
+
+
+def test_series_survive_the_clock_crossing_a_bucket(api: Api, monkeypatch: object) -> None:
+    """D35 (LEVI): the filter and the series read the clock separately, so a bucket boundary passing in between gave
+    a row before the first point: KeyError, a 500. Now one reading is used, and series_slot clamps as a guard.
+    Here series_points sees a clock two buckets later than the filter's."""
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import update
+
+    import dectovar.ghost.queries as q
+    import dectovar.oracle.analytics as an
+    from dectovar import models
+    from dectovar.api.common import BUCKET_SECONDS, WINDOW_SECONDS
+    from tests.test_ingest import flow
+
+    admin, key = scan(api)
+    edge = datetime.now(UTC) - timedelta(seconds=WINDOW_SECONDS["1h"] - 5)  # just inside the 1h window
+    r = admin.post(
+        "/api/v1/ingest", json={"flows": [flow(0, edge, src_ip="203.0.113.51")]}, headers={"X-Sensor-Key": key}
+    )
+    assert r.status_code == 202 and r.json()["accepted"] == 1
+
+    async def alert_at_edge(s: object) -> None:
+        a = (await s.execute(models.Alert.__table__.select().limit(1))).first()  # type: ignore[attr-defined]
+        await s.execute(update(models.Alert).where(models.Alert.id == a.id).values(created_at=edge))  # type: ignore[attr-defined]
+
+    api.db(alert_at_edge)
+    real = q.series_points
+    seen: list[datetime | None] = []
+
+    def later(window: str, now: datetime | None = None) -> list[datetime]:
+        seen.append(now)
+        return real(window, (now or datetime.now(UTC)) + timedelta(seconds=2 * BUCKET_SECONDS[window]))
+
+    monkeypatch.setattr(q, "series_points", later)  # type: ignore[attr-defined]
+    monkeypatch.setattr(an, "series_points", later)  # type: ignore[attr-defined]
+    st = admin.get("/api/v1/network/stats?window=1h")
+    assert st.status_code == 200
+    assert sum(p["flows"] for p in st.json()["series"]) == st.json()["flows"]
+    tr = admin.get("/api/v1/analytics/trends?window=1h")
+    assert tr.status_code == 200
+    sev = ("info", "low", "medium", "high", "critical")
+    total = admin.get("/api/v1/overview?window=1h").json()["alerts_window"]
+    assert sum(p[k] for p in tr.json()["series"] for k in sev) == total
+    assert seen and all(n is not None for n in seen)  # the request's own clock reading was passed on

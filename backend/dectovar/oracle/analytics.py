@@ -223,18 +223,19 @@ async def overview(session: AsyncSession, window: str, origin: str | None) -> Ov
     )
 
 
-async def trends(session: AsyncSession, window: str, origin: str | None) -> Trends:
+async def trends(session: AsyncSession, window: str, origin: str | None, now: datetime | None = None) -> Trends:
     A = models.Alert
+    now = now or datetime.now(UTC)  # D35: one clock reading for the filter and the series
     b = BUCKET_SECONDS[window]
     bk = bucket_expr(A.created_at, b).label("bk")
     rows = (
         await session.execute(
             _o(
-                select(bk, A.severity, func.count()).where(A.created_at >= window_start(window)), A.origin, origin
+                select(bk, A.severity, func.count()).where(A.created_at >= window_start(window, now)), A.origin, origin
             ).group_by(bk, A.severity)
         )
     ).all()
-    points = series_points(window)
+    points = series_points(window, now)
     by: dict[datetime, dict[str, int]] = {t: {} for t in points}
     for t, s, c in rows:
         slot = by[series_slot(t, points)]  # D32: anything after the last point counts in it

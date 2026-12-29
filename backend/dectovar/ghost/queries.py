@@ -36,9 +36,11 @@ MAX_NODES = 60
 OPEN_ALERT = ("open", "acknowledged", "escalated")
 
 
-def _flow_filters(stmt: Select[Any], window: str | None, origin: str | None) -> Select[Any]:
+def _flow_filters(
+    stmt: Select[Any], window: str | None, origin: str | None, now: datetime | None = None
+) -> Select[Any]:
     if window:
-        stmt = stmt.where(models.Flow.ts >= window_start(window))
+        stmt = stmt.where(models.Flow.ts >= window_start(window, now))
     if origin:
         stmt = stmt.where(models.Flow.origin == origin)
     return stmt
@@ -139,13 +141,17 @@ def series_points(window: str, now: datetime | None = None) -> list[datetime]:
 
 def series_slot(bucket: datetime, points: list[datetime]) -> datetime:
     """The series point a bucket counts in. Ingest accepts times up to 5 minutes ahead and totals count them, so a
-    bucket after the last point counts in the last point: the series always sums to the total (D32)."""
-    return min(bucket.astimezone(UTC), points[-1])
+    bucket after the last point counts in the last point: the series always sums to the total (D32). One before
+    the first point counts in the first, as a guard: callers read the clock once, so it should not happen (D35)."""
+    return max(points[0], min(bucket.astimezone(UTC), points[-1]))
 
 
-async def network_stats(session: AsyncSession, window: str, origin: str | None) -> NetworkStats:
+async def network_stats(
+    session: AsyncSession, window: str, origin: str | None, now: datetime | None = None
+) -> NetworkStats:
     F = models.Flow
-    base = _flow_filters(select(), window, origin).select_from(F)
+    now = now or datetime.now(UTC)  # D35: one clock reading for the filter and the series
+    base = _flow_filters(select(), window, origin, now).select_from(F)
 
     tot = (
         await session.execute(
@@ -168,7 +174,7 @@ async def network_stats(session: AsyncSession, window: str, origin: str | None) 
             ).group_by(literal_column("bk"))
         )
     ).all()
-    points = series_points(window)
+    points = series_points(window, now)
     by_bucket: dict[datetime, list[int]] = {t: [0, 0, 0] for t in points}
     for t, n, b_in, b_out in srows:
         acc = by_bucket[series_slot(t, points)]
