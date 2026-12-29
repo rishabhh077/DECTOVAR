@@ -38,6 +38,7 @@ class RuleSpec:
     params: tuple[ParamSpec, ...]
     mitre: dict[str, str] | None
     per_target: bool  # dst_ip is part of the dedupe key
+    enabled: bool = True  # on a fresh install, before any admin change
 
     def defaults(self) -> dict[str, float]:
         return {p.key: p.default for p in self.params}
@@ -170,11 +171,14 @@ RULES: dict[str, RuleSpec] = {
             "Flow anomaly",
             "The IsolationForest model scores the flow above its threshold. The evidence lists the features "
             "furthest from the median of normal training traffic; that is a distance from the median, "
-            "not the model's own reasoning.",
+            "not the model's own reasoning. Off by default: on DECTOVAR's own simulated harmless traffic the "
+            "model flagged 324 of 362 flows, so its alerts would bury the real ones. Scores are still stored "
+            "and shown under AI Analysis while the rule is off.",
             "medium",
             (P("min_score", "Minimum score (0 = model threshold)", 0, 0, 1, None),),
             None,
             True,
+            enabled=False,  # decision 20 / D37
         ),
         RuleSpec(
             "cipher.indicator_match",
@@ -218,7 +222,7 @@ class RuleSettings:
 
 
 def default_settings() -> dict[str, RuleSettings]:
-    return {rid: RuleSettings(True, spec.severity, spec.defaults()) for rid, spec in RULES.items()}
+    return {rid: RuleSettings(spec.enabled, spec.severity, spec.defaults()) for rid, spec in RULES.items()}
 
 
 def merge_settings(

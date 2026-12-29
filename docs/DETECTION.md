@@ -34,7 +34,7 @@ broadcast (D8). Ingest never waits for WebSocket clients or for external intelli
 | `ares.connection_rate` | low | ≥300 connections from one source in 60 s | T1498 |
 | `ares.suspicious_port` | high | An established connection to a backdoor, C2 or IRC port (1337, 4444, 4445, 5555, 6666–6669, 12345, 27374, 31337, 54321) | T1571 |
 | `ares.data_exfiltration` | high | An internal host sends ≥200 MB to one external host in 1800 s, at ≥10× what it receives | T1048 |
-| `phantom.flow_anomaly` | medium | The model scores the flow at or above its threshold ([ML.md](ML.md)); off until trained | – |
+| `phantom.flow_anomaly` | medium | The model scores the flow at or above its threshold ([ML.md](ML.md)). **Off by default** (decision 20): on our simulated harmless traffic it flagged 324 of 362 flows. Flows are still scored and shown under AI Analysis; an admin can turn the rule on | – |
 | `cipher.indicator_match` | high | A flow's external address is on a synced feed (below) | – |
 
 Each alert copies the thresholds it was judged against into `evidence.observations`, so later edits do not

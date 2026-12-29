@@ -1,22 +1,73 @@
 # Machine learning (PHANTOM)
 
-PHANTOM scores every flow for how unusual it is and raises `phantom.flow_anomaly` above a threshold. The API shapes
+PHANTOM scores every flow for how unusual it is. Its rule `phantom.flow_anomaly`, off by default, raises an alert
+above a threshold. The API shapes
 (`ModelInfo`, `Anomaly`, `Evaluation`) are in [CONTRACT.md](CONTRACT.md). Code: `backend/dectovar/phantom/`.
 
 ## Status
 
-**Not trained. There are no evaluation results.** The official UNSW-NB15 download page is
-offline (HTTP 503) for UNSW's end-of-year shutdown. Its notice, read on 2026-12-30, says the system is restored on
-Monday, 4 January 2027. The UNSWorks entry answered 403. Unofficial mirrors were not used: their terms could
-not be read and their files could not be checked against the originals. Until a model is trained,
-`GET /analysis/model` returns `status: "not_trained"` with a `reason` and the `train_command`, no flow gets a score,
-and the rule is idle. The tests train on small synthetic files in the UNSW-NB15 layout to check the code path only;
-nothing from them is written to the evaluation file or shown anywhere.
+**Trained on unofficial copies of UNSW-NB15** (decision 19, the user's choice on 2026-12-30). The official UNSW
+download page was offline for UNSW's end-of-year shutdown (HTTP 503; its notice says it returns on Monday,
+4 January 2027), so the files come from other sites. They are compared with the official files once that page is
+back, and the model is retrained if they differ.
+
+| File | Rows | SHA-256 | Identical copies found on |
+|---|---|---|---|
+| `UNSW_NB15_training-set.csv` | 175,341 | `bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa` | Hugging Face, GitHub |
+| `UNSW_NB15_testing-set.csv` | 82,332 | `734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559` | GitHub, Figshare, two Hugging Face accounts |
+
+Both row counts are the published ones. Source recorded with the model:
+<https://github.com/TahiatFarhana/cse-466-unsw-nb15/releases/tag/v1.0-data>.
+
+### Test results
+
+From `backend/data/models/evaluation.json`, written by the training command (seed 0; the test file was scored once,
+after the threshold was fixed). The command was run twice on 30 December 2026 and gave identical figures.
+
+| Recall | False positive rate | Precision | F1 | ROC AUC | Test rows (attacks) |
+|---|---|---|---|---|---|
+| 0.2149 | 0.0179 | 0.9362 | 0.3495 | 0.7809 | 82,332 (45,332) |
+
+Confusion: 9,740 true positives, 664 false positives, 36,336 true negatives, 35,592 false negatives.
+
+| Attack category | Test rows | Recall |
+|---|---|---|
+| Analysis | 677 | 0.9143 |
+| Backdoor | 583 | 0.9022 |
+| DoS | 4,089 | 0.7263 |
+| Exploits | 11,132 | 0.3389 |
+| Fuzzers | 6,062 | 0.2357 |
+| Reconnaissance | 3,496 | 0.0935 |
+| Worms | 44 | 0.0455 |
+| Generic | 18,871 | 0.0050 |
+| Shellcode | 378 | 0.0000 |
+
+### The alert rule is off by default
+
+On DECTOVAR's own simulated harmless traffic the model flagged most flows: in the `baseline` scenario, 324 of 362
+flows (LEVI, 30 December 2026). Rerunning `baseline` with seeds 1, 2, 3 and 42 gave 312 to 323 of 362. With the rule
+on, one harmless run raised 176 alerts and a false incident, which would bury the real alerts. So
+`phantom.flow_anomaly` is **off by default** (decision 20). The threshold and features were not changed after
+seeing this.
+
+With the rule off, every flow is still scored. The score is stored on the flow and shown under AI Analysis (the
+anomaly list and the score distribution). An admin can turn the rule on under Settings → Rules.
+
+### Limitations
+
+Also recorded in the evaluation file:
+
+* **The model does not transfer to DECTOVAR's traffic.** It was fitted on 2015 testbed flows recorded with
+  Argus/Bro, and scores DECTOVAR's simulated harmless flows as unusual (above).
+* **The test is not fully independent of training.** 24% of the normal and 59% of the attack rows in the test file
+  have the same six input values (duration, bytes and packets each way, protocol) as some row in the training file.
+  The trainer computes these shares from the files.
+* **The files are unofficial copies.** They have not yet been compared with the official download.
 
 ## Training
 
-1. Download `UNSW_NB15_training-set.csv` and `UNSW_NB15_testing-set.csv` from
-   <https://research.unsw.edu.au/projects/unsw-nb15-dataset> (free for academic research; commercial use needs the
+1. Download `UNSW_NB15_training-set.csv` and `UNSW_NB15_testing-set.csv` from the official page
+   <https://research.unsw.edu.au/projects/unsw-nb15-dataset> (the current model used copies; see Status) (free for academic research; commercial use needs the
    authors' agreement; cite their papers) into `backend/data/raw/unsw/`, which git ignores.
 2. `cd backend && .venv/bin/python -m dectovar.phantom.train --source-url <where the files came from>`
 3. Restart the API. It loads `backend/data/models/phantom.joblib` at start.

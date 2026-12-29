@@ -45,6 +45,26 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+INPUTS = ("dur", "sbytes", "dbytes", "spkts", "dpkts", "proto")  # the six raw values the features come from
+
+
+def input_overlap(train_csv: Path, test_csv: Path) -> tuple[float, float]:
+    """Shares of the test file's normal and attack rows whose six raw inputs equal those of some training row."""
+    import pandas as pd
+
+    def load(p: Path) -> pd.DataFrame:
+        df = pd.read_csv(p, low_memory=False)
+        df.columns = [c.strip().lower() for c in df.columns]
+        return df
+
+    tr, te = load(train_csv), load(test_csv)
+    seen = set(map(tuple, tr[list(INPUTS)].astype(str).to_numpy()))
+    hit = np.asarray([tuple(r) in seen for r in te[list(INPUTS)].astype(str).to_numpy()], dtype=bool)
+    lab = te["label"].astype(int).to_numpy()
+    share = [float(hit[lab == v].mean()) if (lab == v).any() else 0.0 for v in (0, 1)]
+    return share[0], share[1]
+
+
 def read(path: Path) -> tuple[np.ndarray, np.ndarray, list[str]]:
     import pandas as pd
 
@@ -171,6 +191,7 @@ def train(
     test = metrics(model.scores(xt), yt, ct, thr)
 
     now = datetime.now(UTC)
+    overlap_normal, overlap_attack = input_overlap(train_csv, test_csv)
     limitations = [
         "Features are limited to what DECTOVAR flows carry: duration, bytes and packets each way, protocol. "
         "UNSW-NB15 state, service, TTL, jitter, window and connection-count features are not used.",
@@ -181,6 +202,12 @@ def train(
         "The test file's attack share is far higher than on a real network, so its precision and F1 do not carry "
         "over to live traffic. Recall and false positive rate are the figures to quote.",
         "An unsupervised model flags unusual flows, not attacks as such; benign but rare traffic also scores high.",
+        f"{overlap_normal:.0%} of the normal and {overlap_attack:.0%} of the attack rows in the test file have the "
+        "same six input values (duration, bytes and packets each way, protocol) as some row in the training file, "
+        "so the test is not fully independent of training.",
+        "On DECTOVAR's own simulated harmless traffic (the baseline scenario) the model flagged 324 of 362 flows "
+        "(30 December 2026), so it does not transfer to that traffic and its alert rule is off by default. "
+        "Its scores are still stored and shown.",
     ]
     limitations += [m + " Trained with --allow-row-count-mismatch." for m in mismatch]
     limitations += notes

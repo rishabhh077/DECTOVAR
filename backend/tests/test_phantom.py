@@ -86,6 +86,8 @@ def test_training_method_and_evaluation(trained: Any) -> None:
     rule = meta["threshold_rule"]
     assert rule["target_false_positive_rate"] == 0.01 and rule["achieved_validation_fpr"] <= 0.01
     assert any("Recall and false positive rate" in x for x in ev["limitations"])
+    assert any("as some row in the training file" in x and "not fully independent" in x for x in ev["limitations"])
+    assert any("324 of 362" in x and "off by default" in x for x in ev["limitations"])
 
 
 def test_fpr_threshold() -> None:
@@ -142,6 +144,8 @@ def test_not_trained_api(api: Api) -> None:
 
 
 def test_live_scoring_and_api(api: Api, trained: Any, monkeypatch: Any) -> None:
+    """D37 / decision 20: with a model loaded and the default rules, every flow is scored and stored and shown under
+    AI Analysis, but no phantom alert is raised; an admin who turns the rule on gets them."""
     from dectovar.core.config import get_settings
     from dectovar.phantom.model import install
 
@@ -180,6 +184,12 @@ def test_live_scoring_and_api(api: Api, trained: Any, monkeypatch: Any) -> None:
             packets_out=4000,
             packets_in=60,
         )
+        rules = {r["id"]: r for r in admin.get("/api/v1/rules").json()["items"]}
+        assert (
+            rules["phantom.flow_anomaly"]["enabled"] is False
+            and "Off by default" in (rules["phantom.flow_anomaly"]["description"])
+        )
+        assert all(r["enabled"] for k, r in rules.items() if k != "phantom.flow_anomaly")
         r = admin.post("/api/v1/ingest", json={"flows": [*normal, upload]}, headers={"X-Sensor-Key": key})
         assert r.status_code == 202
         m = admin.get("/api/v1/analysis/model").json()
@@ -190,25 +200,49 @@ def test_live_scoring_and_api(api: Api, trained: Any, monkeypatch: Any) -> None:
         ips = {a["flow"]["src_ip"] for a in an["items"]}
         assert "10.0.1.6" in ips and "10.0.1.5" not in ips
         top = next(a for a in an["items"] if a["flow"]["src_ip"] == "10.0.1.6")
-        assert (
-            top["score"] >= top["threshold"]
-            and top["alert_id"]
-            and abs(sum(f["contribution"] for f in top["features"]) - 1) < 0.01
-        )
-        alert = admin.get(f"/api/v1/alerts/{top['alert_id']}").json()
-        assert alert["rule_id"] == "phantom.flow_anomaly" and alert["module"] == "phantom"
-        assert alert["evidence"]["features"] and alert["evidence"]["observations"][0]["comparison"] == "at_least"
+        assert top["score"] >= top["threshold"] and top["alert_id"] is None  # flagged, shown, but no alert
+        assert abs(sum(f["contribution"] for f in top["features"]) - 1) < 0.01
+        assert admin.get("/api/v1/alerts?rule_id=phantom.flow_anomaly").json()["total"] == 0
         flows = admin.get("/api/v1/flows?window=15m&limit=200").json()["items"]
         assert all(f["anomaly_score"] is not None for f in flows)
         d = admin.get("/api/v1/analysis/score-distribution?window=15m").json()
         assert sum(b["count"] for b in d["bins"]) == len(flows)
-        # the rule can be turned off like any other
-        admin.patch(
-            "/api/v1/rules/phantom.flow_anomaly", json={"enabled": False}, headers={"X-Requested-With": "dectovar"}
+        # an admin turns the rule on: the same kind of flow now raises an alert
+        r = admin.patch(
+            "/api/v1/rules/phantom.flow_anomaly", json={"enabled": True}, headers={"X-Requested-With": "dectovar"}
         )
+        assert r.status_code == 200 and r.json()["enabled"] is True
         r = admin.post(
             "/api/v1/ingest", json={"flows": [{**upload, "src_ip": "10.0.1.7"}]}, headers={"X-Sensor-Key": key}
         )
-        assert admin.get("/api/v1/alerts?src_ip=10.0.1.7").json()["total"] == 0
+        alerts = admin.get("/api/v1/alerts?src_ip=10.0.1.7").json()["items"]
+        assert [a["rule_id"] for a in alerts] == ["phantom.flow_anomaly"] and alerts[0]["module"] == "phantom"
+        alert = admin.get(f"/api/v1/alerts/{alerts[0]['id']}").json()
+        assert alert["evidence"]["features"] and alert["evidence"]["observations"][0]["comparison"] == "at_least"
+        an = admin.get("/api/v1/analysis/anomalies?window=15m").json()["items"]
+        assert next(a for a in an if a["flow"]["src_ip"] == "10.0.1.7")["alert_id"] == alerts[0]["id"]
     finally:
         install(None)
+
+
+def test_phantom_rule_is_off_by_default_and_tests_use_their_own_data() -> None:
+    """Decision 20 / D37: the phantom rule ships off, every other rule on. The suite never reads the developer's
+    backend/data or qa/ results, so it passes the same with or without an installed model."""
+    from dectovar.ares.rules import default_settings, merge_settings
+    from dectovar.core.config import BACKEND_DIR, REPO_DIR, get_settings
+
+    d = default_settings()
+    assert d["phantom.flow_anomaly"].enabled is False
+    assert all(s.enabled for rid, s in d.items() if rid != "phantom.flow_anomaly")
+    assert merge_settings({"phantom.flow_anomaly": {"enabled": True}})["phantom.flow_anomaly"].enabled is True
+    s = get_settings()
+    for p in (
+        s.data_dir,
+        s.model_dir,
+        s.model_evaluation_path,
+        s.rule_evaluation_path,
+        s.detection_limits_path,
+        s.bench_results_path,
+    ):
+        assert not Path(p).resolve().is_relative_to(BACKEND_DIR / "data"), p
+        assert not Path(p).resolve().is_relative_to(REPO_DIR / "qa"), p

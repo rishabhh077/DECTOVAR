@@ -4,8 +4,23 @@ is untouched. Set TEST_DATABASE_SCHEMA to use (and keep) a fixed schema instead.
 
 from __future__ import annotations
 
+import atexit
 import os
+import shutil
+import tempfile
 
+# D37: the suite never reads the developer's backend/data or qa/ results (a trained model, evaluations, bench
+# results). Every data path points into a throwaway folder; tests that need a file write their own.
+_DATA = tempfile.mkdtemp(prefix="dectovar-test-data-")
+atexit.register(shutil.rmtree, _DATA, True)
+os.environ.update(
+    DATA_DIR=_DATA,
+    MODEL_DIR=os.path.join(_DATA, "models"),
+    MODEL_EVALUATION_PATH=os.path.join(_DATA, "models", "evaluation.json"),
+    RULE_EVALUATION_PATH=os.path.join(_DATA, "eval", "rules.json"),
+    DETECTION_LIMITS_PATH=os.path.join(_DATA, "limits", "limits.json"),
+    BENCH_RESULTS_PATH=os.path.join(_DATA, "bench", "throughput.json"),
+)
 os.environ.update(
     ENV="test",
     DATABASE_URL=os.environ.get("TEST_DATABASE_URL", "postgresql+asyncpg://127.0.0.1:5432/dectovar_test"),
@@ -173,7 +188,9 @@ def api(_app: TestClient) -> Iterator[Api]:
     from dectovar.ares.rules import default_settings
     from dectovar.core import auth_service
     from dectovar.orchestrator.pipeline import pipeline
+    from dectovar.phantom.model import install
 
+    install(None)  # no model unless a test installs one
     auth_service.reset_limiters()
     pipeline.engine.settings = default_settings()
     pipeline.reset()
