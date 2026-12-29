@@ -33,7 +33,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | E4 | Command Centre | P1 | E2 M9 | done | Real data; origin labelled | |
 | E5 | Live Threat Monitor with run controls | P1 | E2 M7 M8 | done, except D12 | Start a scenario, watch alerts arrive | `/live`; frame-batched, capped, pausable |
 | E6 | Network Activity with topology | P1 | E2 M9 | done; frame rate at 60 nodes not measured yet (A8) | 60 nodes stays smooth; has a table alternative | `/network`; graph and table views |
-| E7 | Incident list and investigation, alert evidence | P1 | E2 M6 | review | Evidence shows observed against threshold | |
+| E7 | Incident list and investigation, alert evidence | P1 | E2 M6 | done, except D17 and D18 | Evidence shows observed against threshold | |
 | E8 | Incident Response with approval | P1 | E2 M6 | todo | Says plainly that DECTOVAR executes nothing | |
 | E9 | Reports and Analytics | P1 | E2 M9 M10 | doing | Generate and download | |
 | E10 | Landing page | P1 | E1 | doing | Previews are the real UI, no invented customers or numbers | |
@@ -51,7 +51,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | A3 | API contract, auth, role and validation tests | P1 | M2 M3 | doing | Every route by every role | `qa/api` |
 | A4 | WebSocket tests | P1 | M8 | todo | Ticket reuse, origin, order, slow client | `qa/api` |
 | A5 | Detection evaluation: P, R, F1, FPR, FNR, latency | P1 | A2 M6 | doing | Script writes the JSON that the API serves | `qa/eval` |
-| A11 | Detection limits: recall against attack intensity (scan rate, guess rate, sources, volume), at and below each threshold | P2 | A5 | review | A curve or table per rule that shows where misses begin. Thresholds are not tuned from it | `qa/eval` |
+| A11 | Detection limits: recall against attack intensity (scan rate, guess rate, sources, volume), at and below each threshold | P2 | A5 | done | A curve or table per rule that shows where misses begin. Thresholds are not tuned from it | `qa/eval` |
 | A6 | Browser test of the ten-step journey | P1 | E4–E9 | todo | Passes from a clean database | `qa/e2e` |
 | A7 | Security assessment | P2 | M3 | todo | Written findings with reproduction | `docs/qa/` |
 | A8 | Responsive, accessibility, browser checks | P2 | E14 | todo | 360, 768, 1280, 1920 | `qa/e2e` |
@@ -64,7 +64,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 |---|---|---|
 | L1 | Architecture, contract, board, delegation | done |
 | L2 | Integration checkpoint 1: login, run a scenario, alert on screen | done: API by script, screen by EREN's E5 captures |
-| L3 | Integration checkpoint 2: full journey | doing: all ten steps pass over the API at 9bddf57 on a clean database; still to run through the web app, with the screens for E7–E9 |
+| L3 | Integration checkpoint 2: full journey | doing: all ten steps pass over the API and the web proxy; steps 1–9 pass by clicking through the browser at 34efe04; step 10 waits for E9 |
 | L4 | README, setup guide, demo script, limitations | todo |
 | L5 | Final review and acceptance | todo |
 | L6 | `docs/DOCKER.md`: separate deployment and testing guide, written after all other work is finished | todo |
@@ -90,3 +90,7 @@ ARMIN adds rows. The owner fixes, ARMIN retests and closes.
 | D12 | medium | EREN | `/live` at 1440 px: the flow stream table is wider than its panel, so the origin stamp in the last column is cut off to a sliver. The stamp must be visible without scrolling sideways | open |
 | D13 | medium | EREN | The top bar is see-through while scrolling: on `/live` the run panel's text shows through behind "Demo account" and the account menu, and both become hard to read | open |
 | D14 | low | EREN | `topology.tsx:250` hides the React Flow attribution; its authors ask that only paying subscribers do that, and the console says so. Show it | open |
+| D15 | medium | EREN | Shell text in `ink-4` has a contrast of 3.37:1 against the 4.5:1 minimum, 11 nodes on `/command` (ARMIN, `qa/e2e/test_login_shell.py`; first reported as D14) | open |
+| D16 | low | EREN | The account button's accessible name does not contain its visible initials (ARMIN; first reported as D15) | open |
+| D17 | medium | EREN | The incident and alert lists default to the last 7 days, so older open work is hidden. The contract gives these lists no default window for that reason. Add "All time" and make it the default | open |
+| D18 | low | EREN | Alert evidence says a feature's contribution is "how much it pushed the anomaly score". Contract v1.7: it is the feature's share of the distance from normal traffic, not the model's reasoning | open |
