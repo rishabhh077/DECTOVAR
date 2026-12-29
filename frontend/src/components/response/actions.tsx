@@ -7,6 +7,7 @@ import { useAct } from "@/components/incidents/use-act";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Textarea, useFieldId } from "@/components/ui/field";
+import { OriginStamp } from "@/components/ui/origin";
 import { useToast } from "@/components/ui/toast";
 import { toProblem } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
@@ -142,6 +143,7 @@ export function ActionCard({ action: a, me, onChanged, showIncident = true }: { 
           </p>
         </div>
         <span className="flex flex-wrap items-center gap-2">
+          <OriginStamp origin={a.origin} />
           {a.disruptive ? (
             <span className="inline-flex h-6 items-center gap-1 rounded-sm border border-[oklch(0.72_0.18_45/0.45)] px-2 text-xs font-semibold text-sev-high">
               <ShieldAlert className="size-3.5" aria-hidden />

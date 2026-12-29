@@ -2491,6 +2491,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "live" | "replay" | "simulation";
         };
         /** RiskFactor */
         RiskFactor: {
