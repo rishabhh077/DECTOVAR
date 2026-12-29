@@ -285,7 +285,7 @@ interface Overview {
   origins: Record<Origin, number>;      // events by origin, so the UI can say what the page is made of
 }
 interface DetectionLimits {              // qa/limits/results/limits.json, served as the sweep wrote it
-  generated_at: string; note: string; seeds: number[] | number;
+  generated_at: string; note: string; seeds: number[];
   rows: { attack: string; rule: string; unit: string; value: number; trials: number; detected: number; recall: number; other_rules_on_misses: string[] }[];
 }
 interface Report { id: string; kind: "summary" | "incident"; title: string; created_by: UserRef; created_at: string; window: string | null; incident_id: string | null; origins: Origin[] }
