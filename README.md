@@ -123,6 +123,8 @@ Only monitor networks you are authorised to monitor.
 - **Live capture is untested.** It needs root. Importing a capture file is tested from end to end.
 - **Zeek logs** were tested on hand-written samples only, not on output from Zeek itself.
 - **Docker is untested.** Nothing has been built or run in Docker. [docs/DOCKER.md](docs/DOCKER.md) lists what must pass first.
+- **One known library issue.** Pillow 13.0.0, which the PDF library needs, has CVE-2026-137940 and no fixed version yet.
+  DECTOVAR never uses the affected function and accepts no images.
 - **Encrypted traffic is not inspected.** Detection uses flow details (who, when, how much), not packet contents.
 
 ## Future improvements
@@ -175,6 +177,7 @@ See [docs/qa/TEST_STRATEGY.md](docs/qa/TEST_STRATEGY.md).
 | [docs/ML.md](docs/ML.md) | How PHANTOM is trained and how to read its results |
 | [docs/DOCKER.md](docs/DOCKER.md) | Docker setup and test checklist (**not yet run**) |
 | [backend/README.md](backend/README.md) | Setup, sensor and troubleshooting |
+| [docs/qa/SECURITY.md](docs/qa/SECURITY.md) | Security assessment: what was tested, found and not tested |
 | [docs/qa/](docs/qa/) | Test strategy, results and detection limits |
 
 **Built with:** Next.js, React, TypeScript, Tailwind CSS, Motion, Recharts, React Flow, FastAPI, SQLAlchemy, PostgreSQL,

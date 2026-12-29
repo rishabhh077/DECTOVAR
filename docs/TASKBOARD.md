@@ -53,7 +53,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | A5 | Detection evaluation: P, R, F1, FPR, FNR, latency | P1 | A2 M6 | doing | Script writes the JSON that the API serves | `qa/eval` |
 | A11 | Detection limits: recall against attack intensity (scan rate, guess rate, sources, volume), at and below each threshold | P2 | A5 | done | A curve or table per rule that shows where misses begin. Thresholds are not tuned from it | `qa/eval` |
 | A6 | Browser test of the ten-step journey | P1 | E4–E9 | done: ten steps, 5 of 5 runs from a reset database, about 41 s each (web d2ef232, API 33d7986); the approval path passes 3 of 3 with three real accounts (47d58d7) | Passes from a clean database | `qa/e2e` |
-| A7 | Security assessment | P2 | M3 | review | Written findings with reproduction | `docs/qa/` |
+| A7 | Security assessment | P2 | M3 | done: docs/qa/SECURITY.md (f37f953); two low defects, D27 fixed, D28 open | Written findings with reproduction | `docs/qa/` |
 | A8 | Responsive, accessibility, browser checks | P2 | E14 | todo | 360, 768, 1280, 1920 | `qa/e2e` |
 | A9 | Clean-clone startup check of the README, native services only | P2 | L4 | todo | Followed literally | |
 | A10 | Regression and release-readiness report | P2 | all | todo | Lists what was not tested | `docs/qa/` |
