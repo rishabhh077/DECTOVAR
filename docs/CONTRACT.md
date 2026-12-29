@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.7
+# DECTOVAR interface contract v1.8
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -316,6 +316,13 @@ future at any speed. External addresses come only from documentation ranges
 Scenario ids: `baseline`, `port_scan`, `horizontal_sweep`, `ssh_brute_force`, `credential_compromise`,
 `data_exfiltration`, `multi_stage`.
 
+**Recordings.** A pcap file or a Zeek log read from disk is a recording, whoever sends it, so its data is `origin: "replay"`, never `live`. Only live capture
+sends `live`. `/ingest` takes an optional `recording: {id: string /* uuid chosen by the importer, the same for every batch */, name: string}`. With it, the
+first batch creates a finished `Run` of kind `replay` (`scenario_id: "recording"`, `scenario_name` the given name, `started_by` whoever created the sensor),
+and every event carries that `run_id` and origin `replay`. So a recording has its own rule context, never merges with live data, and can be deleted like any
+run. It does not count as the one running simulation, and it does not make a sensor `online`. Shifting its times to now changes the times, not the origin.
+A recording id that belongs to another sensor's import is 409.
+
 ## Administration
 
 `GET /users`, `POST /users` `{email, name, role, password}`, `PATCH /users/{id}` `{role?, is_active?, name?}` (409 if it would leave no active admin);
@@ -352,6 +359,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.8 (2026-12-29): imported recordings are `replay`, through an optional `recording` on `/ingest`.
 - v1.7 (2026-12-29): `ModelInfo.reason` and `train_command`; what `contribution` means; how the PHANTOM threshold is set.
 - v1.6 (2026-12-29): reports defined: allowed fields per kind, `origins` covers everything shown, shortened lists say so.
 - v1.5 (2026-12-29): how correlation opens and links incidents.
