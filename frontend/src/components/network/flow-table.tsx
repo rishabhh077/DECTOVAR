@@ -19,7 +19,7 @@ export function FlowTable({ flows, caption }: { flows: Flow[]; caption: string }
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="text-left text-[12px] text-ink-3">
-            <th scope="col" className="py-2 pr-3 font-medium">Time (UTC)</th>
+            <th scope="col" className="py-2 pr-3 font-medium">Event time (UTC)</th>
             <th scope="col" className="py-2 pr-3 font-medium">Source</th>
             <th scope="col" className="py-2 pr-3 font-medium">Destination</th>
             <th scope="col" className="py-2 pr-3 font-medium">Service</th>

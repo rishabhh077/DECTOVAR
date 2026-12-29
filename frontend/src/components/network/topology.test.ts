@@ -13,21 +13,27 @@ describe("layoutTopology", () => {
     expect(layoutTopology(nodes, edges)).toEqual(one);
   });
 
-  it("puts externals outside internal hosts", () => {
+  it("puts every external host to the right of every internal host", () => {
     const nodes = [node("a", "internal"), node("b", "internal"), node("c", "internal"), node("x", "external"), node("y", "external")];
     const pos = layoutTopology(nodes, [edge("a", "x"), edge("b", "y")]);
-    const r = (id: string) => Math.hypot(pos.get(id)!.x, pos.get(id)!.y);
-    expect(Math.min(r("x"), r("y"))).toBeGreaterThan(Math.max(r("a"), r("b"), r("c")));
+    const x = (id: string) => pos.get(id)!.x;
+    expect(Math.min(x("x"), x("y"))).toBeGreaterThan(Math.max(x("a"), x("b"), x("c")));
   });
 
-  it("places an external near the host it talks to", () => {
+  it("puts servers at the core, inside the ring of other hosts", () => {
+    const ws = Array.from({ length: 6 }, (_, i) => node(`w${i}`, "internal"));
+    const srv = node("s", "internal", 99);
+    const pos = layoutTopology([srv, ...ws], ws.map((w) => edge(w.id, "s")));
+    const cx = pos.get("s")!.x;
+    for (const w of ws) expect(Math.abs(pos.get(w.id)!.x - cx) + Math.abs(pos.get(w.id)!.y)).toBeGreaterThan(100);
+  });
+
+  it("orders externals by the height of the hosts they talk to", () => {
     const ws = Array.from({ length: 8 }, (_, i) => node(`w${i}`, "internal"));
     const ext = Array.from({ length: 8 }, (_, i) => node(`e${i}`, "external"));
     const pos = layoutTopology([...ws, ...ext], ws.map((w, i) => edge(w.id, `e${i}`)));
-    const ang = (id: string) => Math.atan2(pos.get(id)!.y, pos.get(id)!.x);
-    for (let i = 0; i < 8; i++) {
-      const d = Math.abs(Math.atan2(Math.sin(ang(`w${i}`) - ang(`e${i}`)), Math.cos(ang(`w${i}`) - ang(`e${i}`))));
-      expect(d).toBeLessThan(0.3);
-    }
+    const byHost = [...ws].sort((a, b) => pos.get(a.id)!.y - pos.get(b.id)!.y).map((w) => w.id.slice(1));
+    const byExt = [...ext].sort((a, b) => pos.get(a.id)!.y - pos.get(b.id)!.y).map((e) => e.id.slice(1));
+    expect(byExt).toEqual(byHost);
   });
 });

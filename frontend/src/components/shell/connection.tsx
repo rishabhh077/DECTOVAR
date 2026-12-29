@@ -18,7 +18,7 @@ export function ConnectionStatus() {
   const m = MAP[state];
   return (
     <span title={m.title} role="status" aria-live="polite" data-testid="connection-status" data-state={state}>
-      <StatusDot state={m.health} label={m.label} className="text-[12.5px]" />
+      <StatusDot state={m.health} label={m.label} className="text-[12.5px] whitespace-nowrap" />
     </span>
   );
 }

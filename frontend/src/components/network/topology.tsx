@@ -23,8 +23,12 @@ type TEdge = Topology["edges"][number];
 interface HostData extends Record<string, unknown> {
   node: TNode;
   size: number;
+  /** Worst open signal on this host: its links' max severity, or its risk band. */
+  threat: Severity | null;
+  role: "server" | "host" | "external" | "aggregate";
   selected: boolean;
   dim: boolean;
+  label: boolean;
 }
 
 const SEV_VAR: Record<Severity, string> = {
@@ -43,23 +47,46 @@ function riskSeverity(score: number): Severity | null {
   return null;
 }
 
-/** Host node: circle for internal, diamond for external, rounded square for an aggregate. */
+function worse(a: Severity | null, b: Severity | null): Severity | null {
+  if (!a) return b;
+  if (!b) return a;
+  return SEVERITY_RANK[a] >= SEVERITY_RANK[b] ? a : b;
+}
+
+/** Host node: circle for internal, diamond for external, rounded square for an aggregate. Threat adds a ring and a halo. */
 const HostNode = memo(function HostNode({ data }: NodeProps<Node<HostData>>) {
-  const { node, size, selected, dim } = data;
-  const sev = riskSeverity(node.risk_score);
-  const stroke = sev ? SEV_VAR[sev] : node.kind === "external" ? "var(--dv-cyan)" : "var(--dv-emerald)";
-  const shape =
-    node.kind === "external" ? "rotate-45 rounded-[3px]" : node.kind === "aggregate" ? "rounded-[5px]" : "rounded-full";
+  const { node, size, selected, dim, threat, role, label } = data;
+  const base = node.kind === "internal" ? "oklch(0.76 0.15 162 / 0.75)" : "oklch(0.82 0.12 212 / 0.7)";
+  const stroke = threat ? SEV_VAR[threat] : base;
+  const shape = node.kind === "external" ? "rotate-45 rounded-[3px]" : node.kind === "aggregate" ? "rounded-[5px]" : "rounded-full";
   return (
-    <div className={cn("relative flex flex-col items-center transition-opacity duration-200", dim && "opacity-25")}>
+    <div
+      className={cn("relative flex flex-col items-center transition-opacity duration-200", dim && "opacity-20")}
+      data-threat={threat ?? "none"}
+      title={`${node.ip}${node.label ? ` (${node.label})` : ""}: ${formatInt(node.flows)} flows, ${formatBytes(node.bytes)}${node.open_alerts ? `, ${node.open_alerts} open alerts` : ""}`}
+    >
       <Handle type="target" position={Position.Top} className="!size-0 !min-h-0 !min-w-0 !border-0 !bg-transparent" />
+      {threat ? (
+        <span
+          className="absolute top-1/2 left-1/2 block -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{ width: size + 18, height: size + 18, background: `radial-gradient(closest-side, color-mix(in oklch, ${stroke} 35%, transparent), transparent)` }}
+          aria-hidden
+        />
+      ) : null}
       <span
-        className={cn("block border-[1.5px] bg-panel", shape, selected && "ring-2 ring-cyan ring-offset-2 ring-offset-[var(--dv-ground)]")}
-        style={{ width: size, height: size, borderColor: stroke, boxShadow: node.open_alerts > 0 ? `0 0 0 3px oklch(0 0 0 / 0.4), 0 0 0 4px ${stroke}` : undefined }}
+        className={cn("relative block bg-panel", threat ? "border-2" : "border-[1.5px]", shape, selected && "ring-2 ring-cyan ring-offset-2 ring-offset-[var(--dv-sunken)]")}
+        style={{ width: size, height: size, borderColor: stroke, background: role === "server" ? "color-mix(in oklch, var(--dv-emerald) 18%, var(--dv-panel))" : undefined }}
       />
-      <span className="pointer-events-none absolute top-[calc(100%+4px)] font-mono text-[10.5px] whitespace-nowrap text-ink-2">
-        {node.label ?? node.ip}
-      </span>
+      {label ? (
+        <span
+          className={cn(
+            "pointer-events-none absolute top-[calc(100%+5px)] rounded-[3px] bg-[oklch(0.135_0.006_170/0.85)] px-1 font-mono text-[11.5px] whitespace-nowrap",
+            threat ? "text-ink" : "text-ink-2",
+          )}
+        >
+          {node.label ?? node.ip}
+        </span>
+      ) : null}
       <Handle type="source" position={Position.Bottom} className="!size-0 !min-h-0 !min-w-0 !border-0 !bg-transparent" />
     </div>
   );
@@ -68,14 +95,13 @@ const HostNode = memo(function HostNode({ data }: NodeProps<Node<HostData>>) {
 const nodeTypes = { host: HostNode };
 
 /**
- * Deterministic concentric layout. Busiest-in internal hosts (servers) sit on the inner ring,
- * other internal hosts on the middle rings, externals and aggregates on the outer ring.
- * Each outer ring is ordered by the mean angle of its neighbours on the rings inside it,
- * so links stay short instead of crossing the centre.
+ * Deterministic zoned layout, wide rather than round so it fills the panel:
+ * servers (internal hosts with three or more inbound peers) at the core, other internal
+ * hosts on an ellipse around them, external hosts and aggregates in two staggered columns
+ * on the right, each ordered by where its peers sit so links run short and level.
  */
 export function layoutTopology(nodes: TNode[], edges: TEdge[] = []): Map<string, { x: number; y: number }> {
   const pos = new Map<string, { x: number; y: number }>();
-  const angle = new Map<string, number>();
   const nbrs = new Map<string, string[]>();
   const inbound = new Map<string, number>();
   for (const e of edges) {
@@ -85,87 +111,124 @@ export function layoutTopology(nodes: TNode[], edges: TEdge[] = []): Map<string,
   }
   const internal = nodes.filter((n) => n.kind === "internal");
   const outer = nodes.filter((n) => n.kind !== "internal");
-  const servers = internal.filter((n) => (inbound.get(n.id) ?? 0) >= 3).sort((a, b) => b.bytes - a.bytes).slice(0, 8);
+  const servers = internal.filter((n) => (inbound.get(n.id) ?? 0) >= 3).sort((a, b) => b.bytes - a.bytes || a.id.localeCompare(b.id)).slice(0, 8);
   const serverIds = new Set(servers.map((n) => n.id));
-  const rest = internal.filter((n) => !serverIds.has(n.id)).sort((a, b) => b.bytes - a.bytes);
-  const rings: TNode[][] = [];
-  if (servers.length) rings.push(servers);
-  for (let i = 0, cap = 16; i < rest.length; i += cap, cap += 8) rings.push(rest.slice(i, i + cap));
-  if (outer.length) rings.push(outer);
+  const hosts = internal.filter((n) => !serverIds.has(n.id)).sort((a, b) => b.bytes - a.bytes || a.id.localeCompare(b.id));
 
-  const meanAngle = (id: string): number | null => {
-    const as = (nbrs.get(id) ?? []).map((n) => angle.get(n)).filter((a): a is number => a !== undefined);
-    if (!as.length) return null;
-    return Math.atan2(as.reduce((t, a) => t + Math.sin(a), 0), as.reduce((t, a) => t + Math.cos(a), 0));
+  const CX = -160;
+  // Core: servers on a small vertical ellipse (or the centre when there is one).
+  servers.forEach((n, k) => {
+    if (servers.length === 1) return pos.set(n.id, { x: CX, y: 0 });
+    const a = -Math.PI / 2 + (2 * Math.PI * k) / servers.length;
+    pos.set(n.id, { x: CX + Math.cos(a) * 90, y: Math.sin(a) * 120 });
+  });
+  // Ring: other internal hosts, ordered by the angle of the servers they talk to.
+  const ringRx = Math.max(260, hosts.length * 9);
+  const ringRy = 230;
+  const angleOf = (id: string) => {
+    const p = pos.get(id);
+    return p ? Math.atan2(p.y, p.x - CX) : null;
   };
-
-  let radius = rings[0] && rings[0].length === 1 ? 0 : 110;
-  rings.forEach((ring, r) => {
-    if (r > 0) {
-      // Order by where the neighbours already sit; unattached nodes keep their bytes order.
-      const keyed = ring.map((n, k) => ({ n, a: meanAngle(n.id) ?? -Math.PI / 2 + (2 * Math.PI * k) / ring.length }));
-      keyed.sort((x, y) => x.a - y.a);
-      ring = keyed.map((x) => x.n);
-      // Keep neighbouring labels apart: about 46 units of arc per node.
-      radius = Math.max(radius + (r === rings.length - 1 && outer.length ? 170 : 130), (ring.length * 46) / (2 * Math.PI));
-    }
-    const offset = r > 0 ? (meanAngle(ring[0].id) ?? -Math.PI / 2) : -Math.PI / 2;
-    ring.forEach((n, k) => {
-      const a = offset + (2 * Math.PI * k) / Math.max(1, ring.length);
-      angle.set(n.id, a);
-      pos.set(n.id, { x: Math.cos(a) * radius, y: Math.sin(a) * radius });
-    });
+  const keyedHosts = hosts.map((n, k) => {
+    const as = (nbrs.get(n.id) ?? []).map(angleOf).filter((a): a is number => a !== null);
+    const a = as.length ? Math.atan2(as.reduce((t, v) => t + Math.sin(v), 0), as.reduce((t, v) => t + Math.cos(v), 0)) : (2 * Math.PI * k) / Math.max(1, hosts.length);
+    return { n, a };
+  });
+  keyedHosts.sort((x, y) => x.a - y.a || x.n.id.localeCompare(y.n.id));
+  const ringStart = keyedHosts.length ? keyedHosts[0].a : 0;
+  keyedHosts.forEach(({ n }, k) => {
+    const a = ringStart + (2 * Math.PI * k) / Math.max(1, keyedHosts.length);
+    pos.set(n.id, { x: CX + Math.cos(a) * ringRx, y: Math.sin(a) * ringRy });
+  });
+  if (internal.length === 0 && outer.length) {
+    // Nothing internal: externals alone, still in columns.
+  }
+  // Columns: externals ordered by the mean height of their internal peers.
+  const meanY = (id: string) => {
+    const ys = (nbrs.get(id) ?? []).map((x) => pos.get(x)?.y).filter((y): y is number => y !== undefined);
+    return ys.length ? ys.reduce((t, y) => t + y, 0) / ys.length : 0;
+  };
+  const keyedOuter = outer.map((n) => ({ n, y: n.kind === "aggregate" ? Number.POSITIVE_INFINITY : meanY(n.id) }));
+  keyedOuter.sort((a, b) => a.y - b.y || b.n.bytes - a.n.bytes || a.n.id.localeCompare(b.n.id));
+  const colX = CX + ringRx + 220;
+  const span = Math.max(2 * ringRy + 60, outer.length * 18);
+  keyedOuter.forEach(({ n }, k) => {
+    const y = outer.length === 1 ? 0 : -span / 2 + (span * k) / (outer.length - 1);
+    pos.set(n.id, { x: colX + (k % 2 ? 90 : 0), y });
   });
   return pos;
 }
 
-export function TopologyGraph({ topology, height = 520 }: { topology: Topology; height?: number }) {
+export function TopologyGraph({ topology, height = 560 }: { topology: Topology; height?: number }) {
   const [selected, setSelected] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const focus = selected ?? hovered;
 
-  const { nodes, edges, maxBytes } = useMemo(() => {
+  const { nodes, edges, maxBytes, threats } = useMemo(() => {
     const pos = layoutTopology(topology.nodes, topology.edges);
     const maxFlows = Math.max(1, ...topology.nodes.map((n) => n.flows));
     const maxB = Math.max(1, ...topology.edges.map((e) => e.bytes));
-    const neighbours = new Set<string>();
-    if (selected) {
-      neighbours.add(selected);
+    const inbound = new Map<string, number>();
+    const edgeThreat = new Map<string, Severity | null>();
+    for (const e of topology.edges) {
+      inbound.set(e.target, (inbound.get(e.target) ?? 0) + 1);
+      const sev = e.max_severity && isSeverity(e.max_severity) ? e.max_severity : null;
+      edgeThreat.set(e.source, worse(edgeThreat.get(e.source) ?? null, sev));
+      edgeThreat.set(e.target, worse(edgeThreat.get(e.target) ?? null, sev));
+    }
+    const near = new Set<string>();
+    if (focus) {
+      near.add(focus);
       for (const e of topology.edges) {
-        if (e.source === selected) neighbours.add(e.target);
-        if (e.target === selected) neighbours.add(e.source);
+        if (e.source === focus) near.add(e.target);
+        if (e.target === focus) near.add(e.source);
       }
     }
-    const ns: Node<HostData>[] = topology.nodes.map((n) => ({
-      id: n.id,
-      type: "host",
-      position: pos.get(n.id) ?? { x: 0, y: 0 },
-      data: {
-        node: n,
-        size: 10 + Math.round(12 * Math.sqrt(n.flows / maxFlows)),
-        selected: n.id === selected,
-        dim: !!selected && !neighbours.has(n.id),
-      },
-      draggable: true,
-      selectable: true,
-    }));
+    let threatCount = 0;
+    const ns: Node<HostData>[] = topology.nodes.map((n) => {
+      const threat = n.open_alerts > 0 || n.risk_score >= 20 ? worse(edgeThreat.get(n.id) ?? null, riskSeverity(n.risk_score)) ?? "low" : null;
+      if (threat) threatCount++;
+      const role: HostData["role"] = n.kind === "internal" ? ((inbound.get(n.id) ?? 0) >= 3 ? "server" : "host") : n.kind === "aggregate" ? "aggregate" : "external";
+      return {
+        id: n.id,
+        type: "host",
+        position: pos.get(n.id) ?? { x: 0, y: 0 },
+        zIndex: threat ? 2 : 1,
+        data: {
+          node: n,
+          size: 10 + Math.round(14 * Math.sqrt(n.flows / maxFlows)) + (threat ? 4 : 0),
+          threat,
+          role,
+          selected: n.id === selected,
+          dim: !!focus && !near.has(n.id),
+          label: focus ? near.has(n.id) : role === "server" || !!threat,
+        },
+        draggable: true,
+        selectable: true,
+      };
+    });
     const es: Edge[] = topology.edges.map((e) => {
       const sev = e.max_severity && isSeverity(e.max_severity) ? e.max_severity : null;
-      const touches = !selected || e.source === selected || e.target === selected;
-      const w = 0.6 + 2.6 * Math.sqrt(e.bytes / maxB);
+      const touches = !focus || e.source === focus || e.target === focus;
+      const w = sev ? 2.25 + 1.5 * Math.sqrt(e.bytes / maxB) : 0.6 + 1.6 * Math.sqrt(e.bytes / maxB);
       return {
         id: e.id,
         source: e.source,
         target: e.target,
         type: "straight",
+        zIndex: sev ? 1 : 0,
         style: {
-          stroke: sev ? SEV_VAR[sev] : "oklch(0.82 0.12 212 / 0.2)",
+          stroke: sev ? SEV_VAR[sev] : focus && touches ? "oklch(0.82 0.12 212 / 0.55)" : "oklch(0.82 0.12 212 / 0.13)",
           strokeWidth: w,
-          opacity: touches ? 1 : 0.06,
+          opacity: touches ? 1 : 0.15,
         },
         focusable: false,
       };
     });
-    return { nodes: ns, edges: es, maxBytes: maxB };
-  }, [topology, selected]);
+    // Threat links draw last, over ordinary traffic.
+    es.sort((x, y) => (x.zIndex ?? 0) - (y.zIndex ?? 0));
+    return { nodes: ns, edges: es, maxBytes: maxB, threats: threatCount };
+  }, [topology, selected, focus]);
 
   const sel = selected ? topology.nodes.find((n) => n.id === selected) ?? null : null;
   const selEdges = sel ? topology.edges.filter((e) => e.source === sel.id || e.target === sel.id) : [];
@@ -177,10 +240,12 @@ export function TopologyGraph({ topology, height = 520 }: { topology: Topology; 
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.18 }}
+        fitViewOptions={{ padding: 0.08 }}
         minZoom={0.3}
         maxZoom={2.5}
         onNodeClick={(_, n) => setSelected((s) => (s === n.id ? null : n.id))}
+        onNodeMouseEnter={(_, n) => setHovered(n.id)}
+        onNodeMouseLeave={() => setHovered(null)}
         onPaneClick={() => setSelected(null)}
         proOptions={{ hideAttribution: true }}
         nodesConnectable={false}
@@ -191,18 +256,27 @@ export function TopologyGraph({ topology, height = 520 }: { topology: Topology; 
         <Controls showInteractive={false} position="bottom-left" />
       </ReactFlow>
 
-      <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-x-4 gap-y-1 rounded-sm bg-[oklch(0.135_0.006_170/0.8)] px-2.5 py-1.5 text-[11.5px] text-ink-3">
+      <div className="pointer-events-none absolute top-3 left-3 flex max-w-[calc(100%-24px)] flex-wrap gap-x-4 gap-y-1 rounded-sm bg-[oklch(0.135_0.006_170/0.85)] px-2.5 py-1.5 text-[11.5px] text-ink-3">
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full border-[1.5px] border-emerald" aria-hidden /> Internal
+          <span className="size-2.5 rounded-full border-[1.5px] border-emerald bg-[color-mix(in_oklch,var(--dv-emerald)_18%,var(--dv-panel))]" aria-hidden /> Server
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 rotate-45 rounded-[2px] border-[1.5px] border-cyan" aria-hidden /> External
+          <span className="size-2.5 rounded-full border-[1.5px] border-emerald/75" aria-hidden /> Internal host
         </span>
-        <span>Size: flows · Line: bytes (max {formatBytes(maxBytes)})</span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2 rotate-45 rounded-[2px] border-[1.5px] border-cyan/70" aria-hidden /> External
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-[3px] w-4 rounded-full bg-sev-high" aria-hidden /> Link with an alert, in its severity
+        </span>
+        <span>Size: flows · faint line: traffic (max {formatBytes(maxBytes)})</span>
       </div>
+      <p className="pointer-events-none absolute right-3 bottom-3 rounded-sm bg-[oklch(0.135_0.006_170/0.85)] px-2.5 py-1 text-[11.5px] text-ink-3">
+        {threats ? `${threats} ${threats === 1 ? "host" : "hosts"} with open alerts or risk` : "No host has open alerts"} · hover or select a host to trace it
+      </p>
 
       {sel ? (
-        <aside className="dv-sleeve absolute top-3 right-3 w-[min(280px,calc(100%-24px))] rounded-md p-4" aria-live="polite">
+        <aside className="dv-sleeve absolute top-12 right-3 w-[min(280px,calc(100%-24px))] rounded-md p-4" aria-live="polite">
           <p className="font-mono text-[13px] text-ink">{sel.ip}</p>
           <p className="mt-0.5 text-[12px] text-ink-3 capitalize">
             {sel.kind}

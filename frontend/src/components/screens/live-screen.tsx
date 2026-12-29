@@ -13,7 +13,13 @@ import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { endpoints } from "@/lib/api/endpoints";
-import type { Alert, Flow, Run, WsFlowsData, WsStatsData } from "@/lib/api/types";
+import type {
+  Alert,
+  Flow,
+  Run,
+  WsFlowsData,
+  WsStatsData,
+} from "@/lib/api/types";
 import { useResource } from "@/lib/api/use-resource";
 import { formatInt } from "@/lib/format";
 import { isGap } from "@/lib/live/feed";
@@ -37,9 +43,16 @@ export function LiveScreen() {
   const [runPatch, setRunPatch] = useState<Record<string, Run>>({});
 
   // History: the newest alerts of the last hour, refetched on every resync.
-  const history = useResource("alerts", (s) => endpoints.alerts({ window: "1h", limit: ALERT_CAP, sort: "created_at", order: "desc" }, s));
+  const history = useResource("alerts", (s) =>
+    endpoints.alerts(
+      { window: "1h", limit: ALERT_CAP, sort: "created_at", order: "desc" },
+      s,
+    ),
+  );
   const scenarios = useResource("scenarios", (s) => endpoints.scenarios(s));
-  const runs = useResource("runs", (s) => endpoints.runs(s), { intervalMs: 30_000 });
+  const runs = useResource("runs", (s) => endpoints.runs(s), {
+    intervalMs: 30_000,
+  });
 
   const { seed, gap } = alerts;
   useEffect(() => {
@@ -56,11 +69,15 @@ export function LiveScreen() {
 
   const flash = useCallback((id: string) => {
     setFresh((s) => new Set(s).add(id));
-    window.setTimeout(() => setFresh((s) => {
-      const n = new Set(s);
-      n.delete(id);
-      return n;
-    }), 2400);
+    window.setTimeout(
+      () =>
+        setFresh((s) => {
+          const n = new Set(s);
+          n.delete(id);
+          return n;
+        }),
+      2400,
+    );
   }, []);
 
   useLiveMessage("alert.created", (m) => {
@@ -77,7 +94,10 @@ export function LiveScreen() {
   useLiveMessage("stats", (m) => {
     const d = m.data as WsStatsData;
     setStats(d);
-    setSamples((s) => [...s.slice(-(SAMPLE_CAP - 1)), { t: Date.parse(m.ts) || Date.now(), eps: d.events_per_second }]);
+    setSamples((s) => [
+      ...s.slice(-(SAMPLE_CAP - 1)),
+      { t: Date.parse(m.ts) || Date.now(), eps: d.events_per_second },
+    ]);
   });
   useLiveMessage("run.updated", (m) => {
     const r = m.data as Run;
@@ -88,7 +108,8 @@ export function LiveScreen() {
   const runList = useMemo(() => {
     const base = runs.data?.items ?? [];
     const merged = base.map((r) => runPatch[r.id] ?? r);
-    for (const r of Object.values(runPatch)) if (!merged.some((x) => x.id === r.id)) merged.unshift(r);
+    for (const r of Object.values(runPatch))
+      if (!merged.some((x) => x.id === r.id)) merged.unshift(r);
     return merged.sort((a, b) => b.started_at.localeCompare(a.started_at));
   }, [runs.data, runPatch]);
 
@@ -110,7 +131,13 @@ export function LiveScreen() {
         actions={
           <Button
             variant={paused ? "primary" : "secondary"}
-            icon={paused ? <Play className="size-4" /> : <Pause className="size-4" />}
+            icon={
+              paused ? (
+                <Play className="size-4" />
+              ) : (
+                <Pause className="size-4" />
+              )
+            }
             aria-pressed={paused}
             onClick={() => setPaused(!paused)}
           >
@@ -120,13 +147,25 @@ export function LiveScreen() {
       >
         <OriginBand counts={stats?.origins} />
         {paused ? (
-          <p role="status" className="rounded-md border border-line-strong bg-raised px-3 py-2 text-[13px] text-ink-2">
-            Paused. {waiting ? `${formatInt(waiting)} new items are waiting` : "New items will wait here"}
-            {alerts.missed + flows.missed ? `, and ${formatInt(alerts.missed + flows.missed)} older ones were dropped; they are still in the API` : ""}. Resume to show them.
+          <p
+            role="status"
+            className="rounded-md border border-line-strong bg-raised px-3 py-2 text-[13px] text-ink-2"
+          >
+            Paused.{" "}
+            {waiting
+              ? `${formatInt(waiting)} new items are waiting`
+              : "New items will wait here"}
+            {alerts.missed + flows.missed
+              ? `, and ${formatInt(alerts.missed + flows.missed)} older ones were dropped; they are still in the API`
+              : ""}
+            . Resume to show them.
           </p>
         ) : null}
         {offline ? (
-          <p role="status" className="rounded-md border border-sev-high/40 bg-raised px-3 py-2 text-[13px] text-ink-2">
+          <p
+            role="status"
+            className="rounded-md border border-sev-high/40 bg-raised px-3 py-2 text-[13px] text-ink-2"
+          >
             {state === "refused"
               ? "The API refused the live connection from this address. Lists below are from the last REST fetch and won't update by themselves."
               : "The live connection is down and retrying. Lists below are from the last REST fetch."}
@@ -140,53 +179,73 @@ export function LiveScreen() {
         </Panel>
 
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
-          <Panel aria-labelledby="alerts-title">
-            <PanelHeader
-              id="alerts-title"
-              title="Alerts"
-              description={`Newest first, the last ${ALERT_CAP}. Select one to investigate it.`}
-            />
-            <PanelBody>
-              {history.status === "error" && alertRows.length === 0 ? (
-                <ErrorState error={history.error} onRetry={history.reload} />
-              ) : history.status === "loading" && alertRows.length === 0 ? (
-                <SkeletonRows rows={6} />
-              ) : alertRows.length === 0 ? (
-                <EmptyState icon={ShieldCheck} title="No alerts in the last hour">
-                  New detections appear here the moment the engine raises them. Start an attack scenario to watch one arrive.
-                </EmptyState>
-              ) : (
-                <AlertFeed rows={alertRows} fresh={fresh} />
-              )}
-            </PanelBody>
-          </Panel>
+          <div className="min-w-0 space-y-5">
+            <Panel aria-labelledby="alerts-title">
+              <PanelHeader
+                id="alerts-title"
+                title="Alerts"
+                description={`Newest first, the last ${ALERT_CAP}. Select one to investigate it.`}
+              />
+              <PanelBody>
+                {history.status === "error" && alertRows.length === 0 ? (
+                  <ErrorState error={history.error} onRetry={history.reload} />
+                ) : history.status === "loading" && alertRows.length === 0 ? (
+                  <SkeletonRows rows={6} />
+                ) : alertRows.length === 0 ? (
+                  <EmptyState
+                    icon={ShieldCheck}
+                    title="No alerts in the last hour"
+                  >
+                    New detections appear here the moment the engine raises
+                    them. Start an attack scenario to watch one arrive.
+                  </EmptyState>
+                ) : (
+                  <AlertFeed rows={alertRows} fresh={fresh} />
+                )}
+              </PanelBody>
+            </Panel>
 
-          <RunConsole scenarios={scenarios} runs={runs.data ? runList : undefined} user={user} onChanged={runs.reload} />
-        </div>
-
-        <Panel aria-labelledby="stream-title">
-          <PanelHeader
-            id="stream-title"
-            title="Flow stream"
-            description={`Flows pushed over the socket since you opened this page, newest first, the last ${FLOW_CAP}.`}
-            meta={
-              dropped ? (
-                <span className="font-mono text-[11.5px] text-ink-3" title="The server sends at most 25 flows per message and 4 messages per second. The rest are stored but not streamed.">
-                  {formatInt(dropped)} not streamed
-                </span>
-              ) : null
-            }
+            <Panel aria-labelledby="stream-title">
+              <PanelHeader
+                id="stream-title"
+                title="Flow stream"
+                description={`Flows pushed over the socket since you opened this page, newest first, the last ${FLOW_CAP}.`}
+                meta={
+                  dropped ? (
+                    <span
+                      className="font-mono text-[11.5px] text-ink-3"
+                      title="The server sends at most 25 flows per message and 4 messages per second. The rest are stored but not streamed."
+                    >
+                      {formatInt(dropped)} not streamed
+                    </span>
+                  ) : null
+                }
+              />
+              <PanelBody>
+                {flowRows.length === 0 ? (
+                  <p className="text-[13px] text-ink-3">
+                    {state === "open"
+                      ? "Waiting for traffic. Flows stream in while a sensor or run is sending."
+                      : "Connecting to the live feed…"}
+                  </p>
+                ) : (
+                  <div className="max-h-[480px] overflow-y-auto">
+                    <FlowTable
+                      flows={flowRows}
+                      caption="Streamed flows, newest first"
+                    />
+                  </div>
+                )}
+              </PanelBody>
+            </Panel>
+          </div>
+          <RunConsole
+            scenarios={scenarios}
+            runs={runs.data ? runList : undefined}
+            user={user}
+            onChanged={runs.reload}
           />
-          <PanelBody>
-            {flowRows.length === 0 ? (
-              <p className="text-[13px] text-ink-3">{state === "open" ? "Waiting for traffic. Flows stream in while a sensor or run is sending." : "Connecting to the live feed…"}</p>
-            ) : (
-              <div className="max-h-[480px] overflow-y-auto">
-                <FlowTable flows={flowRows} caption="Streamed flows, newest first" />
-              </div>
-            )}
-          </PanelBody>
-        </Panel>
+        </div>
       </div>
     </Page>
   );

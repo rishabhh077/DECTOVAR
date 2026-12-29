@@ -21,15 +21,28 @@ export function engineDecision(ms: number | null | undefined): string | null {
   return ms < 1 ? "<1 ms" : `${formatInt(Math.round(ms))} ms`;
 }
 
-export function AlertFeed({ rows, fresh }: { rows: FeedRow<Alert>[]; fresh: Set<string> }) {
+export function AlertFeed({
+  rows,
+  fresh,
+}: {
+  rows: FeedRow<Alert>[];
+  fresh: Set<string>;
+}) {
   return (
     <ol className="divide-y divide-line" aria-label="Alerts, newest first">
       <AnimatePresence initial={false}>
         {rows.map((r) =>
           isGap(r) ? (
-            <motion.li key={r.id} layout="position" className="flex items-center gap-3 py-2 text-[12px] text-ink-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.li
+              key={r.id}
+              layout="position"
+              className="flex items-center gap-3 py-2 text-[12px] text-ink-3"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
               <span className="h-px flex-1 bg-line-strong" aria-hidden />
-              Reconnected at {formatClock(r.ts)}. Rows below were loaded before the break; the list above was refetched.
+              Reconnected at {formatClock(r.ts)}. Rows below were loaded before
+              the break; the list above was refetched.
               <span className="h-px flex-1 bg-line-strong" aria-hidden />
             </motion.li>
           ) : (
@@ -51,29 +64,47 @@ export function AlertFeed({ rows, fresh }: { rows: FeedRow<Alert>[]; fresh: Set<
                 )}
               >
                 <span
-                  className={cn("absolute top-3 bottom-3 left-0 w-[2px] rounded-full transition-opacity duration-1000", fresh.has(r.id) ? "opacity-100" : "opacity-0")}
+                  className={cn(
+                    "absolute top-3 bottom-3 left-0 w-[2px] rounded-full transition-opacity duration-1000",
+                    fresh.has(r.id) ? "opacity-100" : "opacity-0",
+                  )}
                   style={{ background: `var(--dv-sev-${r.severity})` }}
                   aria-hidden
                 />
                 <SeverityBadge severity={r.severity} />
                 <span className="col-span-3 row-start-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1">
-                  <span className="line-clamp-2 block text-[14px] font-medium text-ink group-hover:text-white sm:truncate">{r.title}</span>
+                  <span className="line-clamp-2 block text-[14px] font-medium text-ink group-hover:text-white sm:truncate">
+                    {r.title}
+                  </span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[12px] text-ink-3">
                     <span className="break-all text-ink-2">
-                      {alertSource(r)} → {r.dst_ip ? formatEndpoint(r.dst_ip, r.dst_port) : "many destinations"}
+                      {alertSource(r)} →{" "}
+                      {r.dst_ip
+                        ? formatEndpoint(r.dst_ip, r.dst_port)
+                        : "many destinations"}
                     </span>
                     <span>{r.rule_id}</span>
                     {engineDecision(r.detection_latency_ms) ? (
-                      <span className="whitespace-nowrap" title="Time the engine took to decide, from the last event it needed. Storage and delivery are not included.">
+                      <span
+                        className="whitespace-nowrap"
+                        title="Time the engine took to decide, from the last event it needed. Storage and delivery are not included."
+                      >
                         engine decision {engineDecision(r.detection_latency_ms)}
                       </span>
                     ) : null}
                   </span>
                 </span>
                 <span className="col-start-3 row-start-1 flex flex-row-reverse items-center gap-2 sm:flex-col sm:items-end sm:gap-1">
-                  <span className="font-mono text-[12px] text-ink-3">{formatClock(r.created_at)}</span>
+                  <span className="font-mono text-[12px] whitespace-nowrap text-ink-3">
+                    <span className="font-sans text-ink-4">Raised </span>
+                    {formatClock(r.created_at)}
+                  </span>
                   <span className="flex items-center gap-1.5">
-                    {r.status !== "open" ? <span className="text-[11.5px] text-ink-3">{ALERT_STATUS_LABEL[r.status]}</span> : null}
+                    {r.status !== "open" ? (
+                      <span className="text-[11.5px] text-ink-3">
+                        {ALERT_STATUS_LABEL[r.status]}
+                      </span>
+                    ) : null}
                     <OriginStamp origin={r.origin} size="xs" />
                   </span>
                 </span>
