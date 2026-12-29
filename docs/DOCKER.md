@@ -1,7 +1,8 @@
 # Docker deployment and testing guide
 
 > **Status: tested on 30 December 2026** on an Apple M2 Mac with 8 GB of memory: Colima 0.10.3, Docker 29.10.2 (engine
-> 29.5.2), Compose 5.8.1, Buildx 0.39.1. The [checklist](#4-test-checklist) has the result of every check. Docker is
+> 29.5.2), Compose 5.8.1, Buildx 0.39.1. The [checklist](#4-test-checklist) has the result of every check. ARMIN
+> repeated the deployment from a clean clone and also tested admin creation, capture import, approvals and connection security. Docker is
 > optional: the [native setup](../backend/README.md) works without it.
 
 ## What you get
@@ -90,8 +91,8 @@ Results from 30 December 2026. After changing the Docker files, run the list aga
 
 | # | Check | Expected | Result |
 |---|---|---|---|
-| 1 | `git clone` into a new folder, then steps 2 and 3 | Both images build | |
-| 2 | "transferring context" in the frontend build output | A few MB; hundreds of MB means `node_modules` was copied | |
+| 1 | `git clone` into a new folder, then steps 2 and 3 | Both images build | Pass: 59 s without cache |
+| 2 | "transferring context" in the frontend build output | A few MB; hundreds of MB means `node_modules` was copied | Pass: 2.5 MB |
 | 3 | `docker compose ps` | Three healthy containers | Pass, 35 s to healthy |
 | 4 | `curl http://localhost:3000/api/v1/health` | `"status":"ok","database":true` | Pass |
 | 5 | `docker compose exec backend id -u` and the same for `frontend` | `10001`, not `0` | Pass, both 10001 |
@@ -135,3 +136,7 @@ Results from 30 December 2026. After changing the Docker files, run the list aga
 
 This setup is for one computer. A shared server also needs HTTPS in front, a `wss://` address (rebuild the web app),
 the public address in `ALLOWED_ORIGINS`, `DEMO_MODE=false`, and regular backups. None of that has been tested.
+
+The sign-in limit also needs attention there. The API sees every browser as the web container, so about 20 failed sign-ins by
+anyone block sign-in through the web app for everyone, for up to 15 minutes. That is acceptable on one computer, but not on
+a shared server ([decision 11](DECISIONS.md)).

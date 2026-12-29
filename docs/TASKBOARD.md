@@ -68,7 +68,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | L4 | README, setup guide, demo script, limitations | done |
 | L5 | Final review and acceptance | done: docs/ACCEPTANCE.md; Docker and the model stay open |
 | L6 | `docs/DOCKER.md`: separate deployment and testing guide, written after all other work is finished | done: guide written; its results are filled in by L7 |
-| L7 | Run the Docker guide for real | approved by the user on 2026-12-29: install Colima, Docker CLI and Compose with Homebrew and run the guide after all other tasks (decision 17) |
+| L7 | Run the Docker guide for real | done: deployed with Colima; ARMIN's clean-clone retest passed (4972c5f) |
 
 ## Defects
 

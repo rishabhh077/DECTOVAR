@@ -24,7 +24,7 @@ LEVI, 30 December 2026. This goes through the project directive's acceptance lis
 | 14 | WebSocket updates work | Yes: 20 of 20 checks | ARMIN |
 | 15 | Security tests executed | Yes: [qa/SECURITY.md](qa/SECURITY.md), only low-severity findings, all fixed | ARMIN |
 | 16 | QA report produced | Yes | ARMIN |
-| 17 | Docker configuration works | **Not yet.** Reviewed, and its production settings were tried natively. The real deployment comes next | – |
+| 17 | Docker configuration works | Yes, on one Mac with Colima: [DOCKER.md](DOCKER.md). Linux and a second device were not tried | LEVI, ARMIN |
 | 18 | GitHub documentation complete | Yes. Nothing has been published, and no licence has been chosen | LEVI |
 | 19 | No false claims remain | Checked on 30 December: README, landing page and documents say what is untrained, untested or simulated | LEVI, ARMIN |
 
@@ -47,5 +47,5 @@ LEVI, 30 December 2026. This goes through the project directive's acceptance lis
 
 ## Decision
 
-Accepted for native use on one computer. Two items stay open: running Docker (17), which is next, and training and
-evaluating the model (13), which needs the official dataset.
+Accepted for use on one computer, natively or in Docker. One item stays open: training and evaluating the model (13), which
+needs the official dataset.

@@ -12,8 +12,8 @@ Three ideas shape it:
   (`live`, `replay` or `simulation`), on screen and in every download.
 - **People act, DECTOVAR records.** It recommends and tracks response actions. It contains no code that changes a network.
 
-> **Status: ready to demonstrate on one computer.** The machine learning model is not trained yet, and Docker has not been
-> run yet. See [Status](#status) and [Known limitations](#known-limitations).
+> **Status: ready to demonstrate on one computer.** The machine learning model is not trained yet.
+> See [Status](#status) and [Known limitations](#known-limitations).
 
 ![The Command Centre during a simulated attack: posture score, open alerts and the simulation stamp](docs/images/command-centre.jpg)
 
@@ -44,7 +44,8 @@ All screenshots show a built-in simulated attack, which is why each one carries 
 
 ## Quick start
 
-You need macOS or Linux, Python 3.12, PostgreSQL 16 and Node.js 20.9 or newer. **Docker is not needed.**
+You need macOS or Linux, Python 3.12, PostgreSQL 16 and Node.js 20.9 or newer. Docker is optional: to use it
+instead, follow [docs/DOCKER.md](docs/DOCKER.md).
 These steps were followed literally from a fresh clone on macOS. Linux has not been tested.
 
 ```sh
@@ -128,7 +129,7 @@ Only monitor networks you are authorised to monitor.
   15 minutes block web sign-in for everyone until the window passes. A real deployment needs a proxy that passes on the client's address.
 - **Live capture is untested.** It needs root. Importing a capture file is tested from end to end.
 - **Zeek logs** were tested on hand-written samples only, not on output from Zeek itself.
-- **Docker is untested.** Nothing has been built or run in Docker. [docs/DOCKER.md](docs/DOCKER.md) lists what must pass first.
+- **Docker is tested on one Mac only.** It ran with Colima on an Apple M2; Linux, Windows and Docker Desktop are untested.
 - **One known library issue.** Pillow 13.0.0, which the PDF library needs, has CVE-2026-137940 and no fixed version yet.
   DECTOVAR never uses the affected function and accepts no images.
 - **Encrypted traffic is not inspected.** Detection uses flow details (who, when, how much), not packet contents.
@@ -139,7 +140,7 @@ In the order we would do them:
 
 1. Train and evaluate PHANTOM on UNSW-NB15, then publish its recall and false alarms.
 2. Test on recorded traffic from a real, authorised lab network, not only on generated traffic.
-3. Run and test the Docker setup.
+3. Test the Docker setup on Linux and behind HTTPS.
 4. Test live capture, and import output from Zeek itself.
 5. Delete old events automatically after a period you choose.
 6. Reduce false alarms on large backups, for example by learning each host's usual upload volume.
@@ -157,7 +158,7 @@ In the order we would do them:
 | Capture file import | Working and tested |
 | PHANTOM machine learning model | Code ready, not trained: the official dataset site was down |
 | Live capture | Built, untested (needs root) |
-| Docker deployment | Files written, not run yet |
+| Docker deployment | Working and tested on one Mac with Colima |
 
 The full test record, including everything that was **not** tested, is in
 [docs/qa/RELEASE_READINESS.md](docs/qa/RELEASE_READINESS.md).
@@ -194,7 +195,7 @@ See [docs/qa/TEST_STRATEGY.md](docs/qa/TEST_STRATEGY.md).
 | [docs/DATABASE.md](docs/DATABASE.md) | Tables, migrations and what deleting a run removes |
 | [docs/DETECTION.md](docs/DETECTION.md) | Every rule, its threshold, risk scoring and threat lists |
 | [docs/ML.md](docs/ML.md) | How PHANTOM is trained and how to read its results |
-| [docs/DOCKER.md](docs/DOCKER.md) | Docker setup and test checklist (**not yet run**) |
+| [docs/DOCKER.md](docs/DOCKER.md) | Docker setup, test results and everyday commands |
 | [backend/README.md](backend/README.md) | Setup, sensor and troubleshooting |
 | [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) | The final acceptance list, with what is still open |
 | [docs/qa/RELEASE_READINESS.md](docs/qa/RELEASE_READINESS.md) | Final test report |
