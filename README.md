@@ -243,7 +243,7 @@ See [docs/qa/TEST_STRATEGY.md](docs/qa/TEST_STRATEGY.md).
 | [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) | The final acceptance list, with what is still open |
 | [docs/qa/RELEASE_READINESS.md](docs/qa/RELEASE_READINESS.md) | Final test report |
 | [docs/qa/SECURITY.md](docs/qa/SECURITY.md) | Security assessment: what was tested, found and not tested |
-| [docs/qa/](docs/qa/) | Test strategy, results and detection limits |
+| [docs/qa/](https://github.com/rishabhh077/DECTOVAR/tree/main/docs/qa) | Test strategy, results and detection limits |
 
 **Built with:** Next.js, React, TypeScript, Tailwind CSS, Motion, Recharts, React Flow, FastAPI, SQLAlchemy, PostgreSQL,
 scikit-learn, Scapy.
