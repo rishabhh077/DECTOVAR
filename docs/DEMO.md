@@ -2,7 +2,7 @@
 
 Everything here uses **simulated** traffic. No packets are sent, and every screen says "Simulation".
 
-**Before you start:** set up both apps as described in the [README](../README.md#quick-start), with `DEMO_MODE=true` and
+**Before you start:** set up the app as described in the [README](../README.md#quick-start), with `DEMO_MODE=true` and
 `seed-demo` done, and open <http://127.0.0.1:3000>.
 
 | # | Do this | What to point out |

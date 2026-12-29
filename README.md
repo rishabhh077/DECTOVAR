@@ -43,9 +43,43 @@ All screenshots show a built-in simulated attack, which is why each one carries 
 
 ## Quick start
 
-You need macOS or Linux, Python 3.12, PostgreSQL 16 and Node.js 20.9 or newer. Docker is optional: to use it
-instead, follow [docs/DOCKER.md](docs/DOCKER.md).
-These steps were followed literally from a fresh clone on macOS. Linux has not been tested.
+This runs DECTOVAR on your own computer with Docker. The first start takes a few minutes.
+
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and [Git](https://git-scm.com/downloads), and start
+   Docker.
+2. Download the project. On Windows, use Git Bash, which comes with Git.
+
+   ```sh
+   git clone https://github.com/rishabhh077/DECTOVAR.git
+   cd DECTOVAR
+   ```
+
+3. Create the settings file with random passwords. An existing file is left alone.
+
+   ```sh
+   [ -f .env ] || printf "SECRET_KEY=%s\nPOSTGRES_PASSWORD=%s\nDEMO_MODE=true\n" "$(openssl rand -hex 32)" "$(openssl rand -hex 24)" > .env
+   ```
+
+4. Start the app and load the demo.
+
+   ```sh
+   docker compose up -d --build --wait
+   docker compose exec backend python -m dectovar.cli seed-demo
+   ```
+
+5. Open <http://localhost:3000> in Chrome, Edge or Brave (not Safari), choose **Open the interactive demo**, and choose it again
+   on the sign-in page. Then follow the [ten-step demo](docs/DEMO.md), which takes about five minutes.
+
+Stop it with `docker compose down` and start it again with `docker compose up -d`. Your data is kept; adding `-v` to `down` would
+delete it. Ports 3000 and 8000 must be free.
+
+These steps were tested from a fresh clone on an Apple M2 Mac, with Colima instead of Docker Desktop. Windows and Linux have not
+been tested. [docs/DOCKER.md](docs/DOCKER.md) covers Colima, admin accounts, backups and common errors.
+
+### Without Docker
+
+You need macOS or Linux, Python 3.12, PostgreSQL 16 and Node.js 20.9 or newer. These steps were followed literally from a fresh
+clone on macOS. Linux has not been tested.
 
 ```sh
 # API
@@ -53,7 +87,7 @@ cd backend
 python3.12 -m venv .venv
 .venv/bin/pip install -c constraints.txt -e '.[dev]'   # the exact versions we tested
 createdb dectovar
-cp ../.env.example ../.env          # then set DEMO_MODE=true in ../.env for the demo account
+cp -n ../.env.example ../.env       # then set DEMO_MODE=true in ../.env for the demo account
 .venv/bin/python -m dectovar.cli migrate
 .venv/bin/python -m dectovar.cli seed-demo
 .venv/bin/python -m dectovar.serve  # http://127.0.0.1:8000, leave it running
@@ -67,8 +101,7 @@ npm ci
 npm run dev                         # http://127.0.0.1:3000
 ```
 
-Open <http://127.0.0.1:3000>, choose **Open the interactive demo**, and choose it again on the sign-in page. Then follow the
-[ten-step demo](docs/DEMO.md), which takes about five minutes.
+Open <http://127.0.0.1:3000> and continue as in step 5 above.
 
 `npm ci` may print a warning about `fsevents` install scripts; it is harmless. Changing the ports takes four settings in two
 files. [backend/README.md](backend/README.md) lists them, along with admin accounts and what each error message means.
