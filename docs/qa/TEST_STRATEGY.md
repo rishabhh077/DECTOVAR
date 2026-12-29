@@ -1,12 +1,13 @@
 # DECTOVAR test strategy (A1)
 
-Owner: ARMIN. Version 1, 2026-12-29. Binding inputs: `docs/CONTRACT.md` v1, `docs/ARCHITECTURE.md`,
+Owner: ARMIN. Version 1.1, 2026-12-29. Binding inputs: `docs/CONTRACT.md` v1.1, `docs/ARCHITECTURE.md`,
 `docs/TASKBOARD.md`. Where those are silent or contradict each other, the gap is listed in §8 and
 was sent to LEVI.
 
 ## 1. Scope and rules of engagement
 
-- Targets: `127.0.0.1:3000` (web) and `127.0.0.1:8000` (API) only. Database `dectovar_test` only.
+- Targets: ARMIN's own instances on `127.0.0.1:3001` (web) and `127.0.0.1:8001` (API), database
+  `dectovar_test` only. Ports 3000 and 8000 belong to EREN's and MIKASA's dev servers and are not touched.
 - No packets are sent. Pcap tests build packets with Scapy and write them to a file.
 - No `sudo`, nothing outside the project folder, no push.
 - ARMIN does not fix production code. Defects go on the board with a reproduction, the owner is
@@ -51,13 +52,27 @@ Implemented in `qa/scenarios/matching.py`; changing it after a run requires a no
   (1) `rule_id ∈ expected_rules`;
   (2) `src_ip ∈ episode.src_ips`, or `src_ip` is null and `dst_ip ∈ episode.dst_ips`;
   (3) `[first_seen, last_seen]` overlaps `[start − 120 s, end + 120 s]` (after the ingest time shift).
+- **Charging.** Each alert is charged at most once, in this order: matches an attack episode (TP
+  alert); near an attack episode with a tolerated rule (neutral); near an attack episode with another
+  rule (one wrong-rule FP); near benign episodes only (charged to the shortest one); near nothing
+  (one unattributed FP). An attack episode takes an alert before a benign episode with the same
+  source and time, since an infected workstation also has background traffic.
 - **TP** attack episode with ≥ 1 matching alert. **FN** attack episode with none.
-  **FP** benign episode with ≥ 1 alert attributed by source and time, plus each wrong-rule alert on an
-  attack episode, plus each alert attributed to nothing. **TN** benign episode with no alert.
-  An alert with a tolerated rule on an attack episode is neutral.
+  **FP** (`confusion.fp`) benign episodes charged with an alert + wrong-rule alerts + unattributed
+  alerts. **TN** benign episode charged with none.
+- **Rates.** `precision = tp / (tp + fp)` with that wide fp. `false_positive_rate` = benign episodes
+  charged / all benign episodes, so unattributed and wrong-rule alerts are not in it (contract v1.1).
+- **Change note.** v1 of this section let one alert count against both an attack and a benign
+  episode, and put unattributed alerts in the false positive rate. LEVI found it in review; it was
+  fixed before any evaluation had run, so no published number was affected.
+- **Tuning and publishing (C6).** Tuning uses `dectovar.orchestrator.offline.evaluate(...)`.
+  Published numbers come only from an end-to-end run through `/ingest`; A5 checks that the offline
+  and end-to-end paths give the same alerts and reports any difference. The API reads the result
+  from `RULE_EVALUATION_PATH` (default `qa/eval/results/rules.json`).
 - **Units.** Benign units are one per background workstation, one for admin SSH, and one per hard
   benign case. The false positive rate depends on that choice and the report says so.
-- **Latency.** `detection_latency_ms` of matched alerts; median and p95, wall clock, this machine.
+- **Latency.** `detection_latency_ms` of matched alerts → `Evaluation.latency_ms {p50, p95, n}`,
+  wall clock, this machine. `per_rule` gives tp, fp, fn per rule as defined in `matching.py`.
 - **Tuning discipline.** MIKASA may tune on seed 101. Only seed 202 results are published in
   `qa/eval/results/rules.json`. If thresholds change after a held-out run, a fresh held-out seed is
   generated and the old result is kept in the report, not replaced.
@@ -74,6 +89,7 @@ The board's acceptance column and the architecture principles, each with the che
 |---|---|---|---|
 | P-1 | Rule windows use event time | Ingest the same labelled set in time order and shuffled within 30 s; alerts must be equal (rule, src, first_seen, last_seen). Replay contract scenario at 1x and 20x with the same seed; alerts equal after removing the start-time offset | A5 |
 | P-2 | Deterministic engine | Same events twice into a fresh database → identical alert multiset | A5 |
+| P-7 | Runs are isolated (C1) | Ingest live flows from internal IP X, and run a simulation that uses X, at overlapping times: no alert or incident contains both a live and a simulated event (check sample ids and `run_id`); `DELETE /runs/{id}` removes only that run's flows, alerts and incidents, and live counts before and after are equal | A5 |
 | P-3 | Origin is never lost | For a simulation run: every flow, alert, incident, report section has `origin=simulation`; `/ingest` with a body claiming another origin still stores `live`; UI shows the origin badge on every non-live item | A3, A6 |
 | P-4 | Evidence or it did not happen | Every alert detail has ≥ 1 observation with `observed` and `threshold`; `risk_factors` sum to `risk_score` before the cap; every sample id resolves via `/flows/{id}` or `/auth-events` | A3, A5 |
 | P-5 | No invented facts | With no network: providers are `stale`/`never_synced`/`unconfigured`, `/intel/ip/…` verdict is `unavailable`, never `no_match`; summary `method="template"` | A3, A6 |
@@ -153,7 +169,7 @@ quick smoke check; A6 runs the same ten steps in the browser and does not replac
 
 ## 8. Contract gaps found while writing this (sent to LEVI)
 
-Kept in `docs/qa/CONTRACT_REVIEW.md` with their resolution.
+All 24 points are answered in contract v1.1 (commit 0c0564e); see `docs/qa/CONTRACT_REVIEW.md`.
 
 ## 9. Exit criteria for release readiness (A10)
 

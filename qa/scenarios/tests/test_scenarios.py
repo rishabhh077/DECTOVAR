@@ -173,3 +173,65 @@ def test_model_serialises() -> None:
     f = FlowEvent(t, "10.20.1.1", "203.0.113.1", 1, 2, "tcp", None, 0, 0, 0, 0, 0, "S0").to_contract()
     assert f["ts"] == "2026-01-01T00:00:00.123Z"
     assert AuthEvent(t, "10.20.1.1", "10.20.0.10", 22, "ssh", None, "failure").to_contract()["username"] is None
+
+
+# ---- charging rules (LEVI's review of A2, contract v1.1): one alert is charged at most once,
+# the attack episode takes an alert before a benign episode with the same source and time,
+# and false_positive_rate counts benign units only.
+
+
+def _infected(labels: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """An attack from a workstation that also has a background episode at the same time."""
+    atk = next(e for e in labels["episodes"] if e["category"] == "port_scan_horizontal")
+    bg = next(e for e in labels["episodes"] if e["id"] == f"bg-{atk['src_ips'][0]}")
+    assert bg["start"] <= atk["start"] and bg["end"] >= atk["end"]
+    return atk, bg
+
+
+def test_tolerated_alert_on_infected_host_is_neutral(small: tuple[Path, dict[str, Any]]) -> None:
+    _, labels = small
+    atk, _ = _infected(labels)
+    s = score(labels, [
+        _alert(1, "ares.port_scan.horizontal", atk["src_ips"][0], None, atk["start"], atk["end"]),
+        _alert(2, "ares.connection_rate", atk["src_ips"][0], None, atk["start"], atk["end"]),
+    ])
+    assert s.confusion == {"tp": s.confusion["tp"], "fp": 0, "tn": s.benign_total, "fn": s.confusion["fn"]}
+    assert s.confusion["tp"] == 1 and s.benign_alerted == 0
+
+
+def test_wrong_rule_alert_on_infected_host_is_charged_once(small: tuple[Path, dict[str, Any]]) -> None:
+    _, labels = small
+    atk, _ = _infected(labels)
+    s = score(labels, [
+        _alert(1, "ares.port_scan.horizontal", atk["src_ips"][0], None, atk["start"], atk["end"]),
+        _alert(2, "ares.data_exfiltration", atk["src_ips"][0], None, atk["start"], atk["end"]),
+    ])
+    assert s.confusion["fp"] == 1 and s.benign_alerted == 0 and s.wrong_rule == ["a2"]
+
+
+def test_unattributed_alerts_are_not_in_false_positive_rate(small: tuple[Path, dict[str, Any]]) -> None:
+    _, labels = small
+    far = "2030-01-01T00:00:00Z"
+    alerts = [_alert(i, "ares.port_scan.vertical", "192.0.2.254", None, far, far) for i in range(3)]
+    s = score(labels, alerts)
+    ev = evaluation(labels, s, split="test", evaluated_at=datetime(2026, 12, 29, tzinfo=UTC))
+    assert ev["confusion"]["fp"] == 3 and len(s.unattributed) == 3
+    assert ev["false_positive_rate"] == 0.0 and ev["precision"] == 0.0
+
+
+def test_benign_alert_overlapping_two_units_is_charged_once(small: tuple[Path, dict[str, Any]]) -> None:
+    _, labels = small
+    typo = next(e for e in labels["episodes"] if e["category"] == "benign_typos")
+    s = score(labels, [_alert(1, "ares.brute_force.success", typo["src_ips"][0], None, typo["start"], typo["end"])])
+    assert s.benign_alerted == 1 and s.confusion["fp"] == 1
+    assert next(r for r in s.episodes if r.label["id"] == typo["id"]).attributed == ["a1"]
+
+
+def test_latency_and_per_rule_fields(small: tuple[Path, dict[str, Any]]) -> None:
+    _, labels = small
+    ev = evaluation(labels, score(labels, _perfect(labels)), split="test",
+                    evaluated_at=datetime(2026, 12, 29, tzinfo=UTC))
+    assert ev["latency_ms"]["n"] == labels["meta"]["attack_episodes"]
+    rows = {r["rule_id"]: r for r in ev["per_rule"]}
+    assert sum(r["fn"] for r in rows.values()) == 0 and sum(r["fp"] for r in rows.values()) == 0
+    assert rows["ares.port_scan.vertical"]["tp"] >= 1
