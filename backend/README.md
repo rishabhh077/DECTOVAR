@@ -5,36 +5,54 @@ the running API serves `/api/v1/openapi.json`.
 
 ## Native setup (macOS with Homebrew; Linux is the same with your package manager)
 
-From a clean clone. Every command runs from `backend/`.
+From a clean clone, copy and paste in order. `DB` names the database; change it to use a separate one.
 
 ```sh
-# 0. Prerequisites: Python 3.12 and PostgreSQL 16, running
-brew install python@3.12 postgresql@16
+# 0. Prerequisites: Python 3.12, PostgreSQL 16 (running), Node.js 20.9 or newer
+brew install python@3.12 postgresql@16 node
 brew services start postgresql@16
 
-# 1. Virtual environment and dependencies
+# 1. Backend: virtual environment and dependencies
 cd backend
 python3.12 -m venv .venv
 .venv/bin/pip install -e '.[dev]'
 
-# 2. Database (DATABASE_URL is the only database setting; default postgresql+asyncpg://127.0.0.1:5432/dectovar)
-createdb dectovar
-cp ../.env.example ../.env          # optional in development; edit DATABASE_URL here if yours differs
+# 2. Configuration and database. DATABASE_URL is the only database setting.
+DB=dectovar
+createdb "$DB"
+cp ../.env.example ../.env
+sed -i.bak "s|^DATABASE_URL=.*|DATABASE_URL=postgresql+asyncpg://127.0.0.1:5432/$DB|; s|^DEMO_MODE=.*|DEMO_MODE=true|" ../.env
+rm ../.env.bak
 
 # 3. Schema
 .venv/bin/python -m dectovar.cli migrate
 
-# 4. Users: an admin, and/or the demo analyst with three demo runs
+# 4. Users: an admin, and the demo analyst with three demo runs (DEMO_MODE=true above enables POST /auth/demo)
 DECTOVAR_ADMIN_PASSWORD='choose-12-or-more-chars' .venv/bin/python -m dectovar.cli create-admin --email admin@example.test --name "Admin"
-.venv/bin/python -m dectovar.cli seed-demo          # then set DEMO_MODE=true to enable POST /auth/demo
+.venv/bin/python -m dectovar.cli seed-demo
 
-# 5. Start (127.0.0.1:8000; HOST and PORT change it)
+# 5. Start the API (127.0.0.1:8000; set HOST and PORT in ../.env to change it). Leave it running.
 .venv/bin/python -m dectovar.serve
+```
 
-# 6. Tests (each run uses its own schema in dectovar_test, created and dropped automatically)
+In a second terminal, the web app:
+
+```sh
+cd frontend
+cp .env.example .env.local     # API at 127.0.0.1:8000; edit both lines if you changed PORT
+npm ci
+npm run dev                    # http://127.0.0.1:3000
+```
+
+Tests, from `backend/` (each run uses its own schema in `dectovar_test`, created and dropped automatically):
+
+```sh
 createdb dectovar_test
 .venv/bin/pytest -q
 ```
+
+If the API runs on another port or the web app on another origin, set `PORT` and `ALLOWED_ORIGINS` in `../.env`
+(the WebSocket refuses other origins), and point `frontend/.env.local` at the same port.
 
 `python -m dectovar.cli check` checks the connection and migrations without changing anything.
 
