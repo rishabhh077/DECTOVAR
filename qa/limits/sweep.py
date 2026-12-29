@@ -303,11 +303,11 @@ def render(out: dict[str, Any], commit: str) -> str:
         f"default rules, {len(out['seeds'])} seeds per step. {out['note']}",
         "",
         "Each trial is one attack with no background traffic, scored with `qa/scenarios/matching.py`",
-        "(expected rule, attacking source, time overlap). *Edge* is the step where recall reaches 1.0, with",
+        "(expected rule, attacking source, time overlap). *Detected from* is the first step where recall reaches 1.0, with",
         "the last step below it; detection fails at or below that step. These describe the default",
         "thresholds; they are **not** a target to tune towards.",
         "",
-        "| Attack | Varied | Undetected at | Detected from | Other rules on misses |",
+        "| Attack | Varied | Not reliably detected at | Detected from | Other rules on misses |",
         "|---|---|---|---|---|",
     ]
     by: dict[tuple[str, str], list[dict[str, Any]]] = {}
