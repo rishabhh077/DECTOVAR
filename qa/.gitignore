@@ -1,0 +1,3 @@
+.venv/
+scenarios/out/
+eval/results/*.tmp
