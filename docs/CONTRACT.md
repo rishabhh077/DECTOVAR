@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.5
+# DECTOVAR interface contract v1.6
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -289,6 +289,12 @@ info 0, low 2, medium 5, high 12, critical 25. Levels: under 10 info, under 30 l
 The score is a heuristic, and the UI shows its drivers next to it. **A posture is always shown for one origin**: the client sends `origin`, so a simulated
 attack never raises the posture of the live network. Module details state only what is available.
 
+**Reports.** A report is a snapshot taken when it is created. A summary defaults to window `24h` and takes no `incident_id`; an incident report needs
+`incident_id` and takes no `window` or `origin`; other combinations are 422. `origins` lists the origin of **everything the report shows**: events, alerts
+and incidents, including an older incident that was only updated in the window. "Contains no events" is said only when nothing at all is shown.
+A list that is cut short says so in every format, with both numbers ("50 of 210"). `GET /reports?origin=` returns reports that contain that origin.
+The keys of `content` are defined in `oracle/reports.py`; the web app shows report content through them and the downloads.
+
 ## Simulation and replay
 
 ```ts
@@ -351,3 +357,4 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
   `/auth/token`, CSRF scope, role per route, alert transitions, no default window on triage lists, `Incident.run_id`, offline engine.
 
 - v1 (2026-12-29): first version.
+- v1.6: reports defined: allowed fields per kind, `origins` covers everything shown, shortened lists say so.

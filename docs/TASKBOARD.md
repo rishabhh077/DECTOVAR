@@ -15,7 +15,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M7 | Simulation and replay run engine | P1 | M4 | done | Same seed gives same alerts at 1x and 20x | `runs/` |
 | M8 | WebSocket hub | P1 | M3 | todo | Slow client cannot stall ingest | `core/` |
 | M9 | Overview, network, analytics endpoints | P1 | M4 | review | Totals reconcile with the lists | `ghost/` `oracle/` |
-| M10 | Reports: PDF, CSV, JSON | P1 | M6 | review | Opens, states its origins, CSV is injection-safe | `oracle/` |
+| M10 | Reports: PDF, CSV, JSON | P1 | M6 | doing: works, D10 and D11 open | Opens, states its origins, CSV is injection-safe | `oracle/` |
 | M11 | CIPHER feeds and enrichment | P2 | M4 | todo | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
 | M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | todo | One command reproduces the metrics file | `phantom/` |
 | M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | todo | pcap to alerts, end to end, without root | `sensor/` |
@@ -64,7 +64,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 |---|---|---|
 | L1 | Architecture, contract, board, delegation | done |
 | L2 | Integration checkpoint 1: login, run a scenario, alert on screen | done: API by script, screen by EREN's E5 captures |
-| L3 | Integration checkpoint 2: full journey | doing: steps 1–9 pass over the API at 5763906; step 10 waits for M10, screens for E7–E9 |
+| L3 | Integration checkpoint 2: full journey | doing: all ten steps pass over the API at 9bddf57 on a clean database; still to run through the web app, with the screens for E7–E9 |
 | L4 | README, setup guide, demo script, limitations | todo |
 | L5 | Final review and acceptance | todo |
 | L6 | `docs/DOCKER.md`: separate deployment and testing guide, written after all other work is finished | todo |
@@ -85,3 +85,5 @@ ARMIN adds rows. The owner fixes, ARMIN retests and closes.
 | D7 | low | MIKASA | `/ingest` answers 501 before checking `X-Sensor-Key`: no key, a bad key, a user token and a deleted sensor's key all give 501, not 401. Repro: `test_roles_live.py -k ingest`, `test_auth_live.py -k "ingest_and or sensor_key"` | done (ARMIN retest on b80fa5f: missing, bad and deleted-sensor keys and user tokens → 401 on /ingest) |
 | D8 | high | MIKASA | `pipeline.process` changes engine and dedupe state before the database commit. If the write fails, memory holds an alert that has no row: later activity updates nothing and the attack goes unreported until the quiet period ends. Found by code review, not yet reproduced | review (c587bd5: the failed batch's events are removed from the rule windows and updated alerts reloaded; tests/qa/test_d8_resend.py passes) |
 | D9 | medium | MIKASA | `engine.py:279` passes source and destination to the allowlist, so allowlisting a host also hides attacks against it. Contract v1.3 defines the direction | done (ARMIN retest on 015bc5d: `backend/tests/qa/test_d9_allowlist.py` 7/7 pass; on 460d13d 3 fail exactly at the bug and both exceptions) |
+| D10 | high | MIKASA | A summary report can show simulated incidents while stating `origins: []` and "This report contains no events": `origins` counts flows, sign-ins and alerts in the window, but incidents are listed by `updated_at`. Repro: age all events and alerts by 3 days, update an incident today, `POST /reports {"kind":"summary","window":"24h"}` | open (LEVI reproduced on 9bddf57) |
+| D11 | medium | MIKASA | A summary report cuts high and critical alerts at 50 and incidents at 25 without saying so. Repro: 210 such alerts in the window, 50 listed, no total next to the list | open (LEVI reproduced on 9bddf57 for alerts; the incident limit is from reading the code) |
