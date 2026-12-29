@@ -64,6 +64,30 @@ If the API runs on another port or the web app on another origin, set `PORT` and
 
 `python -m dectovar.cli check` checks the connection and migrations without changing anything.
 
+## Sending real traffic: the sensor
+
+The sensor turns packets or Zeek logs into flows and sends them to `/ingest`. It is its own process, so the API
+never runs as root. Create a key under Settings → Sensors (admin); it is shown once. From `backend/`:
+
+```sh
+export DECTOVAR_SENSOR_KEY='<the key>'      # read from the environment, never from the command line
+
+# A capture file: no privileges needed. Tested end to end (pcap → flows → /ingest → alerts).
+.venv/bin/python -m dectovar.sensor pcap capture.pcap --rebase   # --rebase: the capture ends "now"
+
+# A Zeek conn.log, TSV or JSON lines. UNTESTED on real Zeek output: tested only on hand-written log lines.
+.venv/bin/python -m dectovar.sensor zeek conn.log --rebase
+
+# Look at the flows without sending anything
+.venv/bin/python -m dectovar.sensor --dry-run pcap capture.pcap | head
+
+# Live capture on an interface. UNTESTED: it needs root, which the build machine does not have. Run it yourself:
+sudo DECTOVAR_SENSOR_KEY="$DECTOVAR_SENSOR_KEY" .venv/bin/python -m dectovar.sensor live --interface en0
+```
+
+`--api http://127.0.0.1:8000` (or `DECTOVAR_API`) points at another API. Only capture traffic you are allowed to
+capture. Without root, `sudo tcpdump -i en0 -w capture.pcap` and then the `pcap` command gives the same result.
+
 ## When something is wrong
 
 `serve`, `migrate`, `check`, `create-admin` and `seed-demo` print one line and exit with status 3 (checked: server down, database
