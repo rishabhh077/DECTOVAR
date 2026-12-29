@@ -67,18 +67,19 @@
       "recall": 1.0
     }
   ],
-  "evaluated_at": "2026-12-29T09:54:03Z",
+  "evaluated_at": "2026-12-29T09:57:33Z",
   "limitations": [
     "Synthetic traffic from ARMIN's generator (qa/scenarios), seed 202. Not captured from any real network.",
     "Counts are per labelled episode, not per event. Benign units are one per background host and one per hard benign case, so the false positive rate depends on that unit choice.",
+    "Tuning and held-out seeds come from the same generator, with the same attack kinds and parameter ranges. Equal results show consistency across random draws, not performance on attacks the rules were never tuned near; see the detection-limits table (A11) for where detection fails.",
     "A true positive needs the expected rule, the attacking source and time overlap within 120 s; see docs/qa/TEST_STRATEGY.md section 4.",
-    "Detection latency: client wall clock on this machine, from sending the batch that held the triggering event to receiving alert.created on the WebSocket, over matched alerts only. The batch send includes upload and the other events in it; the replay sends as fast as the API accepts.",
+    "Detection latency was measured during a flat-out replay with batches of up to 1000 events, on a shared laptop: client wall clock from sending the batch that held the triggering event to receiving alert.created on the WebSocket, over matched alerts only. It includes upload, queueing and the other events in the batch, varies between runs, and is not the latency of a steady live feed.",
     "per_rule: tp = attack episodes matched by an alert of that rule; fn = undetected attack episodes whose first expected rule is that rule; fp = alerts of that rule charged as false positives.",
-    "End to end through /ingest on this machine: 70592 events in 8.6 s, one API worker, database dectovar_test, backend commit 460d13d."
+    "End to end through /ingest on this machine: 70592 events in 9.0 s, one API worker, database dectovar_test, backend commit 015bc5d."
   ],
   "latency_ms": {
-    "p50": 93.3,
-    "p95": 268.4,
+    "p50": 105.4,
+    "p95": 200.5,
     "n": 31
   },
   "per_rule": [

@@ -67,20 +67,16 @@
       "recall": 1.0
     }
   ],
-  "evaluated_at": "2026-12-29T09:43:40Z",
+  "evaluated_at": "2026-12-29T09:55:01Z",
   "limitations": [
     "Synthetic traffic from ARMIN's generator (qa/scenarios), seed 101. Not captured from any real network.",
     "Counts are per labelled episode, not per event. Benign units are one per background host and one per hard benign case, so the false positive rate depends on that unit choice.",
     "A true positive needs the expected rule, the attacking source and time overlap within 120 s; see docs/qa/TEST_STRATEGY.md section 4.",
-    "Detection latency is wall clock on this machine, over matched alerts only.",
+    "Detection latency not measured in this run (no alert.created timings).",
     "per_rule: tp = attack episodes matched by an alert of that rule; fn = undetected attack episodes whose first expected rule is that rule; fp = alerts of that rule charged as false positives.",
     "Offline path: no ingest, no correlation, latency is this process's wall clock."
   ],
-  "latency_ms": {
-    "p50": 0.0,
-    "p95": 0.0,
-    "n": 31
-  },
+  "latency_ms": null,
   "per_rule": [
     {
       "rule_id": "ares.brute_force.auth",

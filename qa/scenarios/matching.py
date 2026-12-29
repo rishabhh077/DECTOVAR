@@ -151,6 +151,9 @@ def evaluation(labels: dict[str, Any], scored: Scored, *, split: str, evaluated_
         "Not captured from any real network.",
         "Counts are per labelled episode, not per event. Benign units are one per background host and "
         "one per hard benign case, so the false positive rate depends on that unit choice.",
+        "Tuning and held-out seeds come from the same generator, with the same attack kinds and parameter "
+        "ranges. Equal results show consistency across random draws, not performance on attacks the rules "
+        "were never tuned near; see the detection-limits table (A11) for where detection fails.",
         f"A true positive needs the expected rule, the attacking source and time overlap within "
         f"{int(TOLERANCE.total_seconds())} s; see docs/qa/TEST_STRATEGY.md section 4.",
     ]
@@ -160,9 +163,10 @@ def evaluation(labels: dict[str, Any], scored: Scored, *, split: str, evaluated_
         p95 = lat[min(len(lat) - 1, round(0.95 * (len(lat) - 1)))]
         latency = {"p50": round(statistics.median(lat), 1), "p95": round(p95, 1), "n": len(lat)}
         limitations.append(
-            "Detection latency: client wall clock on this machine, from sending the batch that held the "
-            "triggering event to receiving alert.created on the WebSocket, over matched alerts only. The batch "
-            "send includes upload and the other events in it; the replay sends as fast as the API accepts."
+            "Detection latency was measured during a flat-out replay with batches of up to 1000 events, on a "
+            "shared laptop: client wall clock from sending the batch that held the triggering event to receiving "
+            "alert.created on the WebSocket, over matched alerts only. It includes upload, queueing and the other "
+            "events in the batch, varies between runs, and is not the latency of a steady live feed."
         )
     else:
         limitations.append("Detection latency not measured in this run (no alert.created timings).")

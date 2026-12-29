@@ -1,6 +1,6 @@
 [
  {
-  "id": "d8d0b786-813e-4276-b304-aa209541cd79",
+  "id": "a1867ee5-80a5-4eba-9b2a-d600d9916be0",
   "rule_id": "ares.data_exfiltration",
   "module": "ares",
   "title": "Large upload from 10.20.0.30 to 203.0.113.200",
@@ -12,11 +12,11 @@
   "src_ip": "10.20.0.30",
   "dst_ip": "203.0.113.200",
   "dst_port": 443,
-  "first_seen": "2026-12-29T04:13:33.691Z",
-  "last_seen": "2026-12-29T04:46:24.501Z",
-  "created_at": "2026-12-29T09:53:05.126Z",
+  "first_seen": "2026-12-29T04:16:01.691Z",
+  "last_seen": "2026-12-29T04:48:52.501Z",
+  "created_at": "2026-12-29T09:55:32.692Z",
   "event_count": 27,
-  "detection_latency_ms": 16.251,
+  "detection_latency_ms": 15.398,
   "mitre": {
    "tactic": "Exfiltration",
    "technique_id": "T1048",
@@ -25,10 +25,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "d9b05af0-f9b1-408e-8e78-27f982fd9c43",
+  "id": "dec95ab3-5d32-4b0e-b25a-fbf8a325efd2",
   "rule_id": "ares.suspicious_port",
   "module": "ares",
   "title": "Connection to suspicious port 31337 on 203.0.113.195 from 10.20.1.27",
@@ -40,11 +40,11 @@
   "src_ip": "10.20.1.27",
   "dst_ip": "203.0.113.195",
   "dst_port": 31337,
-  "first_seen": "2026-12-29T04:27:12.941Z",
-  "last_seen": "2026-12-29T04:41:42.171Z",
-  "created_at": "2026-12-29T09:53:05.208Z",
+  "first_seen": "2026-12-29T04:29:40.941Z",
+  "last_seen": "2026-12-29T04:44:10.171Z",
+  "created_at": "2026-12-29T09:55:32.803Z",
   "event_count": 22,
-  "detection_latency_ms": 15.772,
+  "detection_latency_ms": 15.364,
   "mitre": {
    "tactic": "Command and Control",
    "technique_id": "T1571",
@@ -53,10 +53,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "817027fd-eba3-494e-9a6b-08e321de44a9",
+  "id": "d3dbff6b-b343-4229-9e51-ed11d3c43309",
   "rule_id": "ares.brute_force.auth",
   "module": "ares",
   "title": "SSH brute force against 10.20.0.10 from 203.0.113.194",
@@ -68,11 +68,11 @@
   "src_ip": "203.0.113.194",
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T04:31:20.314Z",
-  "last_seen": "2026-12-29T04:34:55.070Z",
-  "created_at": "2026-12-29T09:53:05.282Z",
+  "first_seen": "2026-12-29T04:33:48.314Z",
+  "last_seen": "2026-12-29T04:37:23.070Z",
+  "created_at": "2026-12-29T09:55:32.879Z",
   "event_count": 150,
-  "detection_latency_ms": 13.0,
+  "detection_latency_ms": 13.539,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -81,10 +81,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "4af2d831-0bd8-4d02-901e-d37a8e1e9c6d",
+  "id": "f31f26f5-976a-49c9-812e-c8aa4da1719b",
   "rule_id": "ares.brute_force.success",
   "module": "ares",
   "title": "Successful SSH login to 10.20.0.10 after brute force from 203.0.113.194",
@@ -96,11 +96,11 @@
   "src_ip": "203.0.113.194",
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T04:35:11.212Z",
-  "last_seen": "2026-12-29T04:35:11.212Z",
-  "created_at": "2026-12-29T09:53:05.285Z",
+  "first_seen": "2026-12-29T04:37:39.212Z",
+  "last_seen": "2026-12-29T04:37:39.212Z",
+  "created_at": "2026-12-29T09:55:32.883Z",
   "event_count": 1,
-  "detection_latency_ms": 16.706,
+  "detection_latency_ms": 17.349,
   "mitre": {
    "tactic": "Initial Access",
    "technique_id": "T1078",
@@ -109,10 +109,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "4178e2a3-eebf-4d35-a0e0-b74060844d44",
+  "id": "ba01baf5-1a02-4cb4-a8bf-1f5c4f07684d",
   "rule_id": "ares.port_scan.vertical",
   "module": "ares",
   "title": "Vertical port scan of 10.20.0.26 from 198.51.100.103",
@@ -124,11 +124,11 @@
   "src_ip": "198.51.100.103",
   "dst_ip": "10.20.0.26",
   "dst_port": null,
-  "first_seen": "2026-12-29T04:48:46.784Z",
-  "last_seen": "2026-12-29T04:48:54.850Z",
-  "created_at": "2026-12-29T09:53:05.470Z",
+  "first_seen": "2026-12-29T04:51:14.784Z",
+  "last_seen": "2026-12-29T04:51:22.850Z",
+  "created_at": "2026-12-29T09:55:33.039Z",
   "event_count": 742,
-  "detection_latency_ms": 12.85,
+  "detection_latency_ms": 14.137,
   "mitre": {
    "tactic": "Discovery",
    "technique_id": "T1046",
@@ -137,10 +137,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "2258d9cb-2fc5-46bf-8d35-4feacc574187",
+  "id": "ca414808-27b2-434a-b271-9ed8aecf9c68",
   "rule_id": "ares.connection_rate",
   "module": "ares",
   "title": "High connection rate from 198.51.100.103",
@@ -152,11 +152,11 @@
   "src_ip": "198.51.100.103",
   "dst_ip": null,
   "dst_port": null,
-  "first_seen": "2026-12-29T04:48:46.784Z",
-  "last_seen": "2026-12-29T04:48:54.850Z",
-  "created_at": "2026-12-29T09:53:05.476Z",
+  "first_seen": "2026-12-29T04:51:14.784Z",
+  "last_seen": "2026-12-29T04:51:22.850Z",
+  "created_at": "2026-12-29T09:55:33.046Z",
   "event_count": 742,
-  "detection_latency_ms": 18.802,
+  "detection_latency_ms": 20.483,
   "mitre": {
    "tactic": "Impact",
    "technique_id": "T1498",
@@ -165,10 +165,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "fa881be8-56b4-4c8d-9592-8eced8fc51b6",
+  "id": "f45545d8-71bf-4a5e-8210-66e5e3362767",
   "rule_id": "ares.port_scan.horizontal",
   "module": "ares",
   "title": "Horizontal sweep of port 80/tcp from 10.20.1.14",
@@ -180,11 +180,11 @@
   "src_ip": "10.20.1.14",
   "dst_ip": null,
   "dst_port": 80,
-  "first_seen": "2026-12-29T04:54:04.838Z",
-  "last_seen": "2026-12-29T04:55:35.273Z",
-  "created_at": "2026-12-29T09:53:05.693Z",
+  "first_seen": "2026-12-29T04:56:32.838Z",
+  "last_seen": "2026-12-29T04:58:03.273Z",
+  "created_at": "2026-12-29T09:55:33.254Z",
   "event_count": 1114,
-  "detection_latency_ms": 13.349,
+  "detection_latency_ms": 13.339,
   "mitre": {
    "tactic": "Discovery",
    "technique_id": "T1046",
@@ -193,10 +193,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "954071c6-e47b-428a-b63b-031520fa7eba",
+  "id": "5d3517ea-7b71-42a0-9586-9c29fdf4f7fd",
   "rule_id": "ares.connection_rate",
   "module": "ares",
   "title": "High connection rate from 10.20.1.14",
@@ -208,11 +208,11 @@
   "src_ip": "10.20.1.14",
   "dst_ip": null,
   "dst_port": null,
-  "first_seen": "2026-12-29T04:54:04.838Z",
-  "last_seen": "2026-12-29T09:52:02.130Z",
-  "created_at": "2026-12-29T09:53:05.697Z",
+  "first_seen": "2026-12-29T04:56:32.838Z",
+  "last_seen": "2026-12-29T09:54:30.130Z",
+  "created_at": "2026-12-29T09:55:33.259Z",
   "event_count": 1900,
-  "detection_latency_ms": 17.452,
+  "detection_latency_ms": 18.228,
   "mitre": {
    "tactic": "Impact",
    "technique_id": "T1498",
@@ -221,10 +221,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "336e217c-d301-4a41-8c79-489fa46f7e82",
+  "id": "df142f33-39a9-4e00-90f8-e105a41bf927",
   "rule_id": "ares.data_exfiltration",
   "module": "ares",
   "title": "Large upload from 10.20.1.38 to 203.0.113.166",
@@ -236,11 +236,11 @@
   "src_ip": "10.20.1.38",
   "dst_ip": "203.0.113.166",
   "dst_port": 443,
-  "first_seen": "2026-12-29T04:52:32.105Z",
-  "last_seen": "2026-12-29T05:14:07.702Z",
-  "created_at": "2026-12-29T09:53:05.875Z",
+  "first_seen": "2026-12-29T04:55:00.105Z",
+  "last_seen": "2026-12-29T05:16:35.702Z",
+  "created_at": "2026-12-29T09:55:33.438Z",
   "event_count": 32,
-  "detection_latency_ms": 17.585,
+  "detection_latency_ms": 23.221,
   "mitre": {
    "tactic": "Exfiltration",
    "technique_id": "T1048",
@@ -249,10 +249,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "5bae2618-95b7-417c-93f5-cfd87608b672",
+  "id": "b08dd38c-3d1d-44b4-aa2e-dae5aa7e061a",
   "rule_id": "ares.brute_force.auth",
   "module": "ares",
   "title": "Distributed SSH brute force against 10.20.0.10",
@@ -264,11 +264,11 @@
   "src_ip": null,
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T04:32:32.380Z",
-  "last_seen": "2026-12-29T05:45:33.815Z",
-  "created_at": "2026-12-29T09:53:06.046Z",
+  "first_seen": "2026-12-29T04:35:00.380Z",
+  "last_seen": "2026-12-29T05:48:01.815Z",
+  "created_at": "2026-12-29T09:55:33.567Z",
   "event_count": 591,
-  "detection_latency_ms": 13.814,
+  "detection_latency_ms": 14.717,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -277,10 +277,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "c2d8e8e9-6ac4-4128-b1d4-875aa526da70",
+  "id": "05b86caa-8b2d-44cc-a165-a6322f33d765",
   "rule_id": "ares.port_scan.vertical",
   "module": "ares",
   "title": "Vertical port scan of 10.20.0.25 from 203.0.113.156",
@@ -292,11 +292,11 @@
   "src_ip": "203.0.113.156",
   "dst_ip": "10.20.0.25",
   "dst_port": null,
-  "first_seen": "2026-12-29T04:52:43.117Z",
-  "last_seen": "2026-12-29T05:25:49.524Z",
-  "created_at": "2026-12-29T09:53:06.047Z",
+  "first_seen": "2026-12-29T04:55:11.117Z",
+  "last_seen": "2026-12-29T05:28:17.524Z",
+  "created_at": "2026-12-29T09:55:33.567Z",
   "event_count": 40,
-  "detection_latency_ms": 14.686,
+  "detection_latency_ms": 15.46,
   "mitre": {
    "tactic": "Discovery",
    "technique_id": "T1046",
@@ -305,10 +305,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "6055dffe-fbfc-413c-9452-faf9644f8212",
+  "id": "52c04be9-230e-4546-b2d9-d439b02ea839",
   "rule_id": "ares.brute_force.flow",
   "module": "ares",
   "title": "Repeated short sessions to 10.20.0.12:3389 from 198.51.100.134",
@@ -320,11 +320,11 @@
   "src_ip": "198.51.100.134",
   "dst_ip": "10.20.0.12",
   "dst_port": 3389,
-  "first_seen": "2026-12-29T05:21:21.980Z",
-  "last_seen": "2026-12-29T05:29:36.998Z",
-  "created_at": "2026-12-29T09:53:06.340Z",
+  "first_seen": "2026-12-29T05:23:49.980Z",
+  "last_seen": "2026-12-29T05:32:04.998Z",
+  "created_at": "2026-12-29T09:55:33.800Z",
   "event_count": 244,
-  "detection_latency_ms": 16.192,
+  "detection_latency_ms": 15.857,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -333,10 +333,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "0990e51f-3290-4622-b15d-d10db7e35abd",
+  "id": "863a4296-9891-47ed-81d1-c0233c51783b",
   "rule_id": "ares.brute_force.auth",
   "module": "ares",
   "title": "SSH brute force against 10.20.0.10 from 198.51.100.247",
@@ -348,11 +348,11 @@
   "src_ip": "198.51.100.247",
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T05:21:47.947Z",
-  "last_seen": "2026-12-29T05:31:41.711Z",
-  "created_at": "2026-12-29T09:53:06.341Z",
+  "first_seen": "2026-12-29T05:24:15.947Z",
+  "last_seen": "2026-12-29T05:34:09.711Z",
+  "created_at": "2026-12-29T09:55:33.801Z",
   "event_count": 355,
-  "detection_latency_ms": 16.69,
+  "detection_latency_ms": 16.386,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -361,10 +361,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "58b711be-39b6-4799-a487-908f276ffebc",
+  "id": "52e427bf-b1ca-437f-bfac-f8716adc4f71",
   "rule_id": "ares.port_scan.horizontal",
   "module": "ares",
   "title": "Horizontal sweep of port 5985/tcp from 10.20.1.37",
@@ -376,11 +376,11 @@
   "src_ip": "10.20.1.37",
   "dst_ip": null,
   "dst_port": 5985,
-  "first_seen": "2026-12-29T05:21:49.219Z",
-  "last_seen": "2026-12-29T05:24:41.522Z",
-  "created_at": "2026-12-29T09:53:06.341Z",
+  "first_seen": "2026-12-29T05:24:17.219Z",
+  "last_seen": "2026-12-29T05:27:09.522Z",
+  "created_at": "2026-12-29T09:55:33.801Z",
   "event_count": 201,
-  "detection_latency_ms": 16.8,
+  "detection_latency_ms": 16.511,
   "mitre": {
    "tactic": "Discovery",
    "technique_id": "T1046",
@@ -389,10 +389,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "262924ee-dfe0-45ba-aa70-3908ff6ec8df",
+  "id": "7bf4b1d2-8efa-4bc6-ab02-e9937ca8225d",
   "rule_id": "ares.port_scan.vertical",
   "module": "ares",
   "title": "Vertical port scan of 10.20.0.10 from 203.0.113.187",
@@ -404,11 +404,11 @@
   "src_ip": "203.0.113.187",
   "dst_ip": "10.20.0.10",
   "dst_port": null,
-  "first_seen": "2026-12-29T06:18:51.228Z",
-  "last_seen": "2026-12-29T06:19:22.494Z",
-  "created_at": "2026-12-29T09:53:07.475Z",
+  "first_seen": "2026-12-29T06:21:19.228Z",
+  "last_seen": "2026-12-29T06:21:50.494Z",
+  "created_at": "2026-12-29T09:55:34.991Z",
   "event_count": 1178,
-  "detection_latency_ms": 12.61,
+  "detection_latency_ms": 13.32,
   "mitre": {
    "tactic": "Discovery",
    "technique_id": "T1046",
@@ -417,10 +417,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "8fb5cf9b-281e-4148-ad1a-58305a65447b",
+  "id": "1269b315-8746-4004-96dc-bacfc601d279",
   "rule_id": "ares.connection_rate",
   "module": "ares",
   "title": "High connection rate from 203.0.113.187",
@@ -432,11 +432,11 @@
   "src_ip": "203.0.113.187",
   "dst_ip": null,
   "dst_port": null,
-  "first_seen": "2026-12-29T06:18:51.228Z",
-  "last_seen": "2026-12-29T06:19:22.494Z",
-  "created_at": "2026-12-29T09:53:07.481Z",
+  "first_seen": "2026-12-29T06:21:19.228Z",
+  "last_seen": "2026-12-29T06:21:50.494Z",
+  "created_at": "2026-12-29T09:55:34.998Z",
   "event_count": 1178,
-  "detection_latency_ms": 18.819,
+  "detection_latency_ms": 19.823,
   "mitre": {
    "tactic": "Impact",
    "technique_id": "T1498",
@@ -445,10 +445,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "a7ab338d-8813-4566-ad9f-358aaed1d862",
+  "id": "6960b229-3ec2-41d5-99d3-3226ae1a3d2a",
   "rule_id": "ares.port_scan.horizontal",
   "module": "ares",
   "title": "Horizontal sweep of port 8080/tcp from 10.20.1.12",
@@ -460,11 +460,11 @@
   "src_ip": "10.20.1.12",
   "dst_ip": null,
   "dst_port": 8080,
-  "first_seen": "2026-12-29T06:28:08.569Z",
-  "last_seen": "2026-12-29T06:28:46.718Z",
-  "created_at": "2026-12-29T09:53:07.781Z",
+  "first_seen": "2026-12-29T06:30:36.569Z",
+  "last_seen": "2026-12-29T06:31:14.718Z",
+  "created_at": "2026-12-29T09:55:35.299Z",
   "event_count": 1761,
-  "detection_latency_ms": 12.631,
+  "detection_latency_ms": 13.883,
   "mitre": {
    "tactic": "Discovery",
    "technique_id": "T1046",
@@ -473,10 +473,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "9abe64e5-97e5-46ce-b5a1-0188e7878d22",
+  "id": "664e1b45-5f52-4d19-a529-a48867b9ed09",
   "rule_id": "ares.connection_rate",
   "module": "ares",
   "title": "High connection rate from 10.20.1.12",
@@ -488,11 +488,11 @@
   "src_ip": "10.20.1.12",
   "dst_ip": null,
   "dst_port": null,
-  "first_seen": "2026-12-29T06:27:30.472Z",
-  "last_seen": "2026-12-29T09:51:53.956Z",
-  "created_at": "2026-12-29T09:53:07.785Z",
+  "first_seen": "2026-12-29T06:29:58.472Z",
+  "last_seen": "2026-12-29T09:54:21.956Z",
+  "created_at": "2026-12-29T09:55:35.340Z",
   "event_count": 2311,
-  "detection_latency_ms": 16.411,
+  "detection_latency_ms": 54.666,
   "mitre": {
    "tactic": "Impact",
    "technique_id": "T1498",
@@ -501,10 +501,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "ae412b9f-5198-4e9e-a56b-ac88d8d891d0",
+  "id": "b7caa8b2-b346-4b11-a56e-0acf36a58d7f",
   "rule_id": "ares.brute_force.auth",
   "module": "ares",
   "title": "Distributed SSH brute force against 10.20.0.10",
@@ -516,11 +516,11 @@
   "src_ip": null,
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T06:34:24.482Z",
-  "last_seen": "2026-12-29T07:06:39.521Z",
-  "created_at": "2026-12-29T09:53:08.399Z",
+  "first_seen": "2026-12-29T06:36:52.482Z",
+  "last_seen": "2026-12-29T07:09:07.521Z",
+  "created_at": "2026-12-29T09:55:35.906Z",
   "event_count": 130,
-  "detection_latency_ms": 13.796,
+  "detection_latency_ms": 13.382,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -529,10 +529,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "d516e613-d57c-4264-95c1-fa32ff12172e",
+  "id": "237610e9-c923-4d91-9833-fa50a1033f14",
   "rule_id": "ares.brute_force.flow",
   "module": "ares",
   "title": "Repeated short sessions to 10.20.0.12:3389 from 198.51.100.244",
@@ -544,11 +544,11 @@
   "src_ip": "198.51.100.244",
   "dst_ip": "10.20.0.12",
   "dst_port": 3389,
-  "first_seen": "2026-12-29T06:48:10.863Z",
-  "last_seen": "2026-12-29T06:50:56.504Z",
-  "created_at": "2026-12-29T09:53:08.483Z",
+  "first_seen": "2026-12-29T06:50:38.863Z",
+  "last_seen": "2026-12-29T06:53:24.504Z",
+  "created_at": "2026-12-29T09:55:35.987Z",
   "event_count": 294,
-  "detection_latency_ms": 14.059,
+  "detection_latency_ms": 14.532,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -557,10 +557,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "968668fb-6ab9-49e0-867a-166ea2811827",
+  "id": "02a8bf20-61a9-4360-aa23-89eb7ece8c8e",
   "rule_id": "ares.port_scan.vertical",
   "module": "ares",
   "title": "Vertical port scan of 10.20.0.14 from 198.51.100.187",
@@ -572,11 +572,11 @@
   "src_ip": "198.51.100.187",
   "dst_ip": "10.20.0.14",
   "dst_port": null,
-  "first_seen": "2026-12-29T06:40:16.427Z",
-  "last_seen": "2026-12-29T07:24:12.729Z",
-  "created_at": "2026-12-29T09:53:08.485Z",
+  "first_seen": "2026-12-29T06:42:44.427Z",
+  "last_seen": "2026-12-29T07:26:40.729Z",
+  "created_at": "2026-12-29T09:55:35.988Z",
   "event_count": 76,
-  "detection_latency_ms": 15.478,
+  "detection_latency_ms": 16.144,
   "mitre": {
    "tactic": "Discovery",
    "technique_id": "T1046",
@@ -585,10 +585,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "644542f7-4ec8-451d-92da-7bbf18b94548",
+  "id": "bcc91d2b-fce2-43f7-80be-1bae48a29f51",
   "rule_id": "ares.data_exfiltration",
   "module": "ares",
   "title": "Large upload from 10.20.0.30 to 203.0.113.200",
@@ -600,11 +600,11 @@
   "src_ip": "10.20.0.30",
   "dst_ip": "203.0.113.200",
   "dst_port": 443,
-  "first_seen": "2026-12-29T06:52:46.271Z",
-  "last_seen": "2026-12-29T07:28:43.191Z",
-  "created_at": "2026-12-29T09:53:08.565Z",
+  "first_seen": "2026-12-29T06:55:14.271Z",
+  "last_seen": "2026-12-29T07:31:11.191Z",
+  "created_at": "2026-12-29T09:55:36.075Z",
   "event_count": 27,
-  "detection_latency_ms": 16.654,
+  "detection_latency_ms": 17.418,
   "mitre": {
    "tactic": "Exfiltration",
    "technique_id": "T1048",
@@ -613,10 +613,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "01e3097f-38f5-40ef-ad15-e56a8393c947",
+  "id": "f085e6a6-39ff-4481-aec4-bcbb22791e9d",
   "rule_id": "ares.brute_force.auth",
   "module": "ares",
   "title": "SSH brute force against 10.20.0.10 from 203.0.113.204",
@@ -628,11 +628,11 @@
   "src_ip": "203.0.113.204",
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T07:00:56.018Z",
-  "last_seen": "2026-12-29T07:05:10.049Z",
-  "created_at": "2026-12-29T09:53:08.648Z",
+  "first_seen": "2026-12-29T07:03:24.018Z",
+  "last_seen": "2026-12-29T07:07:38.049Z",
+  "created_at": "2026-12-29T09:55:36.165Z",
   "event_count": 43,
-  "detection_latency_ms": 14.726,
+  "detection_latency_ms": 15.443,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -641,10 +641,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "48b0e2ad-8fb1-42d8-8f9a-3741a4656921",
+  "id": "97016cab-429a-4a50-8f02-69867b0439c6",
   "rule_id": "ares.brute_force.success",
   "module": "ares",
   "title": "Successful SSH login to 10.20.0.10 after brute force from 203.0.113.204",
@@ -656,11 +656,11 @@
   "src_ip": "203.0.113.204",
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T07:05:28.324Z",
-  "last_seen": "2026-12-29T07:05:28.324Z",
-  "created_at": "2026-12-29T09:53:08.651Z",
+  "first_seen": "2026-12-29T07:07:56.324Z",
+  "last_seen": "2026-12-29T07:07:56.324Z",
+  "created_at": "2026-12-29T09:55:36.168Z",
   "event_count": 1,
-  "detection_latency_ms": 18.529,
+  "detection_latency_ms": 19.053,
   "mitre": {
    "tactic": "Initial Access",
    "technique_id": "T1078",
@@ -669,10 +669,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "b0f80e67-4d8f-45aa-89e2-cb23a0d1da88",
+  "id": "26b145e2-018a-4136-b8ef-00cd9bc8a560",
   "rule_id": "ares.suspicious_port",
   "module": "ares",
   "title": "Connection to suspicious port 31337 on 198.51.100.136 from 10.20.1.14",
@@ -684,11 +684,11 @@
   "src_ip": "10.20.1.14",
   "dst_ip": "198.51.100.136",
   "dst_port": 31337,
-  "first_seen": "2026-12-29T07:09:59.869Z",
-  "last_seen": "2026-12-29T07:26:43.675Z",
-  "created_at": "2026-12-29T09:53:08.726Z",
+  "first_seen": "2026-12-29T07:12:27.869Z",
+  "last_seen": "2026-12-29T07:29:11.675Z",
+  "created_at": "2026-12-29T09:55:36.262Z",
   "event_count": 15,
-  "detection_latency_ms": 15.611,
+  "detection_latency_ms": 15.365,
   "mitre": {
    "tactic": "Command and Control",
    "technique_id": "T1571",
@@ -697,10 +697,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "a0d19ca0-657d-4498-a52e-1edc565e7b9a",
+  "id": "e4eb4e74-2442-4cb4-beed-c78377305ec4",
   "rule_id": "ares.port_scan.horizontal",
   "module": "ares",
   "title": "Horizontal sweep of port 3389/tcp from 10.20.1.30",
@@ -712,11 +712,11 @@
   "src_ip": "10.20.1.30",
   "dst_ip": null,
   "dst_port": 3389,
-  "first_seen": "2026-12-29T07:22:53.614Z",
-  "last_seen": "2026-12-29T07:24:05.565Z",
-  "created_at": "2026-12-29T09:53:09.070Z",
+  "first_seen": "2026-12-29T07:25:21.614Z",
+  "last_seen": "2026-12-29T07:26:33.565Z",
+  "created_at": "2026-12-29T09:55:36.670Z",
   "event_count": 86,
-  "detection_latency_ms": 13.906,
+  "detection_latency_ms": 15.054,
   "mitre": {
    "tactic": "Discovery",
    "technique_id": "T1046",
@@ -725,10 +725,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "300ee977-49e0-4c69-8c46-7dcf86e05f92",
+  "id": "a410e1ac-9260-4eb2-875c-4919af0c5774",
   "rule_id": "ares.data_exfiltration",
   "module": "ares",
   "title": "Large upload from 10.20.1.26 to 203.0.113.212",
@@ -740,11 +740,11 @@
   "src_ip": "10.20.1.26",
   "dst_ip": "203.0.113.212",
   "dst_port": 443,
-  "first_seen": "2026-12-29T07:24:49.594Z",
-  "last_seen": "2026-12-29T07:39:27.420Z",
-  "created_at": "2026-12-29T09:53:09.171Z",
+  "first_seen": "2026-12-29T07:27:17.594Z",
+  "last_seen": "2026-12-29T07:41:55.420Z",
+  "created_at": "2026-12-29T09:55:36.779Z",
   "event_count": 19,
-  "detection_latency_ms": 12.735,
+  "detection_latency_ms": 13.491,
   "mitre": {
    "tactic": "Exfiltration",
    "technique_id": "T1048",
@@ -753,10 +753,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "6656b35e-3b96-4837-b147-28513cb69839",
+  "id": "8e75440e-fcae-4e84-a694-5ee7ffc6ef62",
   "rule_id": "ares.brute_force.auth",
   "module": "ares",
   "title": "Distributed SSH brute force against 10.20.0.10",
@@ -768,11 +768,11 @@
   "src_ip": null,
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T07:02:26.743Z",
-  "last_seen": "2026-12-29T07:41:12.440Z",
-  "created_at": "2026-12-29T09:53:09.172Z",
+  "first_seen": "2026-12-29T07:04:54.743Z",
+  "last_seen": "2026-12-29T07:43:40.440Z",
+  "created_at": "2026-12-29T09:55:36.781Z",
   "event_count": 127,
-  "detection_latency_ms": 14.283,
+  "detection_latency_ms": 15.044,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -781,10 +781,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "57fd7bab-2f0f-41cc-9169-d228171d095d",
+  "id": "2bec9adc-b312-4775-831f-eb3b79f20e41",
   "rule_id": "ares.brute_force.auth",
   "module": "ares",
   "title": "SSH brute force against 10.20.0.10 from 203.0.113.230",
@@ -796,11 +796,11 @@
   "src_ip": "203.0.113.230",
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T07:32:25.842Z",
-  "last_seen": "2026-12-29T07:39:14.744Z",
-  "created_at": "2026-12-29T09:53:09.173Z",
+  "first_seen": "2026-12-29T07:34:53.842Z",
+  "last_seen": "2026-12-29T07:41:42.744Z",
+  "created_at": "2026-12-29T09:55:36.781Z",
   "event_count": 81,
-  "detection_latency_ms": 14.613,
+  "detection_latency_ms": 15.374,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -809,10 +809,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "0f127a87-f4ae-4e40-8200-ceb0e85dba11",
+  "id": "876d7807-540b-405e-a7b4-f4ed8f5aeaa6",
   "rule_id": "ares.port_scan.vertical",
   "module": "ares",
   "title": "Vertical port scan of 10.20.0.25 from 198.51.100.211",
@@ -824,11 +824,11 @@
   "src_ip": "198.51.100.211",
   "dst_ip": "10.20.0.25",
   "dst_port": null,
-  "first_seen": "2026-12-29T08:05:26.121Z",
-  "last_seen": "2026-12-29T08:24:08.053Z",
-  "created_at": "2026-12-29T09:53:09.378Z",
+  "first_seen": "2026-12-29T08:07:54.121Z",
+  "last_seen": "2026-12-29T08:26:36.053Z",
+  "created_at": "2026-12-29T09:55:36.990Z",
   "event_count": 44,
-  "detection_latency_ms": 14.854,
+  "detection_latency_ms": 14.508,
   "mitre": {
    "tactic": "Discovery",
    "technique_id": "T1046",
@@ -837,10 +837,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "daf8c5e3-2810-4469-801b-2fa29d6eb93d",
+  "id": "3128d3a2-5e57-4b1a-8767-6a3a3bff2793",
   "rule_id": "ares.data_exfiltration",
   "module": "ares",
   "title": "Large upload from 10.20.1.28 to 198.51.100.238",
@@ -852,11 +852,11 @@
   "src_ip": "10.20.1.28",
   "dst_ip": "198.51.100.238",
   "dst_port": 443,
-  "first_seen": "2026-12-29T08:12:24.075Z",
-  "last_seen": "2026-12-29T08:33:25.571Z",
-  "created_at": "2026-12-29T09:53:09.378Z",
+  "first_seen": "2026-12-29T08:14:52.075Z",
+  "last_seen": "2026-12-29T08:35:53.571Z",
+  "created_at": "2026-12-29T09:55:36.990Z",
   "event_count": 25,
-  "detection_latency_ms": 15.279,
+  "detection_latency_ms": 14.94,
   "mitre": {
    "tactic": "Exfiltration",
    "technique_id": "T1048",
@@ -865,10 +865,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "9f8d43da-b460-424e-b433-9d7ba729ab4d",
+  "id": "76b4da3a-51ce-44cd-b747-847a49be56f5",
   "rule_id": "ares.brute_force.flow",
   "module": "ares",
   "title": "Repeated short sessions to 10.20.0.12:3389 from 203.0.113.232",
@@ -880,11 +880,11 @@
   "src_ip": "203.0.113.232",
   "dst_ip": "10.20.0.12",
   "dst_port": 3389,
-  "first_seen": "2026-12-29T08:16:48.008Z",
-  "last_seen": "2026-12-29T08:25:00.445Z",
-  "created_at": "2026-12-29T09:53:09.479Z",
+  "first_seen": "2026-12-29T08:19:16.008Z",
+  "last_seen": "2026-12-29T08:27:28.445Z",
+  "created_at": "2026-12-29T09:55:37.063Z",
   "event_count": 182,
-  "detection_latency_ms": 42.912,
+  "detection_latency_ms": 14.62,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -893,10 +893,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "1290f69a-b7e5-4d62-99de-4a3617085f9e",
+  "id": "6dd3becb-d8f8-46b9-9a09-d3054424a289",
   "rule_id": "ares.data_exfiltration",
   "module": "ares",
   "title": "Large upload from 10.20.0.30 to 203.0.113.200",
@@ -908,11 +908,11 @@
   "src_ip": "10.20.0.30",
   "dst_ip": "203.0.113.200",
   "dst_port": 443,
-  "first_seen": "2026-12-29T08:23:43.335Z",
-  "last_seen": "2026-12-29T08:58:21.628Z",
-  "created_at": "2026-12-29T09:53:09.482Z",
+  "first_seen": "2026-12-29T08:26:11.335Z",
+  "last_seen": "2026-12-29T09:00:49.628Z",
+  "created_at": "2026-12-29T09:55:37.066Z",
   "event_count": 55,
-  "detection_latency_ms": 46.423,
+  "detection_latency_ms": 18.26,
   "mitre": {
    "tactic": "Exfiltration",
    "technique_id": "T1048",
@@ -921,10 +921,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "660572d5-641c-4cc8-b593-0c9b3abe9244",
+  "id": "55d4bce8-92b7-4f13-8706-85512f5bf260",
   "rule_id": "ares.brute_force.auth",
   "module": "ares",
   "title": "SSH brute force against 10.20.0.10 from 198.51.100.169",
@@ -936,11 +936,11 @@
   "src_ip": "198.51.100.169",
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T08:25:03.402Z",
-  "last_seen": "2026-12-29T08:34:58.026Z",
-  "created_at": "2026-12-29T09:53:09.558Z",
+  "first_seen": "2026-12-29T08:27:31.402Z",
+  "last_seen": "2026-12-29T08:37:26.026Z",
+  "created_at": "2026-12-29T09:55:37.142Z",
   "event_count": 136,
-  "detection_latency_ms": 13.003,
+  "detection_latency_ms": 13.282,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -949,10 +949,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "9ea8f505-3a59-4939-adca-e94064e51d77",
+  "id": "835e4d3e-a364-4fc7-b472-6045cc5cbecf",
   "rule_id": "ares.brute_force.auth",
   "module": "ares",
   "title": "Distributed SSH brute force against 10.20.0.10",
@@ -964,11 +964,11 @@
   "src_ip": null,
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T08:19:37.483Z",
-  "last_seen": "2026-12-29T08:51:18.378Z",
-  "created_at": "2026-12-29T09:53:09.558Z",
+  "first_seen": "2026-12-29T08:22:05.483Z",
+  "last_seen": "2026-12-29T08:53:46.378Z",
+  "created_at": "2026-12-29T09:55:37.142Z",
   "event_count": 270,
-  "detection_latency_ms": 13.215,
+  "detection_latency_ms": 13.533,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -977,10 +977,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "927c2dcb-a999-422a-967e-10c30228324c",
+  "id": "16192257-eef8-4f46-b5c6-363a762888fd",
   "rule_id": "ares.port_scan.horizontal",
   "module": "ares",
   "title": "Horizontal sweep of port 445/tcp from 10.20.1.17",
@@ -992,11 +992,11 @@
   "src_ip": "10.20.1.17",
   "dst_ip": null,
   "dst_port": 445,
-  "first_seen": "2026-12-29T08:33:00.417Z",
-  "last_seen": "2026-12-29T08:34:45.434Z",
-  "created_at": "2026-12-29T09:53:09.640Z",
+  "first_seen": "2026-12-29T08:35:28.417Z",
+  "last_seen": "2026-12-29T08:37:13.434Z",
+  "created_at": "2026-12-29T09:55:37.218Z",
   "event_count": 90,
-  "detection_latency_ms": 16.574,
+  "detection_latency_ms": 16.803,
   "mitre": {
    "tactic": "Discovery",
    "technique_id": "T1046",
@@ -1005,10 +1005,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "bf8eb234-5197-448b-9612-1df4413045b4",
+  "id": "5553b8d2-ac36-43f0-9887-b616e6cd9566",
   "rule_id": "ares.port_scan.horizontal",
   "module": "ares",
   "title": "Horizontal sweep of port 445/tcp from 10.20.1.10",
@@ -1020,11 +1020,11 @@
   "src_ip": "10.20.1.10",
   "dst_ip": null,
   "dst_port": 445,
-  "first_seen": "2026-12-29T08:41:11.114Z",
-  "last_seen": "2026-12-29T08:42:09.021Z",
-  "created_at": "2026-12-29T09:53:09.812Z",
+  "first_seen": "2026-12-29T08:43:39.114Z",
+  "last_seen": "2026-12-29T08:44:37.021Z",
+  "created_at": "2026-12-29T09:55:37.383Z",
   "event_count": 1218,
-  "detection_latency_ms": 13.237,
+  "detection_latency_ms": 13.676,
   "mitre": {
    "tactic": "Discovery",
    "technique_id": "T1046",
@@ -1033,10 +1033,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "dd0f96f3-4e3c-4fb3-bc76-9c1f8725e8c8",
+  "id": "38d9d171-eb65-412a-b999-37bbf97d763c",
   "rule_id": "ares.connection_rate",
   "module": "ares",
   "title": "High connection rate from 10.20.1.10",
@@ -1048,11 +1048,11 @@
   "src_ip": "10.20.1.10",
   "dst_ip": null,
   "dst_port": null,
-  "first_seen": "2026-12-29T08:40:46.576Z",
-  "last_seen": "2026-12-29T09:51:53.607Z",
-  "created_at": "2026-12-29T09:53:09.816Z",
+  "first_seen": "2026-12-29T08:43:14.576Z",
+  "last_seen": "2026-12-29T09:54:21.607Z",
+  "created_at": "2026-12-29T09:55:37.388Z",
   "event_count": 1396,
-  "detection_latency_ms": 17.846,
+  "detection_latency_ms": 18.121,
   "mitre": {
    "tactic": "Impact",
    "technique_id": "T1498",
@@ -1061,10 +1061,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "fb6a4a3f-e3e7-4fac-845c-c1060da78ee7",
+  "id": "d2ffa711-36ea-496c-ab3e-90bbc2db643c",
   "rule_id": "ares.brute_force.auth",
   "module": "ares",
   "title": "SSH brute force against 10.20.0.10 from 203.0.113.227",
@@ -1076,11 +1076,11 @@
   "src_ip": "203.0.113.227",
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T08:44:15.529Z",
-  "last_seen": "2026-12-29T08:45:25.538Z",
-  "created_at": "2026-12-29T09:53:10.126Z",
+  "first_seen": "2026-12-29T08:46:43.529Z",
+  "last_seen": "2026-12-29T08:47:53.538Z",
+  "created_at": "2026-12-29T09:55:37.692Z",
   "event_count": 49,
-  "detection_latency_ms": 12.836,
+  "detection_latency_ms": 14.357,
   "mitre": {
    "tactic": "Credential Access",
    "technique_id": "T1110",
@@ -1089,10 +1089,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "c0fc307b-5c47-456d-bbd4-467ebb073fca",
+  "id": "5808caf5-25a6-402c-8fc0-96b5d05c248c",
   "rule_id": "ares.brute_force.success",
   "module": "ares",
   "title": "Successful SSH login to 10.20.0.10 after brute force from 203.0.113.227",
@@ -1104,11 +1104,11 @@
   "src_ip": "203.0.113.227",
   "dst_ip": "10.20.0.10",
   "dst_port": 22,
-  "first_seen": "2026-12-29T08:45:41.187Z",
-  "last_seen": "2026-12-29T08:45:41.187Z",
-  "created_at": "2026-12-29T09:53:10.128Z",
+  "first_seen": "2026-12-29T08:48:09.187Z",
+  "last_seen": "2026-12-29T08:48:09.187Z",
+  "created_at": "2026-12-29T09:55:37.694Z",
   "event_count": 1,
-  "detection_latency_ms": 14.825,
+  "detection_latency_ms": 16.576,
   "mitre": {
    "tactic": "Initial Access",
    "technique_id": "T1078",
@@ -1117,10 +1117,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "5630f85e-febc-4bbb-b301-0345c14a0af1",
+  "id": "b52f1fcb-76f9-4275-a21e-709cdb840112",
   "rule_id": "ares.port_scan.vertical",
   "module": "ares",
   "title": "Vertical port scan of 10.20.0.20 from 203.0.113.197",
@@ -1132,11 +1132,11 @@
   "src_ip": "203.0.113.197",
   "dst_ip": "10.20.0.20",
   "dst_port": null,
-  "first_seen": "2026-12-29T09:00:28.368Z",
-  "last_seen": "2026-12-29T09:00:41.360Z",
-  "created_at": "2026-12-29T09:53:10.511Z",
+  "first_seen": "2026-12-29T09:02:56.368Z",
+  "last_seen": "2026-12-29T09:03:09.360Z",
+  "created_at": "2026-12-29T09:55:38.049Z",
   "event_count": 1129,
-  "detection_latency_ms": 12.612,
+  "detection_latency_ms": 13.936,
   "mitre": {
    "tactic": "Discovery",
    "technique_id": "T1046",
@@ -1145,10 +1145,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "6320250b-1ca0-4c67-ae97-57995a31a278",
+  "id": "b1bf9af8-9118-4f99-9d08-710920f3c3a8",
   "rule_id": "ares.connection_rate",
   "module": "ares",
   "title": "High connection rate from 203.0.113.197",
@@ -1160,11 +1160,11 @@
   "src_ip": "203.0.113.197",
   "dst_ip": null,
   "dst_port": null,
-  "first_seen": "2026-12-29T09:00:28.368Z",
-  "last_seen": "2026-12-29T09:00:41.360Z",
-  "created_at": "2026-12-29T09:53:10.517Z",
+  "first_seen": "2026-12-29T09:02:56.368Z",
+  "last_seen": "2026-12-29T09:03:09.360Z",
+  "created_at": "2026-12-29T09:55:38.057Z",
   "event_count": 1129,
-  "detection_latency_ms": 18.681,
+  "detection_latency_ms": 21.267,
   "mitre": {
    "tactic": "Impact",
    "technique_id": "T1498",
@@ -1173,10 +1173,10 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  },
  {
-  "id": "7b4d984a-e971-441b-8037-78cd054a8642",
+  "id": "19d5a2cc-f241-4608-b8af-7b2f2e00e2d2",
   "rule_id": "ares.suspicious_port",
   "module": "ares",
   "title": "Connection to suspicious port 4444 on 198.51.100.147 from 10.20.1.19",
@@ -1188,11 +1188,11 @@
   "src_ip": "10.20.1.19",
   "dst_ip": "198.51.100.147",
   "dst_port": 4444,
-  "first_seen": "2026-12-29T09:00:34.347Z",
-  "last_seen": "2026-12-29T09:41:15.939Z",
-  "created_at": "2026-12-29T09:53:10.528Z",
+  "first_seen": "2026-12-29T09:03:02.347Z",
+  "last_seen": "2026-12-29T09:43:43.939Z",
+  "created_at": "2026-12-29T09:55:38.070Z",
   "event_count": 23,
-  "detection_latency_ms": 29.74,
+  "detection_latency_ms": 34.095,
   "mitre": {
    "tactic": "Command and Control",
    "technique_id": "T1571",
@@ -1201,6 +1201,6 @@
   "incident_id": null,
   "origin": "live",
   "run_id": null,
-  "_shift_s": 30916325.0
+  "_shift_s": 30916473.0
  }
 ]
