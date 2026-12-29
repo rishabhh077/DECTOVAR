@@ -227,3 +227,20 @@ of headroom. The edge count grows because each run adds traffic to the same data
 written to `qa/e2e/results/topology_fps.json`.
 
 Not tested in A8: browsers other than Chromium, screen-reader output, real GPU or high-refresh displays, touch.
+
+## A3 rerun on HEAD (2026-12-30)
+
+Commit c2e2ae1: API and web from one clean export, with a reset `dectovar_test` (`qa/tools/clean_stack.sh HEAD`).
+The product code is the same as a98ff52.
+
+- **Role matrix updated.** The 67 routes in `qa/api/role_matrix.py` match the 67 operations in the served
+  `/api/v1/openapi.json` exactly. Intel, analysis and reports are built, so the "not built" outcome is gone:
+  a 501, or any 5xx, is now a failure for every role. `qa/api/test_roles_live.py` gives **375 passed**, with 372
+  of 372 route × role checks passing and no 5xx (`qa/api/results/role_matrix.json`). Before, there were 331
+  passes and 41 "not built".
+- **Full API suite.** `qa/.venv/bin/pytest -q -p no:playwright qa/api` gives **583 passed, 7 failed** in 5 min 47 s:
+  - D32: 2 failures. `/network/stats` series leaves out a flow stamped up to 5 minutes ahead (accepted by
+    `/ingest`). Reproduced on its own: one flow at now+3 min makes flows 11840 and series 11839.
+  - D33: 1 failure. `Provider.attribution` and `data_as_of` are served but not in CONTRACT.md.
+  - Test too strict: 4 failures. `false_positive_rate` is rounded to 4 decimals (0.4667 for 7/15), and the
+    tolerance was 1e-6; it is now 5e-5. Run on its own afterwards, `test_m9_live.py` gives 21 passed.
