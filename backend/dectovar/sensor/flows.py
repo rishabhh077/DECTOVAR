@@ -11,6 +11,7 @@ Connection states, as in Zeek's conn.log, reduced to the contract's six:
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -195,6 +196,35 @@ class FlowTracker:
         }
 
 
+def load_layers() -> None:
+    """Register scapy's link and network layers. Without this, a fresh process reads every frame as Raw and finds no
+    IP at all (D21): scapy maps a capture's link type to a layer only once that layer's module is imported."""
+    import scapy.layers.inet  # noqa: F401 - IPv4, TCP, UDP, ICMP; raw IPv4 link types
+    import scapy.layers.inet6  # noqa: F401 - IPv6; raw IPv6 link types
+    import scapy.layers.l2  # noqa: F401 - Ethernet, Linux cooked (SLL), BSD loopback (NULL), 802.1Q
+    from scapy.config import conf
+
+    with contextlib.suppress(ImportError):  # Linux cooked v2, a separate module in some scapy versions
+        import scapy.layers.sll2  # type: ignore[import-not-found]  # noqa: F401
+    assert conf.l2types.get(1) is not None, "scapy did not register Ethernet"
+
+
+@dataclass
+class ReadStats:
+    records: int = 0  # packets in the file, or data lines in a log
+    flows: int = 0
+    link_type: int | None = None
+
+    def problem(self, path: str, what: str) -> str | None:
+        """An error message when nothing usable was read, else None. Reading nothing is never success."""
+        if self.flows:
+            return None
+        if not self.records:
+            return f"{path} contains no {what}"
+        lt = f" (link type {self.link_type})" if self.link_type is not None else ""
+        return f"read {self.records} {what} from {path}{lt} but no IP traffic in them; nothing was sent"
+
+
 def from_scapy(pkt: Any) -> Packet | None:
     """A scapy packet as a Packet, or None for non-IP frames."""
     from scapy.layers.inet import ICMP, IP, TCP, UDP
@@ -221,20 +251,29 @@ def from_scapy(pkt: Any) -> Packet | None:
     return Packet(ts, ip.src, ip.dst, "other", None, None, length)
 
 
-def pcap_flows(path: str) -> Iterator[dict[str, Any]]:
+def pcap_flows(path: str, stats: ReadStats | None = None) -> Iterator[dict[str, Any]]:
     """Stream a pcap or pcapng file as flows, in the order they finish. Needs no privileges."""
+    load_layers()
     from scapy.utils import PcapReader
 
+    st = stats if stats is not None else ReadStats()
     tr = FlowTracker()
     last_sweep = None
+
+    def out(flows: list[dict[str, Any]]) -> Iterator[dict[str, Any]]:
+        st.flows += len(flows)
+        yield from flows
+
     with PcapReader(path) as reader:
+        st.link_type = getattr(reader, "linktype", None)
         for pkt in reader:
+            st.records += 1
             p = from_scapy(pkt)
             if p is None:
                 tr.skipped += 1
                 continue
-            yield from tr.add(p)
+            yield from out(tr.add(p))
             if last_sweep is None or p.ts - last_sweep >= 5.0:
                 last_sweep = p.ts
-                yield from tr.expire(p.ts)
-    yield from tr.flush()
+                yield from out(tr.expire(p.ts))
+    yield from out(tr.flush())

@@ -68,7 +68,8 @@ def _row(d: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
-def conn_log_flows(path: str | Path) -> Iterator[dict[str, Any]]:
+def conn_log_flows(path: str | Path, stats: Any | None = None) -> Iterator[dict[str, Any]]:
+    """`stats` (a sensor.flows.ReadStats) counts data lines and flows, so reading nothing can be reported."""
     fields: list[str] | None = None
     sep = "\t"
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -83,6 +84,8 @@ def conn_log_flows(path: str | Path) -> Iterator[dict[str, Any]]:
                 elif line.startswith("#fields"):
                     fields = line.split(sep)[1:]
                 continue
+            if stats is not None:
+                stats.records += 1
             if line.startswith("{"):
                 try:
                     d = json.loads(line)
@@ -94,4 +97,6 @@ def conn_log_flows(path: str | Path) -> Iterator[dict[str, Any]]:
                 continue
             r = _row(d)
             if r is not None:
+                if stats is not None:
+                    stats.flows += 1
                 yield r

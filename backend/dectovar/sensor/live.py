@@ -36,6 +36,10 @@ def run(interface: str, bpf: str | None, sender: Sender, *, sweep_s: float = 2.0
         )
     from scapy.sendrecv import AsyncSniffer
 
+    from dectovar.sensor.flows import load_layers
+
+    load_layers()  # D21: otherwise frames are dissected as Raw and no flow is ever found
+
     q: queue.SimpleQueue[Any] = queue.SimpleQueue()
     sniffer = AsyncSniffer(iface=interface, filter=bpf, store=False, prn=q.put)
     tr = FlowTracker()

@@ -321,3 +321,79 @@ def test_recording_ids_and_batch_ids(api: Api) -> None:
         c.post("/api/v1/ingest", json={"flows": [], "batch_id": "nope"}, headers={"X-Sensor-Key": k1}).status_code
         == 422
     )
+
+
+def _cli(*args: str) -> Any:
+    """The real command in a fresh interpreter, so imports made by this test process cannot hide a missing one."""
+    import os
+    import subprocess
+    import sys
+
+    env = {k: v for k, v in os.environ.items() if k != "DECTOVAR_SENSOR_KEY"}
+    return subprocess.run(  # noqa: S603 - our own interpreter and module, fixed arguments
+        [sys.executable, "-m", "dectovar.sensor", *args],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        cwd=Path(__file__).resolve().parents[1],
+        env=env,
+    )
+
+
+def test_cli_reads_real_files_in_a_clean_process(tmp_path: Path) -> None:
+    """D21: in a fresh process scapy's layers were never registered, so every frame was Raw and 0 flows looked like
+    success. Ethernet, raw IP and BSD loopback captures, and a Zeek log, through the real command."""
+    from scapy.layers.inet import IP, TCP
+    from scapy.layers.l2 import Ether, Loopback
+    from scapy.utils import wrpcap
+
+    old = datetime(2024, 3, 1, 12, 0, tzinfo=UTC).timestamp()
+    frames = {
+        "ether.pcap": (lambda p: Ether() / p, None),
+        "rawip.pcap": (lambda p: p, 101),
+        "loop.pcap": (lambda p: Loopback(type=2) / p, 0),
+    }
+    for name, (wrap, lt) in frames.items():
+        pk = []
+        for i in range(60):
+            q = wrap(IP(src="198.51.100.9", dst="10.0.0.10") / TCP(sport=41000, dport=1 + i, flags="S"))
+            q.time = old + i * 0.01
+            pk.append(q)
+        wrpcap(str(tmp_path / name), pk, **({"linktype": lt} if lt is not None else {}))
+        r = _cli("--dry-run", "pcap", str(tmp_path / name))
+        assert r.returncode == 0, (name, r.stderr)
+        assert len(r.stdout.splitlines()) == 60 and "60 flows from 60 packets" in r.stderr, (name, r.stderr)
+
+    # packets but no IP in them: an error, never "0 flows" and success
+    from scapy.layers.l2 import ARP
+
+    wrpcap(str(tmp_path / "arp.pcap"), [Ether() / ARP() for _ in range(5)])
+    r = _cli("--dry-run", "pcap", str(tmp_path / "arp.pcap"))
+    assert r.returncode == 1 and "read 5 packets" in r.stderr and "no IP traffic" in r.stderr
+    # a file that is not a Zeek log at all
+    r = _cli("--dry-run", "zeek", str(tmp_path / "arp.pcap"))
+    assert r.returncode == 1 and "flows" not in r.stderr.split("error:")[0]
+
+    z = tmp_path / "conn.log"
+    z.write_text(ZEEK_TSV.format(t=old))
+    r = _cli("--dry-run", "zeek", str(z))
+    assert r.returncode == 0 and len(r.stdout.splitlines()) == 4 and "4 flows from 4 log records" in r.stderr
+    (tmp_path / "empty.log").write_text("#fields\tts\n")
+    r = _cli("--dry-run", "zeek", str(tmp_path / "empty.log"))
+    assert r.returncode == 1 and "contains no log records" in r.stderr
+
+
+def test_cli_send_refuses_an_unreadable_file(api: Api, tmp_path: Path, monkeypatch: Any, capsys: Any) -> None:
+    from scapy.layers.l2 import ARP, Ether
+    from scapy.utils import wrpcap
+
+    import dectovar.sensor.__main__ as cli
+
+    api.make_user("admin@x.test", "admin")
+    admin = api.login("admin@x.test")
+    monkeypatch.setattr(cli, "http_poster", test_poster(api))
+    monkeypatch.setenv("DECTOVAR_SENSOR_KEY", api.sensor_key(admin))
+    wrpcap(str(tmp_path / "arp.pcap"), [Ether() / ARP() for _ in range(3)])
+    assert cli.main(["pcap", str(tmp_path / "arp.pcap")]) == 1
+    assert "no IP traffic" in capsys.readouterr().err
+    assert admin.get("/api/v1/runs").json()["total"] == 0  # no empty recording was created

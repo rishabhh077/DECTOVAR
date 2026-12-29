@@ -25,14 +25,18 @@ from typing import Any
 from dectovar.sensor.send import Sender, SendError, capture_span, http_poster, rebase
 
 
-def _source(args: argparse.Namespace) -> Iterable[dict[str, Any]]:
+def _source(args: argparse.Namespace, stats: Any) -> Iterable[dict[str, Any]]:
     if args.cmd == "pcap":
         from dectovar.sensor.flows import pcap_flows
 
-        return pcap_flows(args.file)
+        return pcap_flows(args.file, stats)
     from dectovar.sensor.zeek import conn_log_flows
 
-    return conn_log_flows(args.file)
+    return conn_log_flows(args.file, stats)
+
+
+def _what(cmd: str) -> str:
+    return "packets" if cmd == "pcap" else "log records"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -56,15 +60,20 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd in ("pcap", "zeek") and not os.path.isfile(a.file):
         print(f"error: {a.file} not found", file=sys.stderr)
         return 2
+    from dectovar.sensor.flows import ReadStats
+
+    stats = ReadStats()
     if a.dry_run:
         if a.cmd == "live":
             print("error: --dry-run is for pcap and zeek imports", file=sys.stderr)
             return 2
-        n = 0
-        for f in _source(a):
+        for f in _source(a, stats):
             print(json.dumps(f))
-            n += 1
-        print(f"{n} flows", file=sys.stderr)
+        problem = stats.problem(a.file, _what(a.cmd))
+        if problem:
+            print(f"error: {problem}", file=sys.stderr)
+            return 1
+        print(f"{stats.flows} flows from {stats.records} {_what(a.cmd)}", file=sys.stderr)
         return 0
     key = os.environ.get("DECTOVAR_SENSOR_KEY", "").strip()
     if not key:
@@ -88,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"error: {e}", file=sys.stderr)
                 return 3
         else:
-            flows: Iterable[dict[str, Any]] = _source(a)
+            flows: Iterable[dict[str, Any]] = _source(a, stats)
             if a.rebase:
                 lst = list(flows)
                 if lst:
@@ -98,6 +107,10 @@ def main(argv: list[str] | None = None) -> int:
                     flows = lst
             sender.add(flows)
             sender.flush()
+            problem = stats.problem(a.file, _what(a.cmd))
+            if problem:  # nothing was read, so nothing was sent (no recording run was created either)
+                print(f"error: {problem}", file=sys.stderr)
+                return 1
     except SendError as e:
         print(f"error: {e} ({sender.sent} flows were sent before this)", file=sys.stderr)
         return 1
