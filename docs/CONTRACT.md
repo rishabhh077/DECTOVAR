@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.15
+# DECTOVAR interface contract v1.16
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -367,6 +367,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.16 (2026-12-30): no shape change. `phantom.flow_anomaly` is `enabled: false` on a new install (decision 20). While it is off, flows are still scored and `Anomaly.alert_id` is null.
 - v1.15 (2026-12-30): known limitation D36 written down. An event that arrives late, but is earlier in event time than the alert it belongs to, may not be merged, so `first_seen`, event counts or the example port can differ from in-order arrival. The set of alerts, their severity and risk do not.
 - v1.14 (2026-12-30): meaning of `IpReport.sources[].as_of` (D34).
 - v1.13 (2026-12-30): `Provider.attribution` and `data_as_of`, served since M11 but missing here. Accepted events stamped up to 5 minutes ahead count in totals and in the last bucket of a series.

@@ -67,8 +67,8 @@ Also recorded in the evaluation file:
 ## Training
 
 1. Download `UNSW_NB15_training-set.csv` and `UNSW_NB15_testing-set.csv` from the official page
-   <https://research.unsw.edu.au/projects/unsw-nb15-dataset> (the current model used copies; see Status) (free for academic research; commercial use needs the
-   authors' agreement; cite their papers) into `backend/data/raw/unsw/`, which git ignores.
+   <https://research.unsw.edu.au/projects/unsw-nb15-dataset> (free for academic research; commercial use needs the
+   authors' agreement; cite their papers; the current model used copies, see Status) into `backend/data/raw/unsw/`, which git ignores.
 2. `cd backend && .venv/bin/python -m dectovar.phantom.train --source-url <where the files came from>`
 3. Restart the API. It loads `backend/data/models/phantom.joblib` at start.
 
