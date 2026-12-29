@@ -58,6 +58,7 @@ class Hub:
         self._flows_pending = 0
         self._last_activity = 0.0
         self._tasks: list[asyncio.Task[Any]] = []
+        self._closing: set[asyncio.Task[Any]] = set()
         self.stats_provider: Callable[[], Awaitable[dict[str, Any]]] | None = None
         sessions.on_revoke(self.close_sessions)
 
@@ -87,11 +88,12 @@ class Hub:
         for c in list(self.clients):
             self._offer(c, type_, data)
 
-    def publish_flows(self, flows: list[dict[str, Any]]) -> None:
+    def publish_flows(self, flows: list[dict[str, Any]], total: int | None = None) -> None:
+        """`flows`: the most recent flows of a batch; `total`: how many the batch had (for `dropped`)."""
         if not flows:
             return
         self._last_activity = time.monotonic()
-        self._flows_pending += len(flows)
+        self._flows_pending += max(total or 0, len(flows))
         self._flows.extend(flows[-FLOWS_PER_MESSAGE:])
 
     def _offer(self, c: Client, type_: str, data: Any) -> None:
@@ -112,10 +114,19 @@ class Hub:
         while not c.queue.empty():
             c.queue.get_nowait()
         c.queue.put_nowait(None)
-        # A sender stuck writing to a client that does not read would never see the None: cancel it.
-        for t in c.tasks:
-            if code in (CLOSE_TOO_SLOW, CLOSE_BAD_TICKET):
+        # A sender stuck writing to a client that does not read would never see the None: cancel it, and close
+        # the socket here, because a sender cancelled before it ever ran never reaches its own close.
+        if code in (CLOSE_TOO_SLOW, CLOSE_BAD_TICKET):
+            for t in c.tasks:
                 t.cancel()
+            with contextlib.suppress(RuntimeError):  # no running loop: nothing to close
+                t = asyncio.get_running_loop().create_task(self._force_close(c))
+                self._closing.add(t)
+                t.add_done_callback(self._closing.discard)
+
+    async def _force_close(self, c: Client) -> None:
+        with contextlib.suppress(BaseException):
+            await asyncio.wait_for(c.ws.close(code=c.close_code or 1000), timeout=2.0)
 
     def close_sessions(self, ids: set[uuid.UUID]) -> None:
         for c in list(self.clients):

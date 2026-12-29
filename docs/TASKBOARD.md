@@ -13,7 +13,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M5 | ARES rule engine, pure and event-time | P1 | – | done | Unit tests on both sides of every threshold, and out-of-order events | `ares/` |
 | M6 | Orchestrator: dedupe, risk score, correlation, incidents | P1 | M4 M5 | done | `multi_stage` gives one incident, not many | `orchestrator/` `titan/` |
 | M7 | Simulation and replay run engine | P1 | M4 | done | Same seed gives same alerts at 1x and 20x | `runs/` |
-| M8 | WebSocket hub | P1 | M3 | todo | Slow client cannot stall ingest | `core/` |
+| M8 | WebSocket hub | P1 | M3 | review | Slow client cannot stall ingest | `core/` |
 | M9 | Overview, network, analytics endpoints | P1 | M4 | review | Totals reconcile with the lists | `ghost/` `oracle/` |
 | M10 | Reports: PDF, CSV, JSON | P1 | M6 | doing: works, D10 and D11 open | Opens, states its origins, CSV is injection-safe | `oracle/` |
 | M11 | CIPHER feeds and enrichment | P2 | M4 | todo | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |

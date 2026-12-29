@@ -18,7 +18,10 @@ def on_batch(result: BatchResult, incidents: list[Any]) -> None:
     if not hub.clients:
         return
     if result.flow_rows:
-        hub.publish_flows([Flow.model_validate(r).model_dump(mode="json") for r in result.flow_rows[-25:]])
+        hub.publish_flows(
+            [Flow.model_validate(r).model_dump(mode="json") for r in result.flow_rows[-25:]],
+            total=len(result.flow_rows),
+        )
     for a in result.created:
         hub.publish("alert.created", alert_from_state(a).model_dump(mode="json"))
     for a in result.updated:
