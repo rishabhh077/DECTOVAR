@@ -167,3 +167,22 @@ Earlier runs, for the record:
 - The incident timeline has every action entry, and there were no console errors.
 - My first attempts failed on test bugs: a label that matched twice, reading the API before the dialog's
   request finished, and not choosing the queue a person would choose.
+
+## A4 WebSocket (API 47d58d7 from a clean export)
+
+`qa/api/test_ws_live.py`: 20 of 20 pass (17 fast in about 41 s, plus 3 slow in about 117 s).
+- Tickets: none, made-up, reused (single use) and 31 s old are all refused; a ticket needs a session (401).
+- Origin: the allowed origin and no Origin connect. `http://evil.example`,
+  `http://127.0.0.1:3001.evil.example` and `null` are closed with 4403.
+- `hello` is seq 1 with the user and the server version. seq runs 1, 2, 3… with no gaps, starts at 1 per
+  connection, and every envelope is exactly {type, seq, ts, data} with ms-precision UTC `Z` times.
+- Events equal REST: alert.created is sent once per alert, then alert.updated on PATCH; incident.created
+  and incident.updated; action.updated on proposal; run.updated through completion. A run's alert.created
+  ids equal `/alerts?run_id`, all labelled simulation.
+- Flows: no frame holds more than 25 flows, at most 4 frames in any second, and shown + dropped equals the
+  3000 flows sent.
+- stats arrive at 0.7–5.8 s intervals, and open_alerts and open_incidents equal `/alerts` and `/incidents`.
+- ping arrives within 20 s.
+- Logout, deactivation, a role change, and a password change from another session each close the socket
+  with 4401.
+- A client that never reads is closed with 4408 after 8000 events' worth of alerts.
