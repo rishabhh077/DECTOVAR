@@ -12,8 +12,7 @@ Three ideas shape it:
   (`live`, `replay` or `simulation`), on screen and in every download.
 - **People act, DECTOVAR records.** It recommends and tracks response actions. It contains no code that changes a network.
 
-> **Status: ready to demonstrate on one computer.** The machine learning model is not trained yet.
-> See [Status](#status) and [Known limitations](#known-limitations).
+> **Status: ready to demonstrate on one computer.** See [Status](#status) and [Known limitations](#known-limitations).
 
 ![The Command Centre during a simulated attack: posture score, open alerts and the simulation stamp](docs/images/command-centre.jpg)
 
@@ -23,7 +22,7 @@ Three ideas shape it:
 |---|---|
 | **GHOST** | Takes in flows and sign-in events, tracks hosts, draws the network map |
 | **ARES** | Detects scans, password guessing, account compromise, large uploads and suspicious ports with explainable rules |
-| **PHANTOM** | Scores unusual flows with an Isolation Forest (needs a dataset to train, see below) |
+| **PHANTOM** | Scores unusual flows with an Isolation Forest (you train it yourself, see below) |
 | **CIPHER** | Checks addresses against public threat lists, and says "unavailable" when it cannot check |
 | **TITAN** | Incidents, investigation timeline, response actions with approval |
 | **ORACLE** | Dashboard figures, rule performance, reports as PDF, CSV and JSON |
@@ -101,11 +100,22 @@ The full table is in [docs/qa/DETECTION_LIMITS.md](docs/qa/DETECTION_LIMITS.md),
 **Speed.** In that test, half of the alerts reached the client within 105 ms and 95% within 226 ms. This was
 measured by a client during a full-speed replay on a shared laptop, so it varies from run to run. In a separate load test on
 the same laptop (Apple M2, 8 GB), the API took in about 6,700 network flows a second, and half of the alerts arrived within
-246 ms while that load was running. That is the middle one of three runs.
+246 ms while that load was running. That is the middle one of three runs. All these
+figures are without the model installed. With it, every flow is also scored: half of the alerts arrived within 134 ms and 95%
+within 234 ms.
 
-**Machine learning.** PHANTOM has no published results. It trains only on the official UNSW-NB15 files, which could not be
-downloaded when this was built. Until you add them and train it, the app says "not trained" and shows no scores.
-[backend/README.md](backend/README.md) has the steps.
+**Machine learning.** PHANTOM was trained and tested on UNSW-NB15, a public research dataset. On its 82,332 test records it
+caught 21.5% of the attacks and wrongly flagged 1.8% of the normal traffic. It did well on DoS (73%), Backdoor (90%) and
+Analysis (91%) attacks, and badly on most others.
+
+- **It does not carry over to DECTOVAR's own traffic.** On our synthetic test traffic it flagged 80% of the harmless flows
+  and only 41% of the attack flows. So the app shows its scores, but its alert rule is **off by default**. The rules above
+  do the detecting, and their results are the same with or without the model.
+- **The files were unofficial copies,** because the official site was offline. They are identical in several independent places
+  and have the published record counts, but have not been compared with the originals yet.
+- **The model is not in this repository,** and neither is the dataset. Until you train it, a fresh copy says "not trained".
+
+[docs/ML.md](docs/ML.md) has the method, the full results and the training steps.
 
 ## Security
 
@@ -138,7 +148,7 @@ Only monitor networks you are authorised to monitor.
 
 In the order we would do them:
 
-1. Train and evaluate PHANTOM on UNSW-NB15, then publish its recall and false alarms.
+1. Compare the PHANTOM dataset with the official files, and teach the model what is normal on the network it watches.
 2. Test on recorded traffic from a real, authorised lab network, not only on generated traffic.
 3. Test the Docker setup on Linux and behind HTTPS.
 4. Test live capture, and import output from Zeek itself.
@@ -156,7 +166,7 @@ In the order we would do them:
 | Threat lists (Spamhaus DROP, Feodo Tracker) | Working with real downloads |
 | AbuseIPDB lookups | Built, but never tried with a real key |
 | Capture file import | Working and tested |
-| PHANTOM machine learning model | Code ready, not trained: the official dataset site is offline until 4 January 2027 |
+| PHANTOM machine learning model | Trained and measured; scores only, alerts off by default |
 | Live capture | Built, untested (needs root) |
 | Docker deployment | Working and tested on one Mac with Colima |
 

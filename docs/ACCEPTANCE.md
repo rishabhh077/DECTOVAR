@@ -20,7 +20,7 @@ LEVI, 30 December 2026. This goes through the project directive's acceptance lis
 | 10 | Alerts contain evidence | Yes: observed values, thresholds, risk factors, sample events | ARMIN, LEVI |
 | 11 | Incident investigation works | Yes, including approvals by a second person | ARMIN, LEVI |
 | 12 | Threat intelligence integrated or marked unavailable | Yes, both: two real lists downloaded, AbuseIPDB shown as not configured | LEVI |
-| 13 | Machine learning evaluation documented | **In part.** The method is documented and the code is tested, but there is no evaluation: neither dataset named in the directive could be downloaded from its official site | LEVI, MIKASA |
+| 13 | Machine learning evaluation documented | Yes: [ML.md](ML.md). Trained on an unofficial copy of UNSW-NB15, still to be compared with the official files. Recall is low (21.5%), and the model does not suit DECTOVAR's own traffic, so its alerts are off by default | LEVI, MIKASA |
 | 14 | WebSocket updates work | Yes: 20 of 20 checks | ARMIN |
 | 15 | Security tests executed | Yes: [qa/SECURITY.md](qa/SECURITY.md), only low-severity findings, all fixed | ARMIN |
 | 16 | QA report produced | Yes | ARMIN |
@@ -37,7 +37,7 @@ LEVI, 30 December 2026. This goes through the project directive's acceptance lis
 | 4 | Backend and API documentation | [API.md](API.md), [CONTRACT.md](CONTRACT.md), `backend/openapi.json` |
 | 5 | Database schema and migrations | [DATABASE.md](DATABASE.md), `backend/alembic/` |
 | 6 | Detection engine | `backend/dectovar/`, [DETECTION.md](DETECTION.md) |
-| 7 | Machine learning and evaluation | [ML.md](ML.md); the evaluation is missing, see criterion 13 |
+| 7 | Machine learning and evaluation | [ML.md](ML.md), `backend/dectovar/phantom/` |
 | 8 | Docker configuration | `docker-compose.yml`, `backend/Dockerfile`, `docker/`, [DOCKER.md](DOCKER.md) |
 | 9 | Automated tests | `backend/tests/`, `frontend/src/**/*.test.*`, `qa/` |
 | 10 | Architecture | [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) |
@@ -47,5 +47,5 @@ LEVI, 30 December 2026. This goes through the project directive's acceptance lis
 
 ## Decision
 
-Accepted for use on one computer, natively or in Docker. One item stays open: training and evaluating the model (13), which
-needs the official dataset.
+Accepted for use on one computer, natively or in Docker. One follow-up remains: after 4 January 2027, compare the dataset copy
+with the official files, and retrain the model if they differ.

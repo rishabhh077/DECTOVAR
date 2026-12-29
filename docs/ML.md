@@ -45,7 +45,8 @@ Confusion: 9,740 true positives, 664 false positives, 36,336 true negatives, 35,
 ### The alert rule is off by default
 
 On DECTOVAR's own simulated harmless traffic the model flagged most flows: in the `baseline` scenario, 324 of 362
-flows (LEVI, 30 December 2026). Rerunning `baseline` with seeds 1, 2, 3 and 42 gave 312 to 323 of 362. With the rule
+flows (LEVI, 30 December 2026). On the held-out evaluation traffic (seed 202), ARMIN measured 80.1% of the harmless flows
+flagged (47,618 of 59,426) against 40.7% of the attack flows, so here a high score says nothing about an attack. Rerunning `baseline` with seeds 1, 2, 3 and 42 gave 312 to 323 of 362. With the rule
 on, one harmless run raised 176 alerts and a false incident, which would bury the real alerts. So
 `phantom.flow_anomaly` is **off by default** (decision 20). The threshold and features were not changed after
 seeing this.
