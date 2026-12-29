@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.8
+# DECTOVAR interface contract v1.9
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -323,6 +323,9 @@ and every event carries that `run_id` and origin `replay`. So a recording has it
 run. It does not count as the one running simulation, and it does not make a sensor `online`. Shifting its times to now changes the times, not the origin.
 A recording id that belongs to another sensor's import is 409.
 
+**Resends.** `/ingest` takes an optional `batch_id: string /* uuid */`. A resend of the same id by the same sensor returns the first answer and stores nothing.
+Ids are remembered in memory for 15 minutes and lost on a restart, so a resend after a restart can still be stored twice.
+
 ## Administration
 
 `GET /users`, `POST /users` `{email, name, role, password}`, `PATCH /users/{id}` `{role?, is_active?, name?}` (409 if it would leave no active admin);
@@ -359,6 +362,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.9 (2026-12-29): optional `batch_id` on `/ingest`, so a resend is not stored twice.
 - v1.8 (2026-12-29): imported recordings are `replay`, through an optional `recording` on `/ingest`.
 - v1.7 (2026-12-29): `ModelInfo.reason` and `train_command`; what `contribution` means; how the PHANTOM threshold is set.
 - v1.6 (2026-12-29): reports defined: allowed fields per kind, `origins` covers everything shown, shortened lists say so.
