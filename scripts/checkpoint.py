@@ -15,9 +15,11 @@ import json
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
-from http.cookiejar import CookieJar
-from typing import Any, Callable
+from collections.abc import Callable
+from http.cookiejar import CookieJar, DefaultCookiePolicy
+from typing import Any
 
 
 class Failed(Exception):
@@ -27,7 +29,11 @@ class Failed(Exception):
 class Api:
     def __init__(self, base: str) -> None:
         self.root = base.rstrip("/") + "/api/v1"
-        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+        # Outside ENV=development the cookies are Secure. Browsers such as Chrome still send them to this machine over
+        # plain http; do the same here, and only for this machine.
+        local = urllib.parse.urlsplit(self.root).hostname in ("localhost", "127.0.0.1", "::1")
+        policy = DefaultCookiePolicy(secure_protocols=("https", "wss", "http") if local else ("https", "wss"))
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar(policy)))
 
     def raw(self, method: str, path: str, body: Any = None) -> tuple[int, bytes, str]:
         headers = {"X-Requested-With": "dectovar", "Accept": "*/*"}
