@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-> Written from the user's brief (quoted in `docs/assignments/EREN.md`) and the binding docs in `docs/`.
+> Written from the user's brief and the binding docs in `docs/`.
 > No separate interview was run: the brief was explicit and the team rule was not to stop for direction.
 > Facts marked *(inferred)* come from the docs rather than the user's own words.
 
@@ -13,7 +13,7 @@ web
 ## Stack
 
 Next.js (App Router) · TypeScript strict · Tailwind CSS 4 · Framer Motion · Recharts · `@xyflow/react`.
-Pinned by the project lead in `docs/assignments/EREN.md`. The browser talks to the FastAPI backend through a
+Pinned by the project lead. The browser talks to the FastAPI backend through a
 same-origin `/api/*` rewrite so the httpOnly auth cookies stay first-party.
 
 ## Users
