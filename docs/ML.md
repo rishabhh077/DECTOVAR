@@ -70,6 +70,15 @@ Also recorded in the evaluation file:
    <https://research.unsw.edu.au/projects/unsw-nb15-dataset> (free for academic research; commercial use needs the
    authors' agreement; cite their papers; the current model used copies, see Status) into `backend/data/raw/unsw/`, which git ignores.
 2. `cd backend && .venv/bin/python -m dectovar.phantom.train --source-url <where the files came from>`
+   **If the files are not from the official page, add `--note`.** The trainer cannot tell where files came from, and without
+   the note the app does not mention it. The current model was trained from `backend/` with exactly this:
+
+   ```sh
+   .venv/bin/python -m dectovar.phantom.train \
+     --source-url "https://github.com/TahiatFarhana/cse-466-unsw-nb15/releases/tag/v1.0-data" \
+     --note "The files are unofficial copies: the official UNSW site was offline when the model was trained (30 December 2026). Each file is byte-identical in independent copies on GitHub and Hugging Face and has the published row count, but neither has been compared with the official download yet."
+   ```
+
 3. Restart the API. It loads `backend/data/models/phantom.joblib` at start.
 
 The command fails, and writes nothing, if a file is missing, lacks a needed column, or has a row count other than
