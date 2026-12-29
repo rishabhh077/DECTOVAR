@@ -104,6 +104,10 @@ class Items(Schema, Generic[T]):
 
 
 class ErrorBody(Schema):
+    # optional in the contract (`x?`): not listed as required in OpenAPI
+    model_config = ConfigDict(
+        from_attributes=True, populate_by_name=True, json_schema_serialization_defaults_required=False
+    )
     code: Literal[
         "validation_error",
         "unauthenticated",
@@ -422,6 +426,10 @@ class FeatureAttribution(Schema):
 
 
 class Evidence(Schema):
+    # optional in the contract (`x?`): not listed as required in OpenAPI
+    model_config = ConfigDict(
+        from_attributes=True, populate_by_name=True, json_schema_serialization_defaults_required=False
+    )
     summary: str
     observations: list[Observation]
     risk_factors: list[RiskFactor]
@@ -718,6 +726,10 @@ class RuleCounts(Schema):
 
 
 class Evaluation(Schema):
+    # optional in the contract (`x?`): not listed as required in OpenAPI
+    model_config = ConfigDict(
+        from_attributes=True, populate_by_name=True, json_schema_serialization_defaults_required=False
+    )
     dataset: str
     split: str
     rows: int

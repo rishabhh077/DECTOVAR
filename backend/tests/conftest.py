@@ -90,6 +90,11 @@ class Api:
         assert r.status_code == 200, r.text
         return c
 
+    def sensor_key(self, admin: Client) -> str:
+        r = admin.post("/api/v1/sensors", json={"name": "test sensor"}, headers=H)
+        assert r.status_code == 201, r.text
+        return str(r.json()["key"])
+
     def bearer(self, email: str, password: str = PASSWORD) -> dict[str, str]:
         r = self.client.post("/api/v1/auth/token", data={"username": email, "password": password})
         assert r.status_code == 200, r.text
@@ -140,8 +145,12 @@ def api(_app: TestClient) -> Iterator[Api]:
         await s.execute(text(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE"))
 
     a.db(_reset)
+    from dectovar.ares.rules import default_settings
     from dectovar.core import auth_service
+    from dectovar.orchestrator.pipeline import pipeline
 
     auth_service.reset_limiters()
+    pipeline.engine.settings = default_settings()
+    pipeline.reset()
     _app.cookies.clear()
     yield a

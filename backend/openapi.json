@@ -8044,7 +8044,6 @@
         "required": [
           "code",
           "message",
-          "details",
           "request_id"
         ],
         "title": "ErrorBody"
@@ -8190,9 +8189,7 @@
           "confusion",
           "per_category",
           "evaluated_at",
-          "limitations",
-          "latency_ms",
-          "per_rule"
+          "limitations"
         ],
         "title": "Evaluation"
       },
@@ -8305,8 +8302,6 @@
           "summary",
           "observations",
           "risk_factors",
-          "features",
-          "sources",
           "sample_flow_ids",
           "sample_auth_event_ids"
         ],

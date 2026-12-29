@@ -19,6 +19,7 @@ from dectovar.core.security import (
     ahash_password,
     averify_password,
     create_access_token,
+    decode_access_token,
     needs_rehash,
     new_opaque_token,
     sha256_hex,
@@ -209,8 +210,27 @@ async def refresh(db: AsyncSession, request: Request, response: Response) -> Aut
 async def logout(db: AsyncSession, request: Request) -> Response:
     require_csrf_header(request)
     response = Response(status_code=204)
-    raw = request.cookies.get(REFRESH_COOKIE)
     ids: set[uuid.UUID] = set()
+    authz = request.headers.get("authorization", "")
+    if authz.lower().startswith("bearer "):
+        # A Bearer caller ends the session its token belongs to; cookies are ignored (contract: Bearer wins).
+        claims = decode_access_token(authz[7:].strip())
+        if claims is None:
+            raise unauthenticated("access token is invalid or expired")
+        ids = await sessions.revoke(db, reason="logout", session_id=claims.session_id)
+        if ids:
+            audit.record(
+                db,
+                "auth.logout",
+                actor_id=claims.user_id,
+                target_type="session",
+                target_id=claims.session_id,
+                request=request,
+            )
+        await db.commit()
+        sessions.notify_revoked(ids)
+        return response
+    raw = request.cookies.get(REFRESH_COOKIE)
     if raw:
         row = (
             await db.execute(select(models.RefreshToken).where(models.RefreshToken.token_hash == sha256_hex(raw)))

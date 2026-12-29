@@ -31,11 +31,26 @@ async def startup(app: FastAPI) -> None:
     except SetupError as e:
         print(f"\nDECTOVAR cannot start: {e}\n", file=sys.stderr)
         raise
+    from dectovar.ares.events import set_internal_cidrs
+    from dectovar.core.config import get_settings
+    from dectovar.core.db import sessionmaker
+    from dectovar.core.ws import hub
+    from dectovar.orchestrator import notify
+    from dectovar.orchestrator.pipeline import pipeline
+
+    set_internal_cidrs(get_settings().internal_cidrs)
+    async with sessionmaker()() as db:
+        await pipeline.load(db)
+    notify.install()
+    await hub.start()
     for fn in _starters:
         await fn(app)
 
 
 async def shutdown(app: FastAPI) -> None:
+    from dectovar.core.ws import hub
+
+    await hub.stop()
     for fn in reversed(_stoppers):
         try:
             await fn(app)
