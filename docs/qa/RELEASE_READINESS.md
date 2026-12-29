@@ -21,8 +21,8 @@ headless Chromium.
 
 Ready for release, with one accepted known limitation (D36) and the gaps listed under "Not tested".
 
-- Defects on the board: D1–D36, found by ARMIN, LEVI and EREN. All are done except D36, which LEVI accepted
-  as a known limitation, so no defect is open. Each fix was retested by ARMIN or LEVI, except D22 and D23
+- Defects on the board: D1–D40, found by ARMIN, LEVI and EREN. All are done except D36, which LEVI accepted
+  as a known limitation, and D40 (low, the trainer's note guard; the documented command is not affected), which is open. Each fix was retested by ARMIN or LEVI, except D22 and D23
   (Docker fixes): LEVI read those, and they were not run.
 - Detection on the held-out seed 202 is identical to its first publication on 015bc5d: precision 0.9091, recall
   1.0, F1 0.9524, false positive rate 0.0652.
@@ -76,7 +76,7 @@ Results: **pass**; **pass in part** (what passed and what was not checked are bo
 | M9 | Totals reconcile with the lists | **pass** | 64c8e8f, 48be229 | `test_m9_live` 21 of 21 in the full run; D32 retest: a flow stamped 3 min ahead is in both `flows` and `series` (15m, 1h, 24h); D35: 2502 requests across a minute boundary, all 200 |
 | M10 | Report opens, states origins, CSV injection-safe | **pass** | 64c8e8f, 48be229 | `test_reports_live` (formula triggers `= + - @ \t \r` escaped, origins in every format); the journey downloads the PDF, CSV and JSON and parses the PDF |
 | M11 | Offline intel is never "clean" | **pass** | 48be229 | As P-5 |
-| M12 | One command reproduces the model metrics | **not tested** | — | `/analysis/model` is `not_trained` here: the UNSW-NB15 files are not installed, so there is nothing to reproduce. E12 checks how the page explains this |
+| M12 | One command reproduces the model metrics | **pass** | fd843ec, 61f41ee | The documented command (docs/ML.md step 2, with `--note`), run in clean exports from copies of the two CSVs (sha256 equal to `training.json`), gives an `evaluation.json` equal to the installed one except `evaluated_at` (both commits). The forest scores all 82,332 test rows identically to the installed model, with the same threshold. Counted with ARMIN's own features and confusion code, not `metrics()`: TP 9740, FP 664, TN 36336, FN 35592; recall 0.2149, FPR 0.0179. On 61f41ee, `training.json` also gains `notes`. A non-official `--source-url` without `--note` exits 2 and writes nothing (D38); leaving out `--source-url` skips that guard (D40, low). The files are unofficial copies, not compared with the official download |
 | M13 | pcap to alerts without root | **pass** | 48be229 | ARMIN's Scapy pcap (written to file, never sent) through `dectovar.sensor pcap` as the normal user: 43 flows, stored as a replay recording, `port_scan.vertical` alert with origin `replay` (`test_capture_cli`) |
 | M14 | Compose builds and starts healthy | **pass** | 1bb266b (against 97d0b45: only Docker-file comments, and `.screens/` added to the frontend dockerignore) | Retest on 2026-12-30 with Colima (2 CPUs, 3 GB), from a fresh `git clone` with its own `.env` (docs/DOCKER.md §2–3). Project `dectovar-qa`, with an override that puts the database and /app/data (uid 10001) on tmpfs, so no named volume was used; the result files were mounted read-only. Results: both images build with `--no-cache` (59 s); the frontend build context is about 2.5 MB (2.55 MB sent). Three containers healthy 19 s after `up`, all running as uid 10001; the database publishes no port; the API and web listen on 127.0.0.1 only. `create-admin` works with `DECTOVAR_ADMIN_PASSWORD`, and through its prompt ("Password (12-128 characters):" then "Repeat:", not echoed). On http://localhost:3000: the ten-step journey 1 passed (42.4 s), approval 3 of 3 (one earlier failure was a race in ARMIN's test, now fixed), login and shell 15 passed. A sensor made by the admin; ARMIN's `mixed.pcap` sent from the host through `dectovar.sensor pcap --api http://localhost:8000`: 43 flows, all `replay`, a `port_scan.vertical` alert with origin `replay`, no live flows. WebSocket: a ticket works once, then 4401; `http://evil.example` and a lookalike origin get 4403; a made-up ticket gets 4401. X-Forwarded-For: a forged XFF sent directly to 8000 is ignored (the audit shows the peer, 172.28.0.1); an XFF sent from the web container is trusted (the audit shows it). The web strips browser XFF (DECISIONS #11), so every browser counts as 172.28.0.20: 20 failed sign-ins with made-up emails then block every web sign-in for up to 15 minutes, which ARMIN reproduced (the real admin got 429 through the web and 200 directly on 8000). That is the documented cost of decision 11, but neither DOCKER.md nor the README mentions it. Logs: none of the six secret values (both admin passwords, the sensor key, SECRET_KEY, POSTGRES_PASSWORD, the wrong passwords) and no traceback, in the 1,238 lines of the second stack; the first stack's logs went with its `down`. Clean-up: `down`, both dectovar-qa images removed, the user's volumes `dectovar_pgdata` and `dectovar_dectovar_data` unchanged. Not tested: data surviving `restart`/`down` (tmpfs by design; LEVI's checklist covers it), and access from a second device |
 | M15 | Benchmark writes its results file | **not tested by ARMIN** | — | LEVI runs the throughput benchmark after this report, so the latency measurements below had a quiet machine |
@@ -96,7 +96,7 @@ Results: **pass**; **pass in part** (what passed and what was not checked are bo
 | E9 | Generate and download | **pass** | 48be229 | Journey step 10: PDF, CSV and JSON non-empty and matching the API; the PDF parsed with pypdf |
 | E10 | Landing has no invented customers or numbers | **pass in part** (review) | 48be229 | No logos, customers, testimonials or performance claims. The numbers are documentation-range addresses in an illustrative diagram, step numbers, and screenshot captions stamped SIMULATION. One static figure, "1,840 simulated events", is labelled simulated but is not traced to the API |
 | E11 | `unavailable` and `no_match` look different | **pass in part** | 48be229 | `unavailable` reads "No source could answer … nothing was checked", with "No answer · Not synced yet" per source. Not tested: `no_match`, which needs a downloaded feed (ARMIN does not download from the internet) |
-| E12 | Shows evaluation limits; `not_trained` | **pass** | 48be229 | /analysis says "The model is not trained", gives the dataset instructions and "it has not been evaluated", and shows no metrics |
+| E12 | Shows evaluation limits; `not_trained` | **pass** | 48be229, f7934db, bdb0d35 | Untrained (48be229): "The model is not trained", the dataset instructions, "it has not been evaluated", no metrics. Trained (model installed): every figure, the four confusion counts, the threshold and all 8 limitations, "unofficial copies" included, match `/analysis/model`; no "not trained" text or overclaim; the alert rule is said to be off by default. axe, sideways scroll, console and keyboard at 360/768/1280/1920 with filled tables pass on bdb0d35, after D39 |
 | E13 | Hidden and refused by role | **pass in part** | 48be229, 64c8e8f | A viewer on /intel sees no "Sync now" button (an admin sees one per feed), and /settings shows the rules with "Changing them, and managing sensors, users and the audit log, is for admins". The API refuses forced calls (403 in the role matrix). Not checked one by one: every other analyst-only control |
 | E14 | axe has no serious issues; reduced motion | **pass** | a98ff52 | 0 serious or critical issues on 15 pages at 360, 768, 1280 and 1920 px; no animation over 50 ms with reduced motion on 6 pages (`test_pages_a8`, 66 of 66). Found and fixed on the way: D29, D30, D31 |
 
@@ -139,6 +139,10 @@ Limits sweep (A11): rerun on 48be229 from the export; every recall value at ever
 | D34 | low | MIKASA | done: MIKASA's test from the clean export; not checked live (feeds never synced) |
 | D35 | low | MIKASA | done: one clock per request; tests from the export plus 2502 boundary requests |
 | D36 | low | MIKASA | **accepted as a known limitation (LEVI)**: an event that arrives late, but earlier in event time than the alert it belongs to, can leave that alert's first_seen, event count or reported port different from in-order arrival. No detection is missed or added; severity and risk are unchanged. Documented in the README limitations, docs/DETECTION.md and the contract |
+| D37 | high | MIKASA | done: the model's alert rule is off on a new install (a1be948; contract v1.16). Retest: seed 202 alerts identical to 48be229 with the model installed |
+| D38 | medium | LEVI | done: the guide's training command now carries `--note` (f7934db); 61f41ee also refuses a non-official `--source-url` without one |
+| D39 | medium | EREN | done: every scrolling table is a keyboard-reachable region when it overflows (bdb0d35); retest at 4 widths with filled tables |
+| D40 | low | MIKASA | **open**: the D38 guard is skipped when `--source-url` is left out (exit 0, no note). The documented command is not affected |
 
 ## Not tested
 
@@ -149,7 +153,12 @@ Limits sweep (A11): rerun on 48be229 from the export; every recall value at ever
 - **Live capture** (`dectovar.sensor live`): it needs root, and `sudo` is not allowed.
 - **Threat-intelligence downloads**: no feed was synced (it would reach the internet). So `no_match`, a listed
   verdict, D34 against a real list, and `INTEL_AUTO_SYNC` were not tested.
-- **The model (PHANTOM)**: not trained here, so M12 has nothing to reproduce.
+- **The model (PHANTOM)**: the training files are unofficial copies (decision 19) and were not compared with the
+  official download (the UNSW site is offline until 4 January 2027). The model alert rule was not run on (D37: off by
+  default), so no alert or incident from it was tested. Scoring was checked offline and against stored scores only.
+- **Threat-intelligence pages with data**: /intel was filled for the D39 checks from a made-up feed in the DROP
+  format (1,766 entries, documentation and benchmark ranges), synced with the download replaced, never from the
+  internet. This checks the pages, not the real list.
 - **The throughput benchmark** (M15): LEVI runs it after this report.
 - **Browsers other than Chromium**; screen-reader output; touch; real GPUs and high-refresh displays (the frame
   rate method tops out at 60 Hz).
@@ -168,3 +177,26 @@ always give the same alerts". Against 48be229, it is the only change to backend,
 97d0b45 (a clean export with a reset database): the ten-step journey (which starts on the landing page) 1
 passed in 42.1 s; the landing page at 360, 768, 1280 and 1920 px (axe, sideways scroll, console, keyboard) 4
 passed; the new sentence is served. Every other result above stands for 97d0b45 too.
+
+### The trained model (D37–D40)
+
+The model was trained after the release, on unofficial copies of UNSW-NB15 (decisions 19 and 20). **Final commit:
+bdb0d35.** Its backend tree is exactly 61f41ee's (37727f1; against 48be229 it changes the trainer, the model rule's
+default (D37), the backend tests and a Dockerfile comment). Its frontend tree (6ea00c7) is 61f41ee's plus D39 (6
+files). scripts are unchanged (dcd54df). Runs used clean exports with MIKASA's `backend/data/models` copied in:
+
+| Check | Commit | Result |
+|---|---|---|
+| M12, reproduce (above) | fd843ec, 61f41ee | equal except timestamps (and `notes` in `training.json` on 61f41ee) |
+| Seed 202 with the model, default rules | f7934db (backend = fd843ec) | TP 30, FP 3, TN 43, FN 0; the 43 alerts are equal field for field to 48be229's. Latency p50 134.3 ms, p95 234.4 ms (n=31), was 104.6 / 225.7; ingest 11.0 s for 70,592 events, was 9.0 s. Not published: `rules.json` stays 48be229's |
+| Share of seed 202 flows the model flags (offline, installed model; stored scores agree within 5e-7 on 200 flows) | f7934db | benign 80.1% (47,618 of 59,426), attack 40.7% (3,871 of 9,518); all 46 benign units have flagged flows, median 94.2% per unit |
+| E12 trained (above) | f7934db, bdb0d35 | pass after D39 |
+| Full API suite | f7934db | 590 passed (6 min 6 s) |
+| Ten-step journey | f7934db, bdb0d35 | 1 passed (43.7 s, 42.4 s) |
+| A8 page checks, /analysis /intel /settings | bdb0d35 | 13 passed; plus 24/24 views (four Settings sections) at four widths with filled tables |
+| Trainer guard | 61f41ee | GitHub and lookalike URLs without `--note`: exit 2, nothing written; no `--source-url`: exit 0, no note (D40) |
+
+Commands: `python -m dectovar.phantom.train --source-url … --note …` (docs/ML.md, from the export's backend,
+`DATA_DIR` pointing at the export); `qa/.venv/bin/python -m eval.e2e --data scenarios/out/heldout --split heldout
+--backend-commit <sha>` (without `--publish`); `pytest qa/api`; `pytest qa/e2e/test_journey.py`; `pytest
+qa/e2e/test_pages_a8.py -k "intel or analysis or settings"`.
