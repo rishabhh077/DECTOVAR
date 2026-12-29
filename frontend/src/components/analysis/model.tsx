@@ -102,16 +102,51 @@ export function FeatureList({ features }: { features: ModelInfo["features"] }) {
 
 const BELOW = "var(--dv-ink-3)";
 const ABOVE = "var(--dv-cyan)";
+/** The bin the threshold falls inside holds flows on both sides, so it gets its own look and claims neither. */
+const CONTAINS = "repeating-linear-gradient(135deg, var(--dv-cyan) 0 3px, var(--dv-ink-3) 3px 6px)";
 
-export function ScoreHistogram({ d }: { d: ScoreDistribution }) {
+export type BinSide = "below" | "above" | "contains";
+type Bin = ScoreDistribution["bins"][number];
+
+/**
+ * Where a bin sits against the threshold. Bins are half-open [from, to), the last one closed. A threshold on a
+ * bin's lower edge puts the whole bin at or above; on its upper edge, the whole bin below (except the last bin,
+ * whose top score equals `to`).
+ */
+export function binSide(b: Bin, t: number, isLast = false): BinSide {
+  if (b.from >= t) return "above";
+  if (b.to < t || (b.to === t && !isLast)) return "below";
+  return "contains";
+}
+
+const SIDE_LABEL: Record<BinSide, string> = { below: "below", above: "at or above", contains: "contains the threshold" };
+
+/** The threshold's position across the drawn bins: inside its own bin, in proportion. Bars are equal width. */
+export function thresholdPosition(bins: Bin[], t: number): number | null {
+  if (!bins.length) return null;
+  if (t <= bins[0].from) return 0;
+  const i = bins.findIndex((b, k) => t < b.to || k === bins.length - 1);
+  const b = bins[i];
+  const within = b.to > b.from ? Math.min(1, Math.max(0, (t - b.from) / (b.to - b.from))) : 0;
+  return ((i + within) / bins.length) * 100;
+}
+
+/**
+ * `flaggedCount` is the anomaly list's total for the same window and origin: the API's own count of flows at or
+ * above the threshold. Bins cannot give it, because the bin holding the threshold is split. Null while that count
+ * is loading or failed, and then no number is shown.
+ */
+export function ScoreHistogram({ d, flaggedCount }: { d: ScoreDistribution; flaggedCount: number | null }) {
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(1, ...d.bins.map((b) => b.count));
   const t = d.threshold;
   const lo = d.bins[0]?.from ?? 0;
   const hi = d.bins.at(-1)?.to ?? 1;
-  const tPct = t == null ? null : ((t - lo) / (hi - lo)) * 100;
-  const above = t == null ? 0 : d.bins.filter((b) => b.from >= t).reduce((n, b) => n + b.count, 0);
+  const tPct = t == null ? null : thresholdPosition(d.bins, t);
+  const sides = d.bins.map((b, i) => (t == null ? null : binSide(b, t, i === d.bins.length - 1)));
+  const hasContains = sides.includes("contains");
   const total = d.bins.reduce((n, b) => n + b.count, 0);
+  const fill = (side: BinSide | null) => (side === "above" ? ABOVE : side === "contains" ? CONTAINS : BELOW);
   return (
     <div>
       <p className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-ink-2">
@@ -121,9 +156,14 @@ export function ScoreHistogram({ d }: { d: ScoreDistribution }) {
         <span className="inline-flex items-center gap-1.5">
           <span className="size-2.5 rounded-[3px]" style={{ background: ABOVE }} aria-hidden /> At or above
         </span>
-        {t != null ? (
+        {hasContains ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2.5 rounded-[3px]" style={{ background: CONTAINS }} aria-hidden /> Contains the threshold
+          </span>
+        ) : null}
+        {t != null && flaggedCount != null ? (
           <span className="text-ink-3">
-            {formatInt(above)} of {formatInt(total)} flows at or above {t.toFixed(3)}
+            {formatInt(flaggedCount)} of {formatInt(total)} flows at or above {t.toFixed(3)}
           </span>
         ) : null}
       </p>
@@ -133,19 +173,28 @@ export function ScoreHistogram({ d }: { d: ScoreDistribution }) {
             <div key={b.from} className="relative flex h-full min-w-0 flex-1 items-end" onPointerEnter={() => setHover(i)} onPointerLeave={() => setHover(null)}>
               <div
                 className="w-full rounded-t-[4px]"
-                style={{ height: b.count ? `max(2px, ${(b.count / max) * 100}%)` : 0, background: t != null && b.from >= t ? ABOVE : BELOW, opacity: hover != null && hover !== i ? 0.5 : 1 }}
+                style={{ height: b.count ? `max(2px, ${(b.count / max) * 100}%)` : 0, background: fill(sides[i]), opacity: hover != null && hover !== i ? 0.5 : 1 }}
               />
               {hover === i ? (
                 <div className={cn("absolute bottom-full z-20 mb-2", i > d.bins.length / 2 ? "right-0" : "left-0")}>
-                  <TooltipCard title={`Score ${b.from.toFixed(2)}–${b.to.toFixed(2)}`} rows={[{ label: "Flows", value: formatInt(b.count) }, { label: "Share", value: formatPercent(total ? b.count / total : 0) }]} />
+                  <TooltipCard
+                    title={`Score ${b.from.toFixed(2)}–${b.to.toFixed(2)}`}
+                    rows={[
+                      { label: "Flows", value: formatInt(b.count) },
+                      { label: "Share", value: formatPercent(total ? b.count / total : 0) },
+                      ...(sides[i] ? [{ label: "Side", value: SIDE_LABEL[sides[i]] }] : []),
+                    ]}
+                  />
                 </div>
               ) : null}
             </div>
           ))}
         </div>
         {tPct != null ? (
-          <div className="pointer-events-none absolute inset-y-0 border-l border-dashed border-ink-2" style={{ left: `${tPct}%` }}>
-            <span className="absolute -top-1 left-1.5 rounded-sm bg-overlay px-1.5 py-0.5 font-mono text-[11px] whitespace-nowrap text-ink">threshold {t?.toFixed(3)}</span>
+          <div className="pointer-events-none absolute inset-y-0 border-l-2 border-dashed border-ink" style={{ left: `${tPct}%` }}>
+            <span className={cn("absolute -top-1 rounded-sm bg-overlay px-1.5 py-0.5 font-mono text-[11px] whitespace-nowrap text-ink", tPct > 75 ? "right-1.5" : "left-1.5")}>
+              threshold {t?.toFixed(3)}
+            </span>
           </div>
         ) : null}
       </div>
@@ -159,6 +208,7 @@ export function ScoreHistogram({ d }: { d: ScoreDistribution }) {
 }
 
 export function ScoreTable({ d }: { d: ScoreDistribution }) {
+  const t = d.threshold;
   return (
     <DataTable
       caption="Flows by anomaly score"
@@ -167,16 +217,15 @@ export function ScoreTable({ d }: { d: ScoreDistribution }) {
         { key: "c", label: "Flows", align: "right" },
         { key: "s", label: "Side of threshold" },
       ]}
-      rows={d.bins.map((b) => ({
+      rows={d.bins.map((b, i) => ({
         b: <span className="font-mono">{`${b.from.toFixed(2)}–${b.to.toFixed(2)}`}</span>,
         c: <span className="font-mono tabular-nums">{formatInt(b.count)}</span>,
-        s: d.threshold == null ? "–" : b.from >= d.threshold ? "at or above" : "below",
+        s: t == null ? "–" : SIDE_LABEL[binSide(b, t, i === d.bins.length - 1)],
       }))}
     />
   );
 }
 
-/** The features that put a flow furthest from normal traffic: a reading aid, not the model's reasoning. */
 export function topShares(features: Anomaly["features"], n = 3) {
   return [...(features ?? [])].sort((a, b) => b.contribution - a.contribution).slice(0, n);
 }

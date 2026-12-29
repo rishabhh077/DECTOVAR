@@ -20,6 +20,7 @@ export function AnalysisScreen() {
   const ready = model.data?.status === "ready";
   const q = { window: win, origin: originParam(origin) };
   const dist = useResource(ready ? `dist:${win}:${origin}` : null, (s) => endpoints.scoreDistribution(q, s));
+  // The chart and the list share `q`, so the list's total is the flagged count for exactly the chart's selection (D41).
   const anomalies = useResource(ready ? `anom:${win}:${origin}` : null, (s) => endpoints.anomalies({ ...q, limit: 50 }, s));
   const evaluation = useResource("evaluation", (s) => endpoints.evaluation(s));
 
@@ -75,7 +76,7 @@ export function AnalysisScreen() {
               ) : dist.status === "error" && !dist.data ? (
                 <ErrorState error={dist.error} onRetry={dist.reload} />
               ) : dist.data && dist.data.bins.some((b) => b.count > 0) ? (
-                <ScoreHistogram d={dist.data} />
+                <ScoreHistogram d={dist.data} flaggedCount={anomalies.status === "ok" ? anomalies.data.total : null} />
               ) : (
                 <EmptyState icon={ScanSearch} title="No flow was scored in this window" />
               )
@@ -83,7 +84,7 @@ export function AnalysisScreen() {
             table={dist.data ? <ScoreTable d={dist.data} /> : null}
           />
           <Panel aria-labelledby="anom-title">
-            <PanelHeader id="anom-title" title="Anomalous flows" description="Flows scored at or above the threshold, newest first." />
+            <PanelHeader id="anom-title" title="Anomalous flows" description="Flows scored at or above the threshold, highest score first." />
             <PanelBody>
               {anomalies.status === "loading" ? (
                 <SkeletonRows rows={4} />
