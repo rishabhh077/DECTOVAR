@@ -104,6 +104,35 @@ class Pipeline:
         self.dedupe.active.clear()
         self.criticality.clear()
 
+    async def _undo_batch(self, db: AsyncSession, events: list[Event], result: BatchResult) -> None:
+        """After a failed write: memory must hold only what the database holds.
+
+        The batch's events are removed from the rule windows (stored events keep counting), so evidence never
+        cites an unstored event and a resend is not counted twice. Alerts the batch created are forgotten;
+        alerts it updated are reloaded from their stored rows.
+        """
+        with contextlib.suppress(Exception):
+            await db.rollback()
+        by_ctx: dict[str, set[str]] = {}
+        for e in events:
+            by_ctx.setdefault(e.context, set()).add(e.id)
+        for ctx, ids in by_ctx.items():
+            self.engine.forget_events(ctx, ids)
+        for a in (*result.created, *result.updated):
+            if self.dedupe.active.get(a.dedupe_key) is a:
+                del self.dedupe.active[a.dedupe_key]
+        if result.updated:
+            try:
+                ids = [uuid.UUID(a.id) for a in result.updated]
+                rows = (await db.execute(select(models.Alert).where(models.Alert.id.in_(ids)))).scalars().all()
+                for r in rows:
+                    if r.status not in ("resolved", "false_positive"):
+                        st = state_from_row(r)
+                        self.dedupe.active[st.dedupe_key] = st
+                await db.rollback()
+            except Exception:  # noqa: BLE001 - the database is unavailable: the next activity creates new alerts
+                log.exception("could not reload alerts after a failed batch")
+
     def _crit(self, ip: str, origin: str) -> int | None:
         return self.criticality.get((ip, origin))
 
@@ -220,10 +249,8 @@ class Pipeline:
             result.created = list(created.values())
             result.updated = list(updated.values())
 
-            # D8: engine and dedupe state already reflect this batch. If persisting fails, undo the dedupe
-            # entries the batch created (and the incident links it set), so the next activity creates the alert
-            # again instead of updating a row that does not exist.
-            prior_incident = {a.id: a.incident_id for a in result.updated}
+            # D8: engine and dedupe state already reflect this batch; if persisting fails, _undo_batch puts
+            # memory back in line with the database.
             try:
                 if flow_rows:
                     await db.execute(insert(models.Flow), flow_rows)
@@ -243,14 +270,7 @@ class Pipeline:
                     incidents = await self.correlator(db, result.created, result.updated)
                 await db.commit()
             except BaseException:
-                with contextlib.suppress(Exception):
-                    await db.rollback()
-                for a in result.created:
-                    if self.dedupe.active.get(a.dedupe_key) is a:
-                        del self.dedupe.active[a.dedupe_key]
-                for a in result.updated:
-                    a.incident_id = prior_incident.get(a.id)
-                    a.dirty = True
+                await self._undo_batch(db, events, result)
                 raise
 
         nbytes = sum(int(r["bytes_in"]) + int(r["bytes_out"]) for r in flow_rows)

@@ -409,3 +409,19 @@ def test_observations_state_their_direction() -> None:
     assert succ["username"]["comparison"] is None  # no threshold
     auth_obs = {o["key"]: o for o in a["ares.brute_force.auth"].evidence["observations"]}
     assert auth_obs["failures"]["comparison"] == "at_least"
+
+
+def test_d8_forget_events_undoes_a_batch() -> None:
+    eng = Engine()
+    first = [flow(i * 0.1, dport=1000 + i) for i in range(10)]
+    failed = [flow(1 + i * 0.1, dport=2000 + i) for i in range(30)]
+    assert run(first, engine=eng) == []
+    assert rules(run(failed, engine=eng)) == ["ares.port_scan.vertical"]
+    assert eng.forget_events("run:r1", {e.id for e in failed}) > 0
+    more = [flow(5 + i * 0.1, dport=3000 + i) for i in range(5)]
+    a = run(more, engine=eng)
+    assert rules(a) == ["ares.port_scan.vertical"]  # 10 stored + 5 new = 15 distinct ports
+    cited = set(a[0].evidence["sample_flow_ids"])
+    assert cited and not cited & {e.id for e in failed}
+    o = {x["key"]: x for x in a[0].evidence["observations"]}
+    assert o["distinct_ports"]["observed"] == 15

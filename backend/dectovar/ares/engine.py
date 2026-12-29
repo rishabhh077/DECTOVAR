@@ -140,6 +140,24 @@ class Win:
         self.total -= w1
         self.total2 -= w2
 
+    def forget(self, ids: set[str]) -> bool:
+        """Remove the entries of these event ids and recompute the aggregates. True when anything changed."""
+        if not any(e[2] in ids for e in self.entries):
+            return False
+        kept = [e for e in self.entries if e[2] not in ids]
+        self.entries = deque(kept)
+        self.counter = {}
+        self.total = self.total2 = 0.0
+        for _, value, _, w1, w2, _ in kept:
+            if value is not None:
+                self.counter[value] = self.counter.get(value, 0) + 1
+            self.total += w1
+            self.total2 += w2
+        self.latest = kept[-1][0] if kept else float("-inf")
+        # the crossing may have come from the removed events: let the next event decide afresh
+        self.armed_until = float("-inf")
+        return True
+
     @property
     def distinct(self) -> int:
         return len(self.counter)
@@ -210,6 +228,17 @@ class Engine:
 
     def drop_context(self, context: str) -> None:
         self._ctxs.pop(context, None)
+
+    def forget_events(self, context: str, ids: set[str]) -> int:
+        """Undo events that were processed but never stored (a failed batch). Returns windows changed."""
+        ctx = self._ctxs.get(context)
+        if ctx is None or not ids:
+            return 0
+        changed = 0
+        for od in ctx.keys.values():
+            for w in od.values():
+                changed += w.forget(ids)
+        return changed
 
     def stats(self) -> dict[str, int]:
         keys = sum(len(od) for c in self._ctxs.values() for od in c.keys.values())
