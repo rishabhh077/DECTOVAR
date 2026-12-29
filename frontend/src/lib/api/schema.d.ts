@@ -55,7 +55,8 @@ export interface paths {
         put?: never;
         /**
          * Refresh
-         * @description Rotate the refresh cookie. Reusing a rotated token revokes the whole family.
+         * @description Rotate the refresh cookie. Reuse within 10 s of rotation is 409 (nothing issued or revoked);
+         *     later reuse revokes the session.
          */
         post: operations["refresh_api_v1_auth_refresh_post"];
         delete?: never;
@@ -1608,7 +1609,7 @@ export interface components {
             /** Message */
             message: string;
             /** Details */
-            details: unknown | null;
+            details?: unknown | null;
             /** Request Id */
             request_id: string;
         };
@@ -1653,9 +1654,9 @@ export interface components {
             evaluated_at: string;
             /** Limitations */
             limitations: string[];
-            latency_ms: components["schemas"]["LatencySummary"] | null;
+            latency_ms?: components["schemas"]["LatencySummary"] | null;
             /** Per Rule */
-            per_rule: components["schemas"]["RuleCounts"][] | null;
+            per_rule?: components["schemas"]["RuleCounts"][] | null;
         };
         /** EvaluationSummary */
         EvaluationSummary: {
@@ -1672,7 +1673,9 @@ export interface components {
             /** Risk Factors */
             risk_factors: components["schemas"]["RiskFactor"][];
             /** Features */
-            features: components["schemas"]["FeatureAttribution"][] | null;
+            features?: components["schemas"]["FeatureAttribution"][] | null;
+            /** Sources */
+            sources?: string[] | null;
             /** Sample Flow Ids */
             sample_flow_ids: string[];
             /** Sample Auth Event Ids */
@@ -3313,6 +3316,15 @@ export interface operations {
             };
             /** @description Forbidden (role, or missing X-Requested-With header) */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

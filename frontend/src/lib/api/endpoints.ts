@@ -1,6 +1,6 @@
 import type { Origin, TimeWindow } from "@/lib/domain";
 import { api } from "./client";
-import type { FlowPage, NetworkStats, Run, RunPage, ScenarioPage, Topology } from "./types";
+import type { Alert, AlertPage, FlowPage, NetworkStats, Run, RunPage, ScenarioPage, Topology } from "./types";
 
 /** Typed wrappers for the routes the screens use. Paths and shapes come from the generated schema. */
 export interface WindowOrigin {
@@ -13,6 +13,10 @@ export const endpoints = {
   topology: (q: WindowOrigin, signal?: AbortSignal) => api.get<Topology>("/network/topology", { ...q }, signal),
   flows: (q: WindowOrigin & { limit?: number; offset?: number; ip?: string; min_anomaly?: number; run_id?: string }, signal?: AbortSignal) =>
     api.get<FlowPage>("/flows", { ...q }, signal),
+  alerts: (
+    q: WindowOrigin & { limit?: number; offset?: number; sort?: "created_at" | "risk_score" | "last_seen"; order?: "asc" | "desc"; run_id?: string; status?: Alert["status"][]; severity?: Alert["severity"][] },
+    signal?: AbortSignal,
+  ) => api.get<AlertPage>("/alerts", { ...q }, signal),
   scenarios: (signal?: AbortSignal) => api.get<ScenarioPage>("/scenarios", undefined, signal),
   runs: (signal?: AbortSignal) => api.get<RunPage>("/runs", { limit: 20 }, signal),
   startRun: (scenario_id: string, speed: 1 | 5 | 10 | 20) => api.post<Run>("/runs", { scenario_id, speed }),

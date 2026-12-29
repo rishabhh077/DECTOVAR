@@ -118,3 +118,25 @@ export function isSeverity(v: unknown): v is Severity {
 export function isOrigin(v: unknown): v is Origin {
   return typeof v === "string" && (ORIGINS as readonly string[]).includes(v);
 }
+
+export const ALERT_STATUSES = ["open", "acknowledged", "escalated", "resolved", "false_positive"] as const;
+export type AlertStatus = (typeof ALERT_STATUSES)[number];
+export const ALERT_STATUS_LABEL: Record<AlertStatus, string> = {
+  open: "Open",
+  acknowledged: "Acknowledged",
+  escalated: "Escalated",
+  resolved: "Resolved",
+  false_positive: "False positive",
+};
+
+/** Contract v1.1 transition table. `escalated` is reached only through POST /escalate. */
+export const ALERT_TRANSITIONS: Record<AlertStatus, readonly AlertStatus[]> = {
+  open: ["acknowledged", "resolved", "false_positive"],
+  acknowledged: ["acknowledged", "resolved", "false_positive"],
+  escalated: ["resolved", "false_positive"],
+  resolved: ["open"],
+  false_positive: ["open"],
+};
+
+export const RUN_SPEEDS = [1, 5, 10, 20] as const;
+export type RunSpeed = (typeof RUN_SPEEDS)[number];
