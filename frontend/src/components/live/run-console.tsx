@@ -1,6 +1,6 @@
 "use client";
 
-import { FlaskConical, Play, Square, Trash2 } from "lucide-react";
+import { Play, Square, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -200,9 +200,11 @@ export function RunConsole({
             <ul className="divide-y divide-line text-[12.5px]">
               {runs.slice(0, 6).map((r) => (
                 <li key={r.id} className="flex items-center gap-3 py-2">
-                  <FlaskConical className="size-3.5 shrink-0 text-origin" aria-hidden />
+                  <OriginStamp origin={r.kind} size="xs" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-ink-2">{r.scenario_name}</span>
+                    <span className="block truncate text-ink-2" title={r.scenario_name}>
+                      {r.scenario_name}
+                    </span>
                     <span className="text-ink-3">
                       {RUN_STATUS[r.status]} · {formatInt(r.events_emitted)} events · {formatInt(r.alerts_created)} alerts · {formatRelative(r.started_at)}
                     </span>

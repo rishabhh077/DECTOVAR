@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, Link2, Server, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Link2, Server } from "lucide-react";
 import Link from "next/link";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ChartFrame } from "@/components/charts/chart-frame";
 import { alertSource } from "@/components/live/alert-feed";
 import { NoteForm } from "@/components/incidents/notes";
@@ -11,6 +11,8 @@ import { AlertStatusBadge, IncidentStatusBadge, StatusMenu } from "@/components/
 import { AttackProgression, InvestigationLog, ProgressionTable } from "@/components/incidents/timeline";
 import { useAct } from "@/components/incidents/use-act";
 import { Page } from "@/components/shell/page";
+import { ActionCard, ProposeActionForm } from "@/components/response/actions";
+import { Button } from "@/components/ui/button";
 import { Exhibit } from "@/components/ui/exhibit";
 import { Select, useFieldId } from "@/components/ui/field";
 import { OriginStamp } from "@/components/ui/origin";
@@ -21,7 +23,7 @@ import { ErrorState } from "@/components/ui/states";
 import { endpoints } from "@/lib/api/endpoints";
 import type { IncidentDetail } from "@/lib/api/types";
 import { useResource } from "@/lib/api/use-resource";
-import { ACTION_STATUS_LABEL, INCIDENT_STATUS_LABEL, incidentTransitions, ORIGIN_LABEL, type IncidentStatus } from "@/lib/domain";
+import { INCIDENT_STATUS_LABEL, incidentTransitions, ORIGIN_LABEL, type IncidentStatus } from "@/lib/domain";
 import { formatDateTime, formatInt, formatRelative } from "@/lib/format";
 import { can, refusalReason } from "@/lib/roles";
 import { useSession } from "@/lib/session";
@@ -51,6 +53,9 @@ export function IncidentScreen({ incidentId }: { incidentId: string }) {
   const people = useResource(canTriage ? "assignable" : null, (s) => endpoints.assignable(s));
   const { act, busy } = useAct(res.reload);
   const assignId = useFieldId("assignee");
+  const [proposing, setProposing] = useState(false);
+  const canPropose = can(user?.role, "propose_action");
+  const me = user ? { id: user.id, role: user.role } : null;
 
   // Follow the incident as correlation adds alerts or another analyst works it; at most once a second.
   const last = useRef(0);
@@ -202,6 +207,49 @@ export function IncidentScreen({ incidentId }: { incidentId: string }) {
             table={<ProgressionTable alerts={inc.alerts} />}
           />
 
+          <Panel aria-labelledby="inc-actions-title">
+            <PanelHeader
+              id="inc-actions-title"
+              title="Response actions"
+              meta={<Count n={inc.actions.length} />}
+              description="DECTOVAR executes nothing. A person carries out each action outside it; this records the proposal, the approval and who did it."
+              actions={
+                canPropose ? (
+                  <Button size="sm" variant={proposing ? "quiet" : "secondary"} aria-expanded={proposing} onClick={() => setProposing((v) => !v)}>
+                    {proposing ? "Close the form" : "Propose action"}
+                  </Button>
+                ) : null
+              }
+            />
+            <PanelBody className="space-y-3">
+              {proposing ? (
+                <div className="rounded-md border border-line-strong bg-raised p-4">
+                  <ProposeActionForm
+                    incidentId={inc.id}
+                    draft={{ target: inc.src_ips[0] ?? "" }}
+                    onDone={() => {
+                      setProposing(false);
+                      res.reload();
+                    }}
+                  />
+                </div>
+              ) : null}
+              {inc.actions.length === 0 ? (
+                <p className="text-[13px] text-ink-3">
+                  No actions proposed yet.{canPropose ? " Open an alert for the rule's recommendations, or propose one here." : ""}
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {inc.actions.map((x) => (
+                    <li key={x.id}>
+                      <ActionCard action={x} me={me} onChanged={res.reload} showIncident={false} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </PanelBody>
+          </Panel>
+
           <Panel aria-labelledby="log-title">
             <PanelHeader id="log-title" title="Investigation log" description="Alerts, status changes, assignments, notes and actions, oldest first." />
             <PanelBody className="space-y-6">
@@ -300,35 +348,6 @@ export function IncidentScreen({ incidentId }: { incidentId: string }) {
             </PanelBody>
           </Panel>
 
-          <Panel aria-labelledby="inc-actions-title">
-            <PanelHeader
-              id="inc-actions-title"
-              title="Response actions"
-              meta={<Count n={inc.actions.length} />}
-              description="DECTOVAR executes nothing. A person carries out each action and records it here."
-            />
-            <PanelBody>
-              {inc.actions.length === 0 ? (
-                <p className="text-[13px] text-ink-3">No actions proposed yet.</p>
-              ) : (
-                <ul className="space-y-2.5">
-                  {inc.actions.map((x) => (
-                    <li key={x.id} className="rounded-md border border-line bg-sunken px-3.5 py-3">
-                      <span className="flex flex-wrap items-center gap-2 text-[13.5px] font-medium text-ink">
-                        <ShieldCheck className="size-4 text-ink-3" aria-hidden />
-                        {x.title}
-                      </span>
-                      <span className="mt-1 block text-[12px] text-ink-3">
-                        {ACTION_STATUS_LABEL[x.status]}
-                        {x.disruptive ? " · disruptive" : ""}
-                        {x.requested_by ? ` · proposed by ${x.requested_by.name}` : ""}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </PanelBody>
-          </Panel>
 
           <p className="px-1 text-[12px] leading-5 text-ink-3">
             Created {formatDateTime(inc.created_at)}

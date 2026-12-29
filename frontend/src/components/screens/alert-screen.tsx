@@ -2,13 +2,16 @@
 
 import { ArrowLeft, ArrowUpRight, FolderPlus, FolderSearch, ShieldAlert } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { alertSource, engineDecision } from "@/components/live/alert-feed";
 import { ObservationTable, RiskBreakdown } from "@/components/evidence/observations";
 import { NoteForm, NoteList } from "@/components/incidents/notes";
 import { AlertStatusBadge, IncidentStatusBadge, StatusMenu } from "@/components/incidents/status";
 import { useAct } from "@/components/incidents/use-act";
 import { Page } from "@/components/shell/page";
+import { ProposeActionForm } from "@/components/response/actions";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { Exhibit } from "@/components/ui/exhibit";
 import { OriginBand, OriginStamp } from "@/components/ui/origin";
 import { Panel, PanelBody, PanelHeader } from "@/components/ui/panel";
@@ -47,6 +50,8 @@ export function AlertScreen({ alertId }: { alertId: string }) {
   });
 
   const canTriage = can(user?.role, "triage");
+  const canPropose = can(user?.role, "propose_action");
+  const [proposal, setProposal] = useState<AlertDetail["recommendations"][number] | null>(null);
   const refusal = canTriage ? null : refusalReason("triage");
 
   if (res.status === "loading") return <AlertSkeleton />;
@@ -175,6 +180,11 @@ export function AlertScreen({ alertId }: { alertId: string }) {
                         ) : null}
                       </p>
                       <p className="mt-1 text-[13px] leading-5 text-ink-2">{r.rationale}</p>
+                      {a.incident_id && canPropose ? (
+                        <Button size="sm" variant="quiet" className="mt-2.5" onClick={() => setProposal(r)}>
+                          Propose as action
+                        </Button>
+                      ) : null}
                     </li>
                   ))}
                 </ol>
@@ -294,6 +304,29 @@ export function AlertScreen({ alertId }: { alertId: string }) {
           </Panel>
         </aside>
       </div>
+      <Dialog
+        open={proposal !== null}
+        onClose={() => setProposal(null)}
+        title={`Propose an action on ${incident.data?.ref ?? "the incident"}`}
+        description="It goes to an admin for approval. DECTOVAR executes nothing; a person carries it out and records it."
+      >
+        {proposal && a.incident_id ? (
+          <ProposeActionForm
+            key={proposal.id}
+            incidentId={a.incident_id}
+            draft={{
+              title: proposal.title,
+              rationale: proposal.rationale,
+              disruptive: proposal.disruptive,
+              target: (proposal.disruptive ? a.src_ip : a.dst_ip) ?? a.src_ip ?? "",
+            }}
+            onDone={() => {
+              setProposal(null);
+              incident.reload();
+            }}
+          />
+        ) : null}
+      </Dialog>
     </Page>
   );
 }

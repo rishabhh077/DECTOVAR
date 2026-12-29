@@ -18,6 +18,9 @@ import type {
   ReportDetail,
   ReportPage,
   Detections,
+  ActionCreate,
+  ActionPage,
+  ResponseAction,
   Run,
   RunPage,
   ScenarioPage,
@@ -64,6 +67,12 @@ export const endpoints = {
   report: (reportId: string, signal?: AbortSignal) => api.get<ReportDetail>(`/reports/${id(reportId)}`, undefined, signal),
   createReport: (body: ReportCreate) => api.post<Report>("/reports", body),
   detections: (q: WindowOrigin, signal?: AbortSignal) => api.get<Detections>("/analytics/detections", { ...q }, signal),
+  actions: (q: { status?: ResponseAction["status"][]; incident_id?: string; limit?: number; offset?: number }, signal?: AbortSignal) =>
+    api.get<ActionPage>("/actions", { ...q }, signal),
+  proposeAction: (incidentId: string, body: ActionCreate) => api.post<ResponseAction>(`/incidents/${id(incidentId)}/actions`, body),
+  decideAction: (actionId: string, decision: "approve" | "reject", note?: string) =>
+    api.post<ResponseAction>(`/actions/${id(actionId)}/decision`, { decision, ...(note ? { note } : {}) }),
+  completeAction: (actionId: string, note?: string) => api.post<ResponseAction>(`/actions/${id(actionId)}/complete`, note ? { note } : {}),
   assignable: (signal?: AbortSignal) => api.get<UserRefList>("/users/assignable", undefined, signal),
   overview: (q: WindowOrigin, signal?: AbortSignal) => api.get<Overview>("/overview", { ...q }, signal),
   trends: (q: WindowOrigin, signal?: AbortSignal) => api.get<Trends>("/analytics/trends", { ...q }, signal),
