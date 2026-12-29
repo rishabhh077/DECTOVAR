@@ -13,6 +13,8 @@ from dectovar.core.dbcheck import SetupError, check_database
 log = logging.getLogger("dectovar")
 
 _starters: list = []
+_intel_stop = None
+_intel_task = None
 _stoppers: list = []
 
 
@@ -51,6 +53,19 @@ async def startup(app: FastAPI) -> None:
     from dectovar.phantom.model import load_installed
 
     load_installed()
+    from dectovar.cipher import index as intel_index
+
+    async with sessionmaker()() as db:
+        n = await intel_index.reload(db)
+    log.info("CIPHER: %d indicators loaded", n)
+    if get_settings().intel_auto_sync:
+        import asyncio
+
+        from dectovar.cipher.sync import auto_sync_loop
+
+        global _intel_stop, _intel_task
+        _intel_stop = asyncio.Event()
+        _intel_task = asyncio.create_task(auto_sync_loop(_intel_stop))
     await hub.start()
     for fn in _starters:
         await fn(app)
@@ -61,6 +76,9 @@ async def shutdown(app: FastAPI) -> None:
     from dectovar.runs.engine import manager
 
     await manager.shutdown()
+    if _intel_task is not None and _intel_stop is not None:
+        _intel_stop.set()
+        _intel_task.cancel()
     await hub.stop()
     for fn in reversed(_stoppers):
         try:
