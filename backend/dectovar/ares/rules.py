@@ -169,7 +169,8 @@ RULES: dict[str, RuleSpec] = {
             "phantom",
             "Flow anomaly",
             "The IsolationForest model scores the flow above its threshold. The evidence lists the features "
-            "that differ most from the training baseline.",
+            "furthest from the median of normal training traffic; that is a distance from the median, "
+            "not the model's own reasoning.",
             "medium",
             (P("min_score", "Minimum score (0 = model threshold)", 0, 0, 1, None),),
             None,

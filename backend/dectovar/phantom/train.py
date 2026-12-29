@@ -7,7 +7,9 @@ Method (docs/ML.md):
 1. Record each file's sha256 and row count.
 2. Split the training file 80/20, stratified by label, with a fixed seed: a fitting part and a validation part.
 3. Fit IsolationForest on the *normal* rows of the fitting part only.
-4. Choose the threshold that maximises F1 on the validation part.
+4. Set the threshold at a 1% false positive rate on the normal rows of the validation part (decision 15, fixed
+   before any result was seen). F1 is not used: two thirds of the training rows are attacks, so the best F1 there
+   would pick a threshold that flags far too much harmless traffic on a real network.
 5. Score the test file once, with that threshold, and write the evaluation.
 The dataset is never committed (backend/data/raw/ is ignored by git).
 """
@@ -71,18 +73,19 @@ def read(path: Path) -> tuple[np.ndarray, np.ndarray, list[str]]:
     return x, y, cats
 
 
-def best_threshold(scores: np.ndarray, y: np.ndarray) -> float:
-    qs = np.unique(np.quantile(scores, np.linspace(0.01, 0.99, 197)))
-    best, best_f1 = float(qs[0]), -1.0
-    for t in qs:
-        pred = scores >= t
-        tp = int((pred & (y == 1)).sum())
-        fp = int((pred & (y == 0)).sum())
-        fn = int((~pred & (y == 1)).sum())
-        f1 = 2 * tp / (2 * tp + fp + fn) if tp else 0.0
-        if f1 > best_f1:
-            best, best_f1 = float(t), f1
-    return best
+TARGET_FPR = 0.01
+
+
+def fpr_threshold(normal_scores: np.ndarray, target_fpr: float = TARGET_FPR) -> float:
+    """The lowest threshold at which at most `target_fpr` of the normal rows score at or above it."""
+    srt = np.sort(normal_scores)
+    k = int(np.floor(target_fpr * len(srt)))  # rows allowed at or above
+    if k <= 0:
+        return float(np.nextafter(srt[-1], np.inf))
+    t = float(srt[len(srt) - k])
+    if (normal_scores >= t).mean() > target_fpr:  # ties at t
+        t = float(np.nextafter(t, np.inf))
+    return t
 
 
 def metrics(scores: np.ndarray, y: np.ndarray, cats: list[str], thr: float) -> dict[str, Any]:
@@ -158,7 +161,9 @@ def train(
     q1, med, q3 = np.percentile(normal, [25, 50, 75], axis=0)
     scales = np.maximum(q3 - q1, 0.25)
     model = PhantomModel(forest, 0.0, med.round(6).tolist(), scales.round(6).tolist())
-    thr = best_threshold(model.scores(x_val), y_val)
+    val_scores = model.scores(x_val)
+    thr = fpr_threshold(val_scores[y_val == 0])
+    achieved_fpr = float((val_scores[y_val == 0] >= thr).mean())
     model.threshold = thr
     val = metrics(model.scores(x_val), y_val, ["Normal" if v == 0 else "Attack" for v in y_val], thr)
 
@@ -171,7 +176,10 @@ def train(
         "UNSW-NB15 state, service, TTL, jitter, window and connection-count features are not used.",
         "UNSW-NB15 was recorded on a 2015 testbed with Argus/Bro flow records; DECTOVAR's own flows come from a "
         "different sensor, so live score distributions can differ from the evaluation.",
-        "The threshold maximises F1 on a 20% validation part of the training file; it is not tuned on the test file.",
+        f"The threshold is set at a {TARGET_FPR:.0%} false positive rate on the normal rows of a 20% validation part "
+        f"of the training file ({achieved_fpr:.2%} achieved); it was fixed before the test file was scored.",
+        "The test file's attack share is far higher than on a real network, so its precision and F1 do not carry "
+        "over to live traffic. Recall and false positive rate are the figures to quote.",
         "An unsupervised model flags unusual flows, not attacks as such; benign but rare traffic also scores high.",
     ]
     limitations += [m + " Trained with --allow-row-count-mismatch." for m in mismatch]
@@ -187,6 +195,11 @@ def train(
         "files": {k: {"name": p.name, "sha256": digests[k], "rows": counts[k]} for k, p in files.items()},
         "features": FEATURE_NAMES,
         "threshold": thr,
+        "threshold_rule": {
+            "target_false_positive_rate": TARGET_FPR,
+            "achieved_validation_fpr": round(achieved_fpr, 6),
+            "normal_validation_rows": int((y_val == 0).sum()),
+        },
         "validation": val,
         "seed": SEED,
         "n_estimators": n_estimators,

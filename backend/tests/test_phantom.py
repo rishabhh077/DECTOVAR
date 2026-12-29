@@ -83,6 +83,21 @@ def test_training_method_and_evaluation(trained: Any) -> None:
     assert len(meta["files"]["train"]["sha256"]) == 64 and meta["files"]["test"]["rows"] == 1000
     assert meta["training_rows"] == 1200  # normal rows of the 80% fitting part only
     assert 0 < model.threshold <= 1 and model.threshold == meta["threshold"]
+    rule = meta["threshold_rule"]
+    assert rule["target_false_positive_rate"] == 0.01 and rule["achieved_validation_fpr"] <= 0.01
+    assert any("Recall and false positive rate" in x for x in ev["limitations"])
+
+
+def test_fpr_threshold() -> None:
+    import numpy as np
+
+    from dectovar.phantom.train import fpr_threshold
+
+    s = np.linspace(0, 1, 1000)
+    t = fpr_threshold(s)
+    assert (s >= t).mean() <= 0.01 and (s >= t).sum() == 10
+    tied = np.array([0.5] * 995 + [0.9] * 5)
+    assert (tied >= fpr_threshold(tied)).mean() <= 0.01
 
 
 def test_row_counts_and_columns_are_checked(tmp_path: Path) -> None:

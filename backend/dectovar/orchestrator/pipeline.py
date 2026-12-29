@@ -366,7 +366,7 @@ def phantom_candidate(
         event_count=1,
         title=f"Unusual flow from {ev.src_ip} to {ev.dst_ip}",
         description=f"The behavioural model scored this flow {score:.3f} (threshold {thr:.3f}). "
-        f"Largest differences from the baseline: {names}.",
+        f"Furthest from the normal median (a distance, not the model's reasoning): {names}.",
         summary=f"Anomaly score {score:.3f} above the model threshold {thr:.3f}.",
         observations=[obs("anomaly_score", "Anomaly score", round(score, 4), round(thr, 4), None)],
         ratio=ratio,
