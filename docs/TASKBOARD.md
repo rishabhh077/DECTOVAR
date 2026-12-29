@@ -49,7 +49,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | A1 | Test strategy and cases mapped to the acceptance list | P1 | – | done | Each acceptance item has a check | `docs/qa/` |
 | A2 | Independent labelled scenario generator, including hard benign cases | P1 | – | done | Written from the contract, not from MIKASA's code | `qa/scenarios` |
 | A3 | API contract, auth, role and validation tests | P1 | M2 M3 | doing | Every route by every role | `qa/api` |
-| A4 | WebSocket tests | P1 | M8 | done | Ticket reuse, origin, order, slow client | `qa/api` |
+| A4 | WebSocket tests | P1 | M8 | done: 20 of 20 (b63fc70) | Ticket reuse, origin, order, slow client | `qa/api` |
 | A5 | Detection evaluation: P, R, F1, FPR, FNR, latency | P1 | A2 M6 | doing | Script writes the JSON that the API serves | `qa/eval` |
 | A11 | Detection limits: recall against attack intensity (scan rate, guess rate, sources, volume), at and below each threshold | P2 | A5 | done | A curve or table per rule that shows where misses begin. Thresholds are not tuned from it | `qa/eval` |
 | A6 | Browser test of the ten-step journey | P1 | E4–E9 | done: ten steps, 5 of 5 runs from a reset database, about 41 s each (web d2ef232, API 33d7986); the approval path passes 3 of 3 with three real accounts (47d58d7) | Passes from a clean database | `qa/e2e` |
