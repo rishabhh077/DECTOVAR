@@ -348,6 +348,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.6 (2026-12-29): reports defined: allowed fields per kind, `origins` covers everything shown, shortened lists say so.
 - v1.5 (2026-12-29): how correlation opens and links incidents.
 - v1.4 (2026-12-29): overview definitions, posture shown per origin, optional `comparison` on observations.
 - v1.3 (2026-12-29): allowlist direction, the meaning of the two latencies, optional `evidence.sources`, repeatable incident filters, unknown ingest fields.
@@ -357,4 +358,3 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
   `/auth/token`, CSRF scope, role per route, alert transitions, no default window on triage lists, `Incident.run_id`, offline engine.
 
 - v1 (2026-12-29): first version.
-- v1.6: reports defined: allowed fields per kind, `origins` covers everything shown, shortened lists say so.
