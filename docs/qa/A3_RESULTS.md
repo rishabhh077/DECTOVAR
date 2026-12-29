@@ -77,7 +77,26 @@ operator's remedy is the rule's allowlist. Same input twice and fully shuffled i
   and sign-out (cookie gone, shell redirects to /login); reduced motion (no long or infinite animations);
   deactivated user is sent to /login without any navigation by the test; D2 two-tab race with and
   without Web Locks.
-- Fail: shell axe at 360/768/1280 px: D14 (ink-4 contrast 3.37:1, 11 nodes) and D15 (account button
+- Fail: shell axe at 360/768/1280 px: D15 (ink-4 contrast 3.37:1, 11 nodes) and D16 (account button
   name does not contain its visible initials).
 - Not tested here: the 4401 close code on deactivation (A4, on the socket itself); screen reader output;
   browsers other than Chromium.
+
+## A6 journey, steps 1-9 (API dba8362, web f913998, clean dectovar_test)
+
+`qa/e2e/test_journey.py` after `qa/e2e/reset_test_db.sh`: passes, about 36 s. 9 of 10 runs passed; the one
+failure printed a bare `assert (False)`, which points to the stored-note check reading the API before the
+note was saved; that check now polls for 5 s and names what is missing. 3/3 since. Screenshots in
+`qa/e2e/shots/` (gitignored).
+
+- Driven through the page: landing → /login → demo button → Command Centre (four KPIs equal `/overview`
+  on the clean DB) → Live Threat Monitor, Multi-stage intrusion at 20× → alerts arrive with no
+  navigation, every row `data-origin="simulation"`, row count equals the run's alerts → Command Centre
+  Simulation posture equals `/overview?origin=simulation` → the highest-risk alert from the feed: title,
+  observation rows and values, sample-flow count, risk score, severity and recommendations equal the API
+  → its Incident panel → incident moved Investigating, Contained, Resolved through "Change status" (API
+  agrees each time) → note added and stored.
+- A simulation label is on /live, /command (simulation posture), /alerts/<id> and /incidents/<id>.
+- No console errors or uncaught exceptions during the journey.
+- Not yet covered: the action approval path as admin (step 9, needs E8 /response) and step 10, reports
+  (needs E9).

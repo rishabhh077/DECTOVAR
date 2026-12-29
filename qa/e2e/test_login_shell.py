@@ -281,7 +281,7 @@ def test_d2_two_tabs_survive_a_simultaneous_refresh(browser: Browser, user: dict
     ctx.clear_cookies()
     ctx.add_cookies(keep)  # type: ignore[arg-type]
     for t in (a, b):
-        t.page.get_by_role("navigation", name="Primary").locator("a[href=\"/network\"]").click(no_wait_after=True)
+        t.page.get_by_role("navigation", name="Primary").locator('a[href="/network"]').click(no_wait_after=True)
     if not locks:
         for _ in range(100):
             if len(held) >= 2:
