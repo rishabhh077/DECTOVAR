@@ -168,6 +168,9 @@ def _touch(od: OrderedDict[Any, float], key: Any, ts: float, cap: int) -> None:
         od.popitem(last=False)
 
 
+DISTRIBUTED_RULES = frozenset({"ares.brute_force.auth", "ares.brute_force.flow"})
+
+
 class Engine:
     def __init__(
         self,
@@ -275,10 +278,20 @@ class Engine:
     # ------------------------------------------------------------------ helpers
 
     def _active(self, rule: str, ev: Event) -> RuleSettings | None:
+        """The rule's settings, or None when it is disabled or the event is exempt by its allowlist.
+
+        The allowlist exempts the source address (contract v1.3), except for exfiltration, where it exempts the
+        external destination. Rules with a distributed path check the source themselves, because the allowlist
+        never applies to a distributed alert.
+        """
         s = self.settings.get(rule)
-        if s is None or not s.enabled or s.allowed(ev.src_ip, ev.dst_ip):
+        if s is None or not s.enabled:
             return None
-        return s
+        if rule in DISTRIBUTED_RULES:
+            return s
+        if rule == "ares.data_exfiltration":
+            return None if s.allowed(ev.dst_ip) else s
+        return None if s.allowed(ev.src_ip) else s
 
     def _emit(
         self,
@@ -431,9 +444,11 @@ class Engine:
         svc = ev.service or "?"
         # per source
         thr, win_s = p["failures"], p["window_s"]
-        w = self._win(ctx, rule, (ev.src_ip, ev.dst_ip, svc))
-        w.add(ev.ts, ev.username, ev.id, win_s, self.max_entries, kind="auth")
-        d = self._decide(w, ev, w.count >= thr)
+        d: bool | None = None
+        if not s.allowed(ev.src_ip):
+            w = self._win(ctx, rule, (ev.src_ip, ev.dst_ip, svc))
+            w.add(ev.ts, ev.username, ev.id, win_s, self.max_entries, kind="auth")
+            d = self._decide(w, ev, w.count >= thr)
         if d is not None:
             if d:
                 self._mark_crossed(ctx, ev.src_ip, ev.ts)
@@ -508,7 +523,8 @@ class Engine:
             return
         thr, win_s = p["attempts"], p["window_s"]
         seen = ctx.auth_seen.get((ev.src_ip, ev.dst_ip))
-        if seen is None or seen < ev.ts - win_s:  # authentication logs exist: the auth rule covers it
+        # skipped when authentication logs exist for the pair (the auth rule covers it) or the source is allowlisted
+        if (seen is None or seen < ev.ts - win_s) and not s.allowed(ev.src_ip):
             w = self._win(ctx, rule, (ev.src_ip, ev.dst_ip, ev.dst_port))
             w.add(ev.ts, None, ev.id, win_s, self.max_entries)
             d = self._decide(w, ev, w.count >= thr)

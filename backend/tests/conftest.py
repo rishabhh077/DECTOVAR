@@ -80,9 +80,9 @@ class Api:
 
         return self.db(_add)
 
-    def new_client(self, peer: str = "127.0.0.1") -> Client:
+    def new_client(self, peer: str = "127.0.0.1", raise_server_exceptions: bool = True) -> Client:
         """An independent cookie jar on the app's loop, connecting from `peer`."""
-        return Client(self, peer)
+        return Client(self, peer, raise_server_exceptions)
 
     def login(self, email: str, password: str = PASSWORD) -> Client:
         c = self.new_client()
@@ -102,9 +102,11 @@ class Api:
 
 
 class Client:
-    def __init__(self, api: Api, peer: str) -> None:
+    def __init__(self, api: Api, peer: str, raise_server_exceptions: bool = True) -> None:
         self.api = api
-        transport = httpx.ASGITransport(app=api.client.app, client=(peer, 50000))
+        transport = httpx.ASGITransport(
+            app=api.client.app, client=(peer, 50000), raise_app_exceptions=raise_server_exceptions
+        )
         self.ac = httpx.AsyncClient(transport=transport, base_url=BASE)
 
     @property

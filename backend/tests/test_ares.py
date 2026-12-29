@@ -369,3 +369,33 @@ def test_offline_evaluate_contract_shape_and_determinism() -> None:
     assert a["rule_id"] == "ares.port_scan.vertical" and a["first_seen"].endswith("Z") and a["incident_id"] is None
     assert len(a["evidence"]["sample_flow_ids"]) <= 50
     assert evaluate(flows, [], {"ares.port_scan.vertical": {"enabled": False}}) == []
+
+
+def test_d9_allowlist_exempts_source_not_target() -> None:
+    # the monitoring host 10.0.0.10 is allowlisted: its own scans are ignored ...
+    s = merge_settings({"ares.port_scan.vertical": {"allowlist": ["10.0.0.10/32"]}})
+    own = [flow(i * 0.1, src=SRV, dst=WS, dport=1000 + i) for i in range(40)]
+    assert rules(run(own, s)) == []
+    # ... but a scan against it is still detected
+    assert rules(run([flow(i * 0.1, dport=1000 + i) for i in range(40)], s)) == ["ares.port_scan.vertical"]
+
+
+def test_d9_exfiltration_allowlist_is_the_external_destination() -> None:
+    def up(dst: str) -> list[Event]:
+        return [flow(i, src=WS, dst=dst, dport=443, state="SF", bout=20_000_000, bin_=10_000) for i in range(15)]
+
+    by_dst = merge_settings({"ares.data_exfiltration": {"allowlist": ["203.0.113.0/24"]}})
+    assert rules(run(up("203.0.113.9"), by_dst)) == []
+    assert rules(run(up("192.0.2.9"), by_dst)) == ["ares.data_exfiltration"]
+    by_src = merge_settings({"ares.data_exfiltration": {"allowlist": [f"{WS}/32"]}})
+    assert rules(run(up("192.0.2.9"), by_src)) == ["ares.data_exfiltration"]  # the internal source is not exempt
+
+
+def test_d9_allowlist_never_hides_distributed_attack() -> None:
+    srcs = [f"198.51.100.{i}" for i in range(1, 13)]
+    s = merge_settings({"ares.brute_force.auth": {"allowlist": ["198.51.100.0/24"]}})
+    evs = [auth(i * 2.0, src=srcs[i % 12], user=f"u{i}") for i in range(40)]
+    a = run(evs, s)
+    assert rules(a) == ["ares.brute_force.auth"] and a[0].src_ip is None
+    # a single allowlisted source alone is exempt
+    assert run([auth(i, src=srcs[0]) for i in range(30)], s) == []

@@ -12,6 +12,7 @@ the local indicator set.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 import time
 import uuid
@@ -219,23 +220,38 @@ class Pipeline:
             result.created = list(created.values())
             result.updated = list(updated.values())
 
-            if flow_rows:
-                await db.execute(insert(models.Flow), flow_rows)
-            if auth_rows:
-                await db.execute(insert(models.AuthEvent), auth_rows)
-            await _upsert_assets(db, flow_rows, auth_rows, origin, self.criticality)
-            if result.created:
-                await db.execute(insert(models.Alert), [row_from_state(a) for a in result.created])
-            for a in result.updated:
-                await db.execute(
-                    update(models.Alert).where(models.Alert.id == uuid.UUID(a.id)).values(**update_values(a))
-                )
-            for a in (*result.created, *result.updated):
-                a.dirty = False
-            incidents: list[Any] = []
-            if self.correlator is not None and (result.created or result.updated):
-                incidents = await self.correlator(db, result.created, result.updated)
-            await db.commit()
+            # D8: engine and dedupe state already reflect this batch. If persisting fails, undo the dedupe
+            # entries the batch created (and the incident links it set), so the next activity creates the alert
+            # again instead of updating a row that does not exist.
+            prior_incident = {a.id: a.incident_id for a in result.updated}
+            try:
+                if flow_rows:
+                    await db.execute(insert(models.Flow), flow_rows)
+                if auth_rows:
+                    await db.execute(insert(models.AuthEvent), auth_rows)
+                await _upsert_assets(db, flow_rows, auth_rows, origin, self.criticality)
+                if result.created:
+                    await db.execute(insert(models.Alert), [row_from_state(a) for a in result.created])
+                for a in result.updated:
+                    await db.execute(
+                        update(models.Alert).where(models.Alert.id == uuid.UUID(a.id)).values(**update_values(a))
+                    )
+                for a in (*result.created, *result.updated):
+                    a.dirty = False
+                incidents: list[Any] = []
+                if self.correlator is not None and (result.created or result.updated):
+                    incidents = await self.correlator(db, result.created, result.updated)
+                await db.commit()
+            except BaseException:
+                with contextlib.suppress(Exception):
+                    await db.rollback()
+                for a in result.created:
+                    if self.dedupe.active.get(a.dedupe_key) is a:
+                        del self.dedupe.active[a.dedupe_key]
+                for a in result.updated:
+                    a.incident_id = prior_incident.get(a.id)
+                    a.dirty = True
+                raise
 
         nbytes = sum(int(r["bytes_in"]) + int(r["bytes_out"]) for r in flow_rows)
         self.rate.add(origin, result.accepted, nbytes)

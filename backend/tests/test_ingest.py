@@ -172,3 +172,31 @@ def test_d5_seed_demo_enables_demo_login(api: Api) -> None:
     api.run(ensure_demo_user)
     r = api.new_client().post("/api/v1/auth/demo", headers=H)
     assert r.status_code == 200 and r.json()["user"]["is_demo"] is True
+
+
+def test_d8_failed_commit_does_not_lose_the_alert(api: Api, monkeypatch: Any) -> None:
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    _, key = setup(api)
+    c = api.new_client(raise_server_exceptions=False)
+    k = {"X-Sensor-Key": key}
+    t0 = datetime.now(UTC) - timedelta(seconds=60)
+    assert c.post(INGEST, json={"flows": [flow(i, t0) for i in range(10)]}, headers=k).status_code == 202
+
+    real = AsyncSession.commit
+    state = {"fail": True}
+
+    async def flaky(self: AsyncSession) -> None:
+        if state["fail"]:
+            state["fail"] = False
+            raise RuntimeError("simulated commit failure")
+        await real(self)
+
+    monkeypatch.setattr(AsyncSession, "commit", flaky)
+    assert c.post(INGEST, json={"flows": [flow(i, t0) for i in range(10, 40)]}, headers=k).status_code == 500
+    monkeypatch.setattr(AsyncSession, "commit", real)
+    assert count(api, models.Alert) == 0 and count(api, models.Flow) == 10
+    # the sensor resends (or the attack continues): the alert is created, not "updated" into nothing
+    r = c.post(INGEST, json={"flows": [flow(i, t0) for i in range(40, 45)]}, headers=k)
+    assert r.status_code == 202
+    assert count(api, models.Alert) == 1
