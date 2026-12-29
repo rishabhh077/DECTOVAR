@@ -89,12 +89,13 @@ def test_unreadable_files_fail(caps: Path, name: str) -> None:
 
 
 def test_truncated_file_says_so(caps: Path) -> None:
-    """D28: a capture cut mid-packet must not pass as a whole import."""
+    """D28 as decided: complete records are imported as a partial recording, with a warning and exit 2."""
     r = sensor("--dry-run", "pcap", str(caps / "truncated.pcap"))
-    own_words = [
-        line for line in r.stderr.splitlines() if "truncat" in line.lower() and not line.startswith("WARNING: Pcap")
-    ]
-    assert r.returncode != 0 or own_words, f"truncated import passed silently (exit {r.returncode}): {r.stderr[-300:]}"
+    assert r.returncode == 2, (r.returncode, r.stderr[-300:])
+    assert "truncated.pcap is cut short after 35 packets; imported as a partial recording" in r.stderr, r.stderr
+    assert len(flows(r.stdout)) >= 1
+    whole = sensor("--dry-run", "pcap", str(caps / "mixed.pcap"))
+    assert whole.returncode == 0 and "cut short" not in whole.stderr
 
 
 def test_key_handling(caps: Path) -> None:
@@ -129,5 +130,12 @@ def test_real_import_is_a_replay_recording(caps: Path) -> None:
             == 0
         )
         httpx.delete(f"{API}/runs/{run_id}", headers=h)
+        cut = sensor("--api", "http://127.0.0.1:8001", "pcap", "--rebase", str(caps / "truncated.pcap"), key=s["key"])
+        assert cut.returncode == 2, cut.stderr
+        cut_id = re.search(r"replay run ([0-9a-f-]{36})", cut.stderr + cut.stdout)
+        assert cut_id, cut.stderr
+        cut_run = httpx.get(f"{API}/runs/{cut_id.group(1)}", headers=h).json()
+        assert cut_run["scenario_name"] == "truncated.pcap (partial)" and cut_run["kind"] == "replay", cut_run
+        httpx.delete(f"{API}/runs/{cut_id.group(1)}", headers=h)
     finally:
         httpx.delete(f"{API}/sensors/{s['id']}", headers=h)
