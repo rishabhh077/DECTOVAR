@@ -7,6 +7,7 @@ import { DataTable } from "@/components/charts/chart-frame";
 import type { DetectionLimitRow, DetectionLimits, Evaluation, Throughput } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDateTime, formatInt, formatPercent } from "@/lib/format";
+import { ScrollRegion } from "@/components/ui/scroll-region";
 
 /** "Synthetic traffic" travels with every figure measured on ARMIN's generator (DECISIONS #13). */
 export function SyntheticStamp({ className }: { className?: string }) {
@@ -91,7 +92,7 @@ export function EvaluationBody({ ev }: { ev: Evaluation }) {
         </Sub>
         {ev.per_rule?.length ? (
           <Sub title="By rule">
-            <div className="relative overflow-x-auto">
+            <ScrollRegion label="Results by rule, scrolls sideways" className="overflow-x-auto">
               <DataTable
                 caption="Results by rule"
                 columns={[
@@ -107,7 +108,7 @@ export function EvaluationBody({ ev }: { ev: Evaluation }) {
                   fp: <span className={cn("font-mono tabular-nums", r.fp > 0 && "text-sev-medium")}>{formatInt(r.fp)}</span>,
                 }))}
               />
-            </div>
+            </ScrollRegion>
           </Sub>
         ) : null}
       </div>
@@ -231,7 +232,7 @@ export function DetectionLimitsView({ limits }: { limits: DetectionLimits }) {
         <span className="inline-flex items-center gap-1.5"><StepMark recall={0.5} /> some</span>
         <span className="inline-flex items-center gap-1.5"><StepMark recall={0} /> none</span>
       </p>
-      <div className="relative overflow-x-auto">
+      <ScrollRegion label="Recall at each step of attack intensity, scrolls sideways" className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-[13px]">
           <caption className="sr-only">Recall at each step of attack intensity</caption>
           <thead>
@@ -269,13 +270,13 @@ export function DetectionLimitsView({ limits }: { limits: DetectionLimits }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <p className="text-[12px] leading-5 text-ink-3">These describe the default thresholds on synthetic traffic. They are not a target to tune towards.</p>
       <Button size="sm" variant="quiet" aria-expanded={all} onClick={() => setAll((v) => !v)}>
         {all ? "Hide every row" : `Show every row (${formatInt(limits.rows.length)})`}
       </Button>
       {all ? (
-        <div className="relative max-h-[420px] overflow-auto">
+        <ScrollRegion label="Every step of the detection-limits sweep, scrolls" className="max-h-[420px] overflow-auto">
           <DataTable
             caption="Every step of the detection-limits sweep"
             columns={[
@@ -293,7 +294,7 @@ export function DetectionLimitsView({ limits }: { limits: DetectionLimits }) {
               r: <span className="font-mono tabular-nums">{formatPercent(r.recall, 0)}</span>,
             }))}
           />
-        </div>
+        </ScrollRegion>
       ) : null}
     </div>
   );

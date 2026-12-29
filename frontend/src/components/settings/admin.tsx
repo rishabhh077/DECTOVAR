@@ -18,6 +18,7 @@ import { useResource } from "@/lib/api/use-resource";
 import { ROLES, WINDOWS, WINDOW_LABEL, type Role, type TimeWindow } from "@/lib/domain";
 import { formatCount, formatDateTime, formatInt, formatRelative } from "@/lib/format";
 import { passwordProblem } from "./logic";
+import { ScrollRegion } from "@/components/ui/scroll-region";
 
 const ROLE_LABEL: Record<Role, string> = { viewer: "Viewer", analyst: "Analyst", admin: "Admin" };
 const ROLE_HINT: Record<Role, string> = {
@@ -85,7 +86,7 @@ export function SensorsPanel() {
           A sensor sends flow and authentication events to /ingest with its own key. Add one above; the key is shown once.
         </EmptyState>
       ) : (
-        <div className="relative overflow-x-auto">
+        <ScrollRegion label="Sensors, scrolls sideways" className="overflow-x-auto">
           <DataTable
             caption="Sensors"
             columns={[
@@ -107,7 +108,7 @@ export function SensorsPanel() {
               ),
             }))}
           />
-        </div>
+        </ScrollRegion>
       )}
 
       <Dialog
@@ -241,7 +242,7 @@ export function UsersPanel({ meId }: { meId: string | null }) {
       ) : list.status === "error" && !list.data ? (
         <ErrorState error={list.error} onRetry={list.reload} />
       ) : (
-        <div className="relative overflow-x-auto">
+        <ScrollRegion label="Users, scrolls sideways" className="overflow-x-auto">
           <DataTable
             caption="Users"
             columns={[
@@ -303,7 +304,7 @@ export function UsersPanel({ meId }: { meId: string | null }) {
               l: u.last_login_at ? <span title={formatDateTime(u.last_login_at)}>{formatRelative(u.last_login_at)}</span> : "never",
             }))}
           />
-        </div>
+        </ScrollRegion>
       )}
       <Dialog
         open={confirm !== null}
@@ -460,7 +461,7 @@ export function AuditPanel() {
       ) : (
         <>
           <p className="text-[12.5px] text-ink-3">{formatCount(total, "entry", "entries")}, newest first.</p>
-          <div className="relative overflow-x-auto">
+          <ScrollRegion label="Audit log, scrolls sideways" className="overflow-x-auto">
             <DataTable
               caption="Audit log"
               columns={[
@@ -491,7 +492,7 @@ export function AuditPanel() {
                 i: <span className="font-mono text-[12px] text-ink-3">{e.ip ?? "–"}</span>,
               }))}
             />
-          </div>
+          </ScrollRegion>
           {total > PAGE ? (
             <div className="flex items-center justify-between gap-3">
               <Button size="sm" variant="quiet" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>

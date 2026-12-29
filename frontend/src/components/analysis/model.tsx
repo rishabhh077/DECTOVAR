@@ -10,6 +10,7 @@ import { OriginStamp } from "@/components/ui/origin";
 import type { Anomaly, ModelInfo, ScoreDistribution } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatClock, formatDateTime, formatEndpoint, formatInt, formatPercent } from "@/lib/format";
+import { ScrollRegion } from "@/components/ui/scroll-region";
 
 export function CopyCommand({ command }: { command: string }) {
   const [done, setDone] = useState(false);
@@ -182,7 +183,7 @@ export function topShares(features: Anomaly["features"], n = 3) {
 
 export function AnomalyTable({ items }: { items: Anomaly[] }) {
   return (
-    <div className="relative overflow-x-auto">
+    <ScrollRegion label="Flows scored above the threshold, scrolls sideways" className="overflow-x-auto">
       <DataTable
         caption="Flows scored above the threshold"
         columns={[
@@ -227,6 +228,6 @@ export function AnomalyTable({ items }: { items: Anomaly[] }) {
           ),
         }))}
       />
-    </div>
+    </ScrollRegion>
   );
 }

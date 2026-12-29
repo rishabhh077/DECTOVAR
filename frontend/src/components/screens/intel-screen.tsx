@@ -24,6 +24,7 @@ import { formatCount, formatDate, formatDateTime, formatInt, formatRelative } fr
 import { can } from "@/lib/roles";
 import { useSession } from "@/lib/session";
 import { OriginControl, WindowControl, originParam, useOriginFilter, useWindowFilter } from "./filters";
+import { ScrollRegion } from "@/components/ui/scroll-region";
 
 /** A plausible IPv4 or IPv6 address, checked before it is put in a URL. The API decides the rest. */
 export function looksLikeIp(v: string): boolean {
@@ -170,7 +171,7 @@ export function IntelScreen() {
                   : "No list has been downloaded yet, so nothing can match. An admin can sync a source above."}
               </EmptyState>
             ) : (
-              <div className="relative overflow-x-auto">
+              <ScrollRegion label="Flow addresses that match an indicator, scrolls sideways" className="overflow-x-auto">
                 <DataTable
                   caption="Flow addresses that match an indicator"
                   columns={[
@@ -205,7 +206,7 @@ export function IntelScreen() {
                     ),
                   }))}
                 />
-              </div>
+              </ScrollRegion>
             )}
           </PanelBody>
         </Panel>
@@ -260,7 +261,7 @@ export function IntelScreen() {
             <p className="text-[13px] text-ink-3">{indQ ? "No indicator starts with that." : "No list has been downloaded yet."}</p>
           ) : (
             <>
-              <div className="relative overflow-x-auto">
+              <ScrollRegion label="Indicators from downloaded lists, scrolls sideways" className="overflow-x-auto">
                 <DataTable
                   caption="Indicators from downloaded lists"
                   columns={[
@@ -278,7 +279,7 @@ export function IntelScreen() {
                     asof: formatDate(i.as_of),
                   }))}
                 />
-              </div>
+              </ScrollRegion>
               {indicators.data && indicators.data.total > 25 ? (
                 <div className="mt-3 flex items-center justify-between gap-3">
                   <Button size="sm" variant="quiet" disabled={indOffset === 0} onClick={() => setIndOffset(Math.max(0, indOffset - 25))}>
