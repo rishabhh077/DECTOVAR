@@ -1,0 +1,33 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+# node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+# data and artefacts that are downloaded or generated
+backend/data/raw/
+backend/data/cache/
+backend/reports_out/
+*.pcap
+*.pcapng
+!qa/fixtures/*.pcap
+*.log
+.claude/settings.local.json

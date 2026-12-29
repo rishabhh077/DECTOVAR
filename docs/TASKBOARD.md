@@ -1,0 +1,74 @@
+# Task board
+
+P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a bonus.
+
+## MIKASA
+
+| ID | Task | Pri | Needs | Status | Acceptance | Files |
+|---|---|---|---|---|---|---|
+| M1 | Project skeleton, config, DB models, first Alembic migration | P1 | – | todo | `alembic upgrade head` works on an empty database | `backend/` |
+| M2 | OpenAPI for the whole contract; every route present with its final schema | P1 | M1 | todo | EREN can generate types. Unfinished routes return 501, never made-up data | `backend/dectovar/api` |
+| M3 | Auth, roles, CSRF header, rate limit, audit log, WS tickets | P1 | M1 | todo | Contract section passes ARMIN's tests | `core/` |
+| M4 | Ingest pipeline and persistence | P1 | M1 | todo | 1000-event batch accepted; bad rows are reported individually | `ghost/` |
+| M5 | ARES rule engine, pure and event-time | P1 | – | todo | Unit tests on both sides of every threshold, and out-of-order events | `ares/` |
+| M6 | Orchestrator: dedupe, risk score, correlation, incidents | P1 | M4 M5 | todo | `multi_stage` gives one incident, not many | `orchestrator/` `titan/` |
+| M7 | Simulation and replay run engine | P1 | M4 | todo | Same seed gives same alerts at 1x and 20x | `runs/` |
+| M8 | WebSocket hub | P1 | M3 | todo | Slow client cannot stall ingest | `core/` |
+| M9 | Overview, network, analytics endpoints | P1 | M4 | todo | Totals reconcile with the lists | `ghost/` `oracle/` |
+| M10 | Reports: PDF, CSV, JSON | P1 | M6 | todo | Opens, states its origins, CSV is injection-safe | `oracle/` |
+| M11 | CIPHER feeds and enrichment | P2 | M4 | todo | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
+| M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | todo | One command reproduces the metrics file | `phantom/` |
+| M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | todo | pcap to alerts, end to end, without root | `sensor/` |
+| M14 | Dockerfiles for both apps, Compose | P2 | M1 E1 | todo | Builds and starts healthy; blocked until Docker is installed | root |
+| M15 | Throughput and latency benchmark | P2 | M6 | todo | Script writes the results file | `bench/` |
+
+## EREN
+
+| ID | Task | Pri | Needs | Status | Acceptance | Files |
+|---|---|---|---|---|---|---|
+| E1 | Next.js skeleton, tokens, type, core components, `DESIGN.md` | P1 | – | todo | Builds under `strict` | `frontend/` |
+| E2 | API client, auth flow, WebSocket client with resync | P1 | M2 M3 | todo | Handles 401 refresh, reconnect and `seq` gaps | `lib/` |
+| E3 | App shell, login, demo entry, page transitions | P1 | E1 | todo | Keyboard usable; works at 360 px | `app/` |
+| E4 | Command Centre | P1 | E2 M9 | todo | Real data; origin labelled | |
+| E5 | Live Threat Monitor with run controls | P1 | E2 M7 M8 | todo | Start a scenario, watch alerts arrive | |
+| E6 | Network Activity with topology | P1 | E2 M9 | todo | 60 nodes stays smooth; has a table alternative | |
+| E7 | Incident list and investigation, alert evidence | P1 | E2 M6 | todo | Evidence shows observed against threshold | |
+| E8 | Incident Response with approval | P1 | E2 M6 | todo | Says plainly that DECTOVAR executes nothing | |
+| E9 | Reports and Analytics | P1 | E2 M9 M10 | todo | Generate and download | |
+| E10 | Landing page | P1 | E1 | todo | Previews are the real UI, no invented customers or numbers | |
+| E11 | Threat Intelligence | P2 | E2 M11 | todo | `unavailable` and `no_match` look different | |
+| E12 | AI Analysis | P2 | E2 M12 | todo | Shows evaluation limits; handles `not_trained` | |
+| E13 | Settings, users, sensors, rules, profile | P2 | E2 M3 | todo | Hidden and refused by role | |
+| E14 | Loading, empty, error, offline, reduced motion, a11y pass | P2 | E3–E13 | todo | axe has no serious issues | |
+
+## ARMIN
+
+| ID | Task | Pri | Needs | Status | Acceptance | Files |
+|---|---|---|---|---|---|---|
+| A1 | Test strategy and cases mapped to the acceptance list | P1 | – | todo | Each acceptance item has a check | `docs/qa/` |
+| A2 | Independent labelled scenario generator, including hard benign cases | P1 | – | todo | Written from the contract, not from MIKASA's code | `qa/scenarios` |
+| A3 | API contract, auth, role and validation tests | P1 | M2 M3 | todo | Every route by every role | `qa/api` |
+| A4 | WebSocket tests | P1 | M8 | todo | Ticket reuse, origin, order, slow client | `qa/api` |
+| A5 | Detection evaluation: P, R, F1, FPR, FNR, latency | P1 | A2 M6 | todo | Script writes the JSON that the API serves | `qa/eval` |
+| A6 | Browser test of the ten-step journey | P1 | E4–E9 | todo | Passes from a clean database | `qa/e2e` |
+| A7 | Security assessment | P2 | M3 | todo | Written findings with reproduction | `docs/qa/` |
+| A8 | Responsive, accessibility, browser checks | P2 | E14 | todo | 360, 768, 1280, 1920 | `qa/e2e` |
+| A9 | Clean-clone startup check of the README | P2 | L4 | todo | Followed literally | |
+| A10 | Regression and release-readiness report | P2 | all | todo | Lists what was not tested | `docs/qa/` |
+
+## LEVI
+
+| ID | Task | Status |
+|---|---|---|
+| L1 | Architecture, contract, board, delegation | done |
+| L2 | Integration checkpoint 1: login, run a scenario, alert on screen | todo |
+| L3 | Integration checkpoint 2: full journey | todo |
+| L4 | README, setup guide, demo script, limitations | todo |
+| L5 | Final review and acceptance | todo |
+
+## Defects
+
+ARMIN adds rows. The owner fixes, ARMIN retests and closes.
+
+| ID | Severity | Owner | Summary | Status |
+|---|---|---|---|---|

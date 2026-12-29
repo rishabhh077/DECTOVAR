@@ -1,0 +1,13 @@
+# Decision log
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | Own git repository in this folder, local commits only | The parent repo is the user's home directory with an unrelated remote. Nothing is pushed without the user asking |
+| 2 | Python 3.12 virtualenv at `backend/.venv` | 3.15 is the system default, but scientific wheels are more dependable on 3.12 |
+| 3 | httpOnly cookies through a same-origin proxy, single-use tickets for WebSocket | Keeps tokens out of JavaScript; browsers cannot set headers on a WebSocket |
+| 4 | No open registration | It is an internal security tool: an admin creates users, a CLI creates the first admin |
+| 5 | PHANTOM uses only features that DECTOVAR flows can supply | So the model that is evaluated is the model that is served |
+| 6 | ARMIN writes the labelled evaluation scenarios independently | MIKASA should not mark their own work |
+| 7 | Live capture is a separate sensor process | Capture needs root on macOS; the API must never run as root |
+| 8 | No LLM in "AI Analysis" | The page shows model scores and feature attributions. Calling a template "AI" would be a false claim |
+| 9 | Intelligence starts from keyless public blocklists; keyed lookups are optional | Works on first run, and no address leaves the machine unless a key is configured |

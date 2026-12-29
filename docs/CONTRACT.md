@@ -1,0 +1,282 @@
+# DECTOVAR interface contract v1
+
+Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
+
+**Changing it:** message LEVI and the affected agent with the reason. LEVI edits this file and adds
+a line to the changelog at the bottom. Adding an optional field is not breaking; anything else is.
+FastAPI's generated `/api/v1/openapi.json` must agree with this file, and ARMIN tests that it does.
+
+## Conventions
+
+- Base path `/api/v1`. JSON, `snake_case`. Ids are UUID strings. Times are ISO 8601 UTC with `Z`.
+- Lists return `{ items: T[], total: number, limit: number, offset: number }`. `limit` defaults to 50, max 200.
+- `window` is one of `15m | 1h | 6h | 24h | 7d | 30d`, and defaults to `1h`.
+- `origin` filter on every list and analytics endpoint: `live | replay | simulation`; omitted means all.
+- Errors: `{ error: { code: string, message: string, details?: unknown, request_id: string } }`.
+  Codes: `validation_error` 422, `unauthenticated` 401, `forbidden` 403, `not_found` 404,
+  `conflict` 409, `rate_limited` 429 (with `Retry-After`), `internal` 500 (never leaks internals).
+
+## Shared types
+
+```ts
+type Origin = "live" | "replay" | "simulation";
+type Severity = "info" | "low" | "medium" | "high" | "critical";
+type Role = "admin" | "analyst" | "viewer";
+type Module = "ghost" | "ares" | "phantom" | "cipher" | "titan" | "oracle" | "levi";
+type Protocol = "tcp" | "udp" | "icmp" | "other";
+type ConnState = "S0" | "SF" | "REJ" | "RSTO" | "RSTR" | "OTH";   // Zeek meanings
+
+interface User { id: string; email: string; name: string; role: Role; is_demo: boolean; is_active: boolean; created_at: string; last_login_at: string | null }
+interface UserRef { id: string; name: string }
+```
+
+## Authentication
+
+Cookies: `dv_access` (15 min) and `dv_refresh` (7 days, rotated on use, path `/api/v1/auth`).
+Both httpOnly, `SameSite=Strict`, and `Secure` outside development.
+Cookie-authenticated `POST/PATCH/DELETE` must send `X-Requested-With: dectovar`, otherwise 403.
+Scripts can use `Authorization: Bearer` from `/auth/token` instead; the header rule does not apply to them.
+
+| Method | Path | Body → Response |
+|---|---|---|
+| POST | `/auth/login` | `{email, password}` → `{user: User}` and cookies. Rate limited per IP and per account. Same error for unknown user and wrong password |
+| POST | `/auth/demo` | → `{user: User}` and cookies. 404 unless `DEMO_MODE=true`. Signs in the seeded demo analyst |
+| POST | `/auth/refresh` | → `{user: User}`. Reuse of a rotated token revokes the whole family |
+| POST | `/auth/logout` | → 204 |
+| POST | `/auth/token` | form `username, password` → `{access_token, token_type: "bearer", expires_in}` |
+| POST | `/auth/ws-ticket` | → `{ticket: string, expires_in: 30}`. Single use |
+| GET / PATCH | `/auth/me` | PATCH `{name}` → `User` |
+| POST | `/auth/change-password` | `{current_password, new_password}` → 204. Revokes other sessions. 403 for the demo user |
+
+Roles. **viewer** reads. **analyst** also triages alerts and incidents, starts runs, proposes actions,
+creates reports. **admin** also approves actions, edits rules, manages sensors and users, reads the audit log.
+
+## Telemetry (GHOST)
+
+```ts
+interface FlowIn {                 // what a sensor sends
+  ts: string; src_ip: string; dst_ip: string; src_port: number | null; dst_port: number | null;
+  protocol: Protocol; service?: string | null; duration_ms: number;
+  bytes_out: number; bytes_in: number; packets_out: number; packets_in: number;   // out = src→dst
+  conn_state: ConnState;
+}
+interface AuthIn { ts: string; src_ip: string; dst_ip: string; dst_port: number | null; service: string; username: string | null; outcome: "success" | "failure" }
+
+interface Flow extends FlowIn { id: string; origin: Origin; run_id: string | null; sensor_id: string | null; received_at: string; anomaly_score: number | null }
+interface AuthEvent extends AuthIn { id: string; origin: Origin; run_id: string | null; sensor_id: string | null; received_at: string }
+```
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/ingest` | Header `X-Sensor-Key`. `{flows?: FlowIn[], auth_events?: AuthIn[]}`, at most 1000 in total → 202 `{accepted, rejected: {index, kind, reason}[]}`. Always `origin: "live"`; a sensor cannot claim otherwise |
+| GET | `/flows` | Filters `window, origin, run_id, src_ip, dst_ip, ip, dst_port, protocol, conn_state, min_anomaly` → page of `Flow`, newest first |
+| GET | `/flows/{id}` | `Flow` |
+| GET | `/auth-events` | Filters `window, origin, src_ip, dst_ip, outcome` |
+| GET | `/network/stats` | `NetworkStats` |
+| GET | `/network/topology` | `Topology`, at most 60 nodes, by bytes and risk |
+
+```ts
+interface NetworkStats {
+  window: string; flows: number; bytes: number; packets: number; unique_sources: number; unique_destinations: number;
+  series: { ts: string; flows: number; bytes_in: number; bytes_out: number }[];
+  protocols: { protocol: Protocol; flows: number; bytes: number }[];
+  top_ports: { port: number; service: string | null; flows: number }[];
+  top_talkers: { ip: string; is_internal: boolean; flows: number; bytes: number }[];
+  conn_states: { state: ConnState; flows: number }[];
+}
+interface Topology {
+  nodes: { id: string; ip: string; label: string | null; kind: "internal" | "external" | "aggregate"; asset_id: string | null; flows: number; bytes: number; open_alerts: number; risk_score: number }[];
+  edges: { id: string; source: string; target: string; flows: number; bytes: number; protocols: Protocol[]; max_severity: Severity | null }[];
+  truncated: boolean;
+}
+```
+
+## Assets
+
+```ts
+interface Asset { id: string; ip: string; hostname: string | null; kind: "server" | "workstation" | "network" | "iot" | "unknown"; criticality: 1 | 2 | 3 | 4 | 5; first_seen: string; last_seen: string; open_alerts: number; risk_score: number; origin: Origin }
+```
+
+`GET /assets`, `GET /assets/{id}` (adds `recent_alerts: Alert[]`), `PATCH /assets/{id}` `{hostname?, kind?, criticality?}`.
+Assets are discovered from internal addresses (RFC 1918, ULA, plus `INTERNAL_CIDRS`).
+
+## Alerts (ARES, PHANTOM, CIPHER)
+
+```ts
+type AlertStatus = "open" | "acknowledged" | "escalated" | "resolved" | "false_positive";
+interface Alert {
+  id: string; rule_id: string; module: "ares" | "phantom" | "cipher"; title: string; description: string;
+  severity: Severity; risk_score: number /* 0–100 */; confidence: number /* 0–1 */; status: AlertStatus;
+  src_ip: string | null; dst_ip: string | null; dst_port: number | null;
+  first_seen: string; last_seen: string; created_at: string; event_count: number;
+  detection_latency_ms: number;      // created_at − received_at of the triggering event
+  mitre: { tactic: string; technique_id: string; technique: string } | null;
+  incident_id: string | null; origin: Origin; run_id: string | null;
+}
+interface AlertDetail extends Alert {
+  evidence: {
+    summary: string;
+    observations: { key: string; label: string; observed: number | string; threshold: number | string | null; unit: string | null }[];
+    risk_factors: { label: string; points: number }[];                // sums to risk_score, before the 100 cap
+    features?: { name: string; value: number; baseline_median: number; contribution: number }[];   // phantom only
+    sample_flow_ids: string[]; sample_auth_event_ids: string[];        // at most 50 each
+  };
+  recommendations: { id: string; title: string; rationale: string; disruptive: boolean }[];
+  notes: { id: string; author: UserRef; body: string; created_at: string }[];
+}
+```
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/alerts` | Filters `window, origin, run_id, severity` (repeatable), `status` (repeatable), `module, rule_id, src_ip, dst_ip, incident_id, q`; `sort=created_at|risk_score|last_seen`, `order=asc|desc` |
+| GET | `/alerts/{id}` | `AlertDetail` |
+| PATCH | `/alerts/{id}` | `{status}` → `AlertDetail` |
+| POST | `/alerts/{id}/notes` | `{body}` → note |
+| POST | `/alerts/{id}/escalate` | `{incident_id?}` → `Incident`; creates one when omitted |
+
+Rule ids: `ares.port_scan.vertical`, `ares.port_scan.horizontal`, `ares.brute_force.auth`,
+`ares.brute_force.flow`, `ares.brute_force.success`, `ares.connection_rate`, `ares.suspicious_port`,
+`ares.data_exfiltration`, `phantom.flow_anomaly`, `cipher.indicator_match`.
+
+```ts
+interface Rule { id: string; module: Module; name: string; description: string; enabled: boolean; severity: Severity;
+  params: { key: string; label: string; value: number; min: number; max: number; unit: string | null }[];
+  mitre: Alert["mitre"]; allowlist: string[] /* CIDRs */; alerts_24h: number; false_positives_24h: number; updated_at: string }
+```
+
+`GET /rules`; `PATCH /rules/{id}` (admin) `{enabled?, severity?, params?: Record<string, number>, allowlist?}`. Applies without a restart.
+
+## Incidents and response (TITAN)
+
+```ts
+type IncidentStatus = "open" | "investigating" | "contained" | "resolved" | "closed";
+type ActionStatus = "proposed" | "approved" | "rejected" | "completed";
+interface Incident { id: string; ref: string /* INC-0001 */; title: string; severity: Severity; risk_score: number; status: IncidentStatus; assignee: UserRef | null; alert_count: number; asset_count: number; src_ips: string[]; created_at: string; updated_at: string; resolved_at: string | null; created_by: "correlation" | "analyst"; origin: Origin }
+interface IncidentDetail extends Incident {
+  summary: { text: string; method: "template"; generated_at: string };
+  correlation: { reason: string; keys: string[] } | null;
+  alerts: Alert[]; assets: Asset[];
+  timeline: { id: string; ts: string; kind: "alert" | "status" | "note" | "action" | "assignment"; title: string; detail: string | null; actor: UserRef | null; alert_id: string | null; severity: Severity | null }[];
+  actions: ResponseAction[];
+}
+interface ResponseAction { id: string; incident_id: string; incident_ref: string; title: string; rationale: string; target: string | null; disruptive: boolean; status: ActionStatus; requested_by: UserRef | null; decided_by: UserRef | null; decided_at: string | null; decision_note: string | null; completed_at: string | null; execution: "manual"; created_at: string }
+```
+
+| Method | Path | Notes |
+|---|---|---|
+| GET / POST | `/incidents` | Filters `status, severity, assignee_id, origin, window, q`. POST `{title, severity, alert_ids}` |
+| GET / PATCH | `/incidents/{id}` | PATCH `{status?, severity?, assignee_id?, title?}`. Allowed: open→investigating→contained→resolved→closed, any earlier state may skip forward, resolved/closed→investigating reopens. Anything else is 409 |
+| POST | `/incidents/{id}/notes` | `{body}` |
+| GET | `/incidents/{id}/related` | `{items: {incident: Incident, reason: string}[]}` |
+| POST | `/incidents/{id}/actions` | `{title, rationale, target?, disruptive}` → `ResponseAction` |
+| GET | `/actions` | Filter `status` |
+| POST | `/actions/{id}/decision` | admin; `{decision: "approve" | "reject", note?}` |
+| POST | `/actions/{id}/complete` | `{note?}`; only from `approved`. Records that a human did it. DECTOVAR executes nothing |
+| GET | `/users/assignable` | `{items: UserRef[]}` |
+
+## Threat intelligence (CIPHER)
+
+```ts
+type ProviderState = "ok" | "stale" | "unconfigured" | "error" | "never_synced";
+interface Provider { id: string; name: string; kind: "feed" | "lookup"; state: ProviderState; indicators: number | null; last_success_at: string | null; last_error: string | null; stale_after_hours: number; homepage: string }
+interface IpReport {
+  ip: string; is_internal: boolean;
+  verdict: "malicious" | "suspicious" | "no_match" | "unavailable";   // "no_match" is not "safe"
+  sources: { provider_id: string; provider: string; state: ProviderState; listed: boolean | null; score: number | null; categories: string[]; detail: string | null; as_of: string | null }[];
+  activity: { flows: number; alerts: number; first_seen: string | null; last_seen: string | null };
+  related_alerts: Alert[]; related_incidents: Incident[];
+}
+interface Indicator { id: string; value: string; type: "ip" | "cidr"; provider_id: string; categories: string[]; first_seen: string | null; as_of: string }
+```
+
+`GET /intel/providers`; `POST /intel/providers/{id}/sync` (admin); `GET /intel/ip/{ip}`;
+`GET /intel/indicators?q=&provider_id=`; `GET /intel/matches?window=` → page of `{indicator: Indicator, ip: string, flows: number, last_seen: string, alert_id: string | null}`.
+Internal addresses are never sent to a provider.
+
+## Behavioural analysis (PHANTOM)
+
+```ts
+interface ModelInfo {
+  status: "ready" | "not_trained"; name: string; version: string; trained_at: string | null; training_rows: number | null;
+  dataset: string | null; features: { name: string; description: string }[]; threshold: number | null;
+  evaluation: Evaluation | null;
+}
+interface Evaluation { dataset: string; split: string; rows: number; positives: number; precision: number; recall: number; f1: number; false_positive_rate: number; false_negative_rate: number; roc_auc: number | null; confusion: { tp: number; fp: number; tn: number; fn: number }; per_category: { category: string; rows: number; recall: number }[]; evaluated_at: string; limitations: string[] }
+interface Anomaly { flow: Flow; score: number; threshold: number; features: AlertDetail["evidence"]["features"]; alert_id: string | null }
+```
+
+`GET /analysis/model`; `GET /analysis/anomalies?window=` (page of `Anomaly`);
+`GET /analysis/score-distribution?window=` → `{bins: {from, to, count}[], threshold}`.
+Every number in `Evaluation` is read from a file written by the evaluation script. None is typed in by hand.
+
+## Analytics and reports (ORACLE)
+
+| Method | Path | Response |
+|---|---|---|
+| GET | `/overview?window=` | `Overview` |
+| GET | `/analytics/trends?window=` | `{series: {ts, info, low, medium, high, critical}[]}` alert counts |
+| GET | `/analytics/detections?window=` | `{rules: {rule_id, name, alerts, resolved, false_positives, false_positive_rate: number | null, median_latency_ms: number | null}[]}`. The rate is over triaged alerts and null when none are triaged |
+| GET | `/analytics/evaluation` | `{rules: Evaluation | null, model: Evaluation | null, throughput: {events_per_second, p50_latency_ms, p95_latency_ms, hardware, measured_at} | null}` |
+| GET / POST | `/reports` | POST `{kind: "summary" | "incident", title?, window?, incident_id?, origin?}` → `Report` |
+| GET | `/reports/{id}` | `Report & {content: object}` |
+| GET | `/reports/{id}/download?format=pdf\|csv\|json` | file. CSV cells are escaped against formula injection |
+
+```ts
+interface Overview {
+  window: string; posture: { score: number /* 0 calm – 100 severe */; level: Severity; drivers: string[] };
+  open_alerts: Record<Severity, number>; open_incidents: number; events: number; events_per_second: number;
+  mean_time_to_acknowledge_s: number | null; alerts_previous_window: number; alerts_window: number;
+  top_incidents: Incident[]; recent_alerts: Alert[];
+  modules: { module: Module; state: "operational" | "degraded" | "idle"; detail: string }[];
+  origins: Record<Origin, number>;      // events by origin, so the UI can say what the page is made of
+}
+interface Report { id: string; kind: "summary" | "incident"; title: string; created_by: UserRef; created_at: string; window: string | null; incident_id: string | null; origins: Origin[] }
+```
+
+## Simulation and replay
+
+```ts
+interface Scenario { id: string; name: string; description: string; kind: "simulation" | "replay"; duration_s: number; events: number; expected_rules: string[]; attack: boolean; source: string }
+interface Run { id: string; scenario_id: string; scenario_name: string; kind: "simulation" | "replay"; status: "running" | "completed" | "stopped" | "failed"; speed: number; progress: number /* 0–1 */; events_emitted: number; alerts_created: number; started_at: string; finished_at: string | null; started_by: UserRef; error: string | null }
+```
+
+`GET /scenarios`; `POST /runs` `{scenario_id, speed: 1 | 5 | 10 | 20, seed?}` (409 while another runs); `GET /runs`;
+`GET /runs/{id}`; `POST /runs/{id}/stop`; `DELETE /runs/{id}` (removes the run and everything it produced).
+
+A run shifts event times so its last event is at the moment it started: event times are never in the
+future at any speed. External addresses come only from documentation ranges
+(`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`). No packets are sent.
+Scenario ids: `baseline`, `port_scan`, `horizontal_sweep`, `ssh_brute_force`, `credential_compromise`,
+`data_exfiltration`, `multi_stage`.
+
+## Administration
+
+`GET/POST /users`, `PATCH /users/{id}` `{role?, is_active?, name?}`; `GET/POST /sensors` (the key appears once, in the POST
+response), `DELETE /sensors/{id}`; `GET /audit` → page of `{id, ts, actor: UserRef | null, action, target_type, target_id, ip, detail}`.
+Sensor: `{id, name, created_at, last_seen_at: string | null, events_24h: number, state: "online" | "offline" | "never_seen"}`.
+`GET /health` (public) → `{status: "ok" | "degraded", database: boolean, version: string}`. `GET /config` (public) → `{demo_mode: boolean, version: string}`.
+
+## WebSocket
+
+`ws://127.0.0.1:8000/api/v1/ws?ticket=…`; the browser reads the base from `NEXT_PUBLIC_WS_URL`.
+The server checks `Origin` and closes with 4401 (bad ticket), 4403 (bad origin) or 4408 (client too slow).
+
+```ts
+interface Envelope<T extends string, D> { type: T; seq: number; ts: string; data: D }
+type ServerMessage =
+  | Envelope<"hello", { user: User; server_version: string }>
+  | Envelope<"flows", { flows: Flow[]; dropped: number }>          // at most 4 per second and 25 flows each; dropped = not shown
+  | Envelope<"stats", { events_per_second: number; bytes_per_second: number; open_alerts: Record<Severity, number>; open_incidents: number; origins: Record<Origin, number> }>  // every second while there is activity, else every 5 s
+  | Envelope<"alert.created" | "alert.updated", Alert>
+  | Envelope<"incident.created" | "incident.updated", Incident>
+  | Envelope<"action.updated", ResponseAction>
+  | Envelope<"run.updated", Run>
+  | Envelope<"ping", {}>;                                          // every 20 s; the client replies {"type":"pong"}
+```
+
+`seq` increases by one per connection. On a gap or a reconnect, the client refetches over REST.
+The socket is a notification channel, and REST is the source of truth.
+
+## Changelog
+
+- v1 (2026-12-29): first version.
