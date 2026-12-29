@@ -21,12 +21,12 @@ ROUTES: list[tuple[str, str, Access]] = [
     # auth
     ("POST", "/auth/login", "public"),
     ("POST", "/auth/demo", "public"),
-    ("POST", "/auth/refresh", "public"),     # needs a refresh cookie, not an access session
+    ("POST", "/auth/refresh", "public"),  # needs a refresh cookie, not an access session
     ("POST", "/auth/logout", "public"),
     ("POST", "/auth/token", "public"),
     ("POST", "/auth/ws-ticket", "any"),
     ("GET", "/auth/me", "any"),
-    ("PATCH", "/auth/me", "any"),            # demo: 403
+    ("PATCH", "/auth/me", "any"),  # demo: 403
     ("POST", "/auth/change-password", "any"),  # demo: 403
     # telemetry
     ("POST", "/ingest", "sensor"),

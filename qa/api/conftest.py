@@ -61,8 +61,9 @@ class Account:
 class Api:
     """httpx client that validates every response against the live OpenAPI document."""
 
-    def __init__(self, spec: dict[str, Any], *, token: str | None = None, ip: str | None = None,
-                 csrf: bool = True) -> None:
+    def __init__(
+        self, spec: dict[str, Any], *, token: str | None = None, ip: str | None = None, csrf: bool = True
+    ) -> None:
         headers = dict(CSRF) if csrf else {}
         if token:
             headers["Authorization"] = f"Bearer {token}"
@@ -89,9 +90,18 @@ class Api:
         return self.req("DELETE", path, **kw)
 
 
-ERROR_CODES = {401: "unauthenticated", 403: "forbidden", 404: "not_found", 405: "method_not_allowed",
-               409: "conflict", 413: "payload_too_large", 422: "validation_error", 429: "rate_limited",
-               500: "internal", 501: "not_implemented"}
+ERROR_CODES = {
+    401: "unauthenticated",
+    403: "forbidden",
+    404: "not_found",
+    405: "method_not_allowed",
+    409: "conflict",
+    413: "payload_too_large",
+    422: "validation_error",
+    429: "rate_limited",
+    500: "internal",
+    501: "not_implemented",
+}
 
 
 def conform(spec: dict[str, Any], method: str, template: str, r: httpx.Response) -> None:
@@ -154,8 +164,12 @@ def admin_creds() -> tuple[str, str]:
 
 
 def token_for(email: str, password: str, ip: str | None = None) -> str:
-    r = httpx.post(f"{BASE}/auth/token", data={"username": email, "password": password},
-                   headers={"X-Forwarded-For": ip or fresh_ip()}, timeout=30)
+    r = httpx.post(
+        f"{BASE}/auth/token",
+        data={"username": email, "password": password},
+        headers={"X-Forwarded-For": ip or fresh_ip()},
+        timeout=30,
+    )
     assert r.status_code == 200, r.text
     return str(r.json()["access_token"])
 
@@ -207,5 +221,6 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:
     if not _matrix:
         return
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "role_matrix.json").write_text(json.dumps(sorted(_matrix, key=lambda r: (r["path"], r["method"],
-                                                         r["role"])), indent=1) + "\n")
+    (RESULTS / "role_matrix.json").write_text(
+        json.dumps(sorted(_matrix, key=lambda r: (r["path"], r["method"], r["role"])), indent=1) + "\n"
+    )

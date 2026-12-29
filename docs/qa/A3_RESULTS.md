@@ -121,3 +121,33 @@ Earlier runs, for the record:
   and the reset ran its migrations from there; the database ended at migration 0002, which was uncommitted
   (MIKASA's work in progress). That run therefore does **not** count as a committed-code result.
   `reset_test_db.sh` now takes a backend export directory to prevent this.
+
+## Reports (M10) and M9 totals (API ecc5e5c from a clean export, clean dectovar_test)
+
+`qa/api/test_reports_live.py`: 17 of 17 pass.
+- Invalid field combinations are 422 (9 cases); an unknown incident is refused. The summary defaults to 24h.
+  A viewer can read and download but cannot create (403). An unknown format is 422.
+- Origins in every format: an incident report of a simulated incident says `simulation` in the API, the
+  JSON (`report.origins`), the CSV `origins` row and the PDF text. `/reports?origin=` filters on it. A
+  live-only summary never lists simulated data.
+- A report is a snapshot: renaming the incident afterwards changes neither the content nor the CSV.
+- CSV formula injection: the incident title, notes, action title, rationale and target were set to
+  `=HYPERLINK(..)`, `+SUM(1,2)`, `-2+3`, `@cmd`, tab and CR forms. In the incident and summary CSVs, no
+  cell starts with a trigger character, the text is kept (escaped, not dropped), and the JSON keeps it as
+  entered.
+- D11 regression: 230 high live alerts. The summary content, CSV (`shown,50,of,230`) and PDF state both
+  numbers, and the total equals a database count.
+- D10 regression (destructive, ARMIN's database only): with every row aged 3 days and the incident
+  updated today, the 24h summary lists it, has origins including simulation, and says "contains no
+  events" in no format.
+
+`qa/api/test_m9_live.py`: 21 of 21 pass, covering all origins, live and simulation, at 1h and 24h.
+- Overview: open_alerts by severity (any age) equal `/alerts` with the open statuses; open_incidents;
+  alerts_window equals `/alerts?window`; events equal flows plus auth events, also per origin;
+  recent_alerts are in the window; top_incidents are open; the posture score and level follow the
+  contract formula.
+- `/network/stats`: flows, bytes, packets, unique sources and destinations, protocols, conn_states, series
+  and top_ports each equal a full page-through of `/flows`.
+- Topology: at most 60 nodes, every edge refers to a node, edge flows never exceed flows.
+- `/analytics/trends` severity sums and `/analytics/detections` per-rule alerts, resolved and
+  false_positives (and the rate) equal `/alerts?window`.

@@ -29,16 +29,35 @@ def src() -> str:
 
 
 def flow(s: str, **over: Any) -> dict[str, Any]:
-    f = {"ts": now(-30), "src_ip": s, "dst_ip": "10.20.0.13", "src_port": 50000, "dst_port": 443,
-         "protocol": "tcp", "service": "ssl", "duration_ms": 120, "bytes_out": 900, "bytes_in": 4000,
-         "packets_out": 6, "packets_in": 8, "conn_state": "SF"}
+    f = {
+        "ts": now(-30),
+        "src_ip": s,
+        "dst_ip": "10.20.0.13",
+        "src_port": 50000,
+        "dst_port": 443,
+        "protocol": "tcp",
+        "service": "ssl",
+        "duration_ms": 120,
+        "bytes_out": 900,
+        "bytes_in": 4000,
+        "packets_out": 6,
+        "packets_in": 8,
+        "conn_state": "SF",
+    }
     f.update(over)
     return f
 
 
 def auth(s: str, **over: Any) -> dict[str, Any]:
-    a = {"ts": now(-30), "src_ip": s, "dst_ip": "10.20.0.10", "dst_port": 22, "service": "ssh",
-         "username": "alice", "outcome": "success"}
+    a = {
+        "ts": now(-30),
+        "src_ip": s,
+        "dst_ip": "10.20.0.10",
+        "dst_port": 22,
+        "service": "ssh",
+        "username": "alice",
+        "outcome": "success",
+    }
     a.update(over)
     return a
 
@@ -68,8 +87,7 @@ def flows_from(admin: Api, s: str) -> dict[str, Any]:
 
 def test_batch_of_1000_accepted_and_stored(spec: dict[str, Any], sensor: Any, admin: Api) -> None:
     s = src()
-    body = {"flows": [flow(s, src_port=40000 + i) for i in range(700)],
-            "auth_events": [auth(s) for _ in range(300)]}
+    body = {"flows": [flow(s, src_port=40000 + i) for i in range(700)], "auth_events": [auth(s) for _ in range(300)]}
     r = ingest(spec, sensor["key"], body)
     assert r.status_code == 202, r.text
     assert r.json() == {"accepted": 1000, "rejected": []}
@@ -134,8 +152,11 @@ def test_ts_up_to_5_min_ahead_accepted_and_past_accepted(spec: dict[str, Any], s
 
 def test_ipv4_ipv6_and_nullable_fields(spec: dict[str, Any], sensor: Any) -> None:
     s = src()
-    rows = [flow(s, service=None, src_port=None, dst_port=None, protocol="icmp"),
-            flow(s, dst_ip="fd00::10"), flow("10.20.1.250", dst_ip="203.0.113.9")]
+    rows = [
+        flow(s, service=None, src_port=None, dst_port=None, protocol="icmp"),
+        flow(s, dst_ip="fd00::10"),
+        flow("10.20.1.250", dst_ip="203.0.113.9"),
+    ]
     r = ingest(spec, sensor["key"], {"flows": rows, "auth_events": [auth(s, username=None, dst_port=None)]})
     assert r.status_code == 202 and r.json() == {"accepted": 4, "rejected": []}, r.text
 
@@ -145,8 +166,9 @@ def test_empty_and_malformed_bodies(spec: dict[str, Any], sensor: Any) -> None:
     assert r.status_code in (202, 422)
     if r.status_code == 202:
         assert r.json() == {"accepted": 0, "rejected": []}
-    bad = httpx.post(f"{BASE}/ingest", content=b"{nope", headers={"X-Sensor-Key": sensor["key"],
-                                                                     "Content-Type": "application/json"})
+    bad = httpx.post(
+        f"{BASE}/ingest", content=b"{nope", headers={"X-Sensor-Key": sensor["key"], "Content-Type": "application/json"}
+    )
     assert bad.status_code == 422 and bad.json()["error"]["code"] == "validation_error"
     wrong_shape = ingest(spec, sensor["key"], {"flows": {"not": "a list"}})
     assert wrong_shape.status_code == 422
@@ -162,23 +184,37 @@ def test_sensor_state_after_ingest(spec: dict[str, Any], sensor: Any, admin: Api
 
 def test_flow_detail_and_filters(spec: dict[str, Any], sensor: Any, admin: Api) -> None:
     s = src()
-    ingest(spec, sensor["key"], {"flows": [flow(s, dst_port=22, protocol="tcp", conn_state="REJ"),
-                                           flow(s, dst_port=53, protocol="udp", conn_state="SF")]})
+    ingest(
+        spec,
+        sensor["key"],
+        {
+            "flows": [
+                flow(s, dst_port=22, protocol="tcp", conn_state="REJ"),
+                flow(s, dst_port=53, protocol="udp", conn_state="SF"),
+            ]
+        },
+    )
     page = flows_from(admin, s)
     assert page["total"] == 2
     f = page["items"][0]
     assert admin.get(f"/flows/{f['id']}", template="/flows/{id}").json()["id"] == f["id"]
     assert admin.get(f"/flows/{uuid.uuid4()}", template="/flows/{id}").status_code == 404
-    for params, n in (({"dst_port": 22}, 1), ({"protocol": "udp"}, 1), ({"conn_state": "REJ"}, 1),
-                      ({"ip": s}, 2), ({"origin": "simulation"}, 0)):
+    for params, n in (
+        ({"dst_port": 22}, 1),
+        ({"protocol": "udp"}, 1),
+        ({"conn_state": "REJ"}, 1),
+        ({"ip": s}, 2),
+        ({"origin": "simulation"}, 0),
+    ):
         got = admin.get("/flows", params={"src_ip": s, "window": "1h", **params}).json()["total"]
         assert got == n, (params, got)
     times = [x["ts"] for x in page["items"]]
     assert times == sorted(times, reverse=True), "flows must be newest first"
 
 
-@pytest.mark.parametrize("params", [{"limit": 201}, {"limit": 0}, {"offset": -1}, {"window": "2h"},
-                                    {"origin": "fake"}, {"protocol": "sctp"}])
+@pytest.mark.parametrize(
+    "params", [{"limit": 201}, {"limit": 0}, {"offset": -1}, {"window": "2h"}, {"origin": "fake"}, {"protocol": "sctp"}]
+)
 def test_list_parameter_validation(admin: Api, params: dict[str, Any]) -> None:
     assert admin.get("/flows", params=params).status_code == 422, params
 

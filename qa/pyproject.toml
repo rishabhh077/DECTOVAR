@@ -6,7 +6,7 @@ requires-python = ">=3.12"
 [tool.pytest.ini_options]
 testpaths = ["scenarios/tests", "api"]
 pythonpath = ["."]
-markers = ["slow: takes more than a few seconds"]
+markers = ["slow: takes more than a few seconds", "destructive: changes rows it did not create (only on ARMIN's dectovar_test)"]
 
 [tool.ruff]
 line-length = 120

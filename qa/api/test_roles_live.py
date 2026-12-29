@@ -17,8 +17,13 @@ from api.role_matrix import ROUTES, expected
 
 ROLES = ["anonymous", "viewer", "analyst", "admin", "demo", "deactivated"]
 # Routes that end or create sessions are tested in test_auth_live, not by blind calls here.
-SESSION_ROUTES = {("POST", "/auth/login"), ("POST", "/auth/demo"), ("POST", "/auth/refresh"),
-                  ("POST", "/auth/logout"), ("POST", "/auth/token")}
+SESSION_ROUTES = {
+    ("POST", "/auth/login"),
+    ("POST", "/auth/demo"),
+    ("POST", "/auth/refresh"),
+    ("POST", "/auth/logout"),
+    ("POST", "/auth/token"),
+}
 CASES = [(m, p, a) for m, p, a in ROUTES if (m, p) not in SESSION_ROUTES]
 
 
@@ -46,8 +51,17 @@ def concrete(path: str) -> str:
 @pytest.mark.parametrize(("method", "path", "access"), CASES, ids=[f"{m} {p}" for m, p, _ in CASES])
 def test_route_by_role(clients: dict[str, Api], method: str, path: str, access: str, role: str) -> None:
     if role not in clients:
-        record({"method": method, "path": path, "access": access, "role": role, "expected": None,
-                "status": None, "outcome": "blocked"})
+        record(
+            {
+                "method": method,
+                "path": path,
+                "access": access,
+                "role": role,
+                "expected": None,
+                "status": None,
+                "outcome": "blocked",
+            }
+        )
         pytest.skip("demo sign-in unavailable (/auth/demo is not 200): see defect D5")
     want = expected(access, role)  # type: ignore[arg-type]
     kw: dict[str, Any] = {}
@@ -67,8 +81,17 @@ def test_route_by_role(clients: dict[str, Api], method: str, path: str, access: 
         outcome = "fail"
         raise
     finally:
-        record({"method": method, "path": path, "access": access, "role": role, "expected": want,
-                "status": got, "outcome": outcome})
+        record(
+            {
+                "method": method,
+                "path": path,
+                "access": access,
+                "role": role,
+                "expected": want,
+                "status": got,
+                "outcome": outcome,
+            }
+        )
     if outcome == "not_built":
         pytest.xfail("not built yet (501)")
 

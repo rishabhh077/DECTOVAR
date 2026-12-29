@@ -53,8 +53,15 @@ def test_login_cookies_attributes(spec: dict[str, Any], accounts: dict[str, Acco
     assert "max-age=900" in c["dv_access"] or "expires=" in c["dv_access"]
 
 
-@pytest.mark.parametrize("path,body", [("/auth/login", {"email": "x@qa.test", "password": "y" * 12}),
-                                       ("/auth/demo", None), ("/auth/refresh", None), ("/auth/logout", None)])
+@pytest.mark.parametrize(
+    "path,body",
+    [
+        ("/auth/login", {"email": "x@qa.test", "password": "y" * 12}),
+        ("/auth/demo", None),
+        ("/auth/refresh", None),
+        ("/auth/logout", None),
+    ],
+)
 def test_csrf_header_required_on_auth_posts(path: str, body: dict[str, str] | None) -> None:
     r = raw("POST", path, json=body, headers={"X-Forwarded-For": fresh_ip()})
     assert r.status_code == 403 and r.json()["error"]["code"] == "forbidden", r.text
@@ -87,8 +94,12 @@ def test_bearer_present_ignores_cookies_even_if_invalid(spec: dict[str, Any], ac
 
 
 def test_ingest_and_token_are_csrf_exempt() -> None:
-    r = raw("POST", "/auth/token", data={"username": "nobody@qa.test", "password": "x" * 12},
-            headers={"X-Forwarded-For": fresh_ip()})
+    r = raw(
+        "POST",
+        "/auth/token",
+        data={"username": "nobody@qa.test", "password": "x" * 12},
+        headers={"X-Forwarded-For": fresh_ip()},
+    )
     assert r.status_code == 401  # not 403: exempt from the header rule
     r = raw("POST", "/ingest", json={"flows": []}, headers={"X-Sensor-Key": "bad"})
     assert r.status_code == 401, f"/ingest with a bad sensor key: {r.status_code} {r.text[:200]}"
@@ -151,8 +162,9 @@ def test_change_password_wrong_current_is_refused(spec: dict[str, Any], make_use
 
 
 @pytest.mark.parametrize("change", [{"is_active": False}, {"role": "viewer"}])
-def test_deactivation_and_role_change_revoke_all(spec: dict[str, Any], make_user: Any, admin: Api,
-                                                 change: dict[str, Any]) -> None:
+def test_deactivation_and_role_change_revoke_all(
+    spec: dict[str, Any], make_user: Any, admin: Api, change: dict[str, Any]
+) -> None:
     u = make_user("analyst")
     t = token_for(u.email, u.password)
     c, _ = cookie_session(spec, u.email, u.password)
@@ -241,8 +253,9 @@ def test_login_and_token_share_counters(make_user: Any) -> None:
 
 def test_throttle_per_ip_20_across_accounts() -> None:
     ip = fresh_ip()
-    codes = [login(f"spray-{i}-{uuid.uuid4().hex[:6]}@qa.test", "wrong-" + pw(), ip).status_code
-             for i in range(FAIL_IP)]
+    codes = [
+        login(f"spray-{i}-{uuid.uuid4().hex[:6]}@qa.test", "wrong-" + pw(), ip).status_code for i in range(FAIL_IP)
+    ]
     assert codes == [401] * FAIL_IP, codes
     assert login(f"spray-x-{uuid.uuid4().hex[:6]}@qa.test", pw(), ip).status_code == 429
 
@@ -442,8 +455,12 @@ def test_sensor_key_shown_once_and_revocable(admin: Api) -> None:
 
 
 def test_oversize_body_413() -> None:
-    r = raw("POST", "/auth/login", content=b'{"email":"' + b"a" * (2 * 1024 * 1024 + 10) + b'"}',
-            headers={**CSRF, "Content-Type": "application/json", "X-Forwarded-For": fresh_ip()})
+    r = raw(
+        "POST",
+        "/auth/login",
+        content=b'{"email":"' + b"a" * (2 * 1024 * 1024 + 10) + b'"}',
+        headers={**CSRF, "Content-Type": "application/json", "X-Forwarded-For": fresh_ip()},
+    )
     assert r.status_code == 413 and r.json()["error"]["code"] == "payload_too_large"
 
 
@@ -458,10 +475,12 @@ def test_malformed_uuid_is_422(admin: Api) -> None:
 
 
 def test_errors_do_not_leak_internals(admin: Api) -> None:
-    probes = [admin.c.patch("/users/not-a-uuid", json={"name": "x"}),
-              admin.c.post("/users", content=b"{not json", headers={"Content-Type": "application/json"}),
-              raw("GET", "/does-not-exist"),
-              raw("POST", "/auth/token", data={"username": "a" * 10_000, "password": "b"})]
+    probes = [
+        admin.c.patch("/users/not-a-uuid", json={"name": "x"}),
+        admin.c.post("/users", content=b"{not json", headers={"Content-Type": "application/json"}),
+        raw("GET", "/does-not-exist"),
+        raw("POST", "/auth/token", data={"username": "a" * 10_000, "password": "b"}),
+    ]
     for r in probes:
         t = r.text.lower()
         for marker in ("traceback", "sqlalchemy", "asyncpg", "site-packages", 'file "', "psycopg"):
@@ -484,8 +503,10 @@ def test_d3_sign_in_does_not_block_the_event_loop(accounts: dict[str, Account]) 
         worst = max(f.result() for f in during)
         assert all(f.result().status_code == 200 for f in logins)
     chain = 8 * single
-    print(f"\nhealth: baseline {base:.1f} ms, worst during 8 sign-ins {worst:.1f} ms; "
-          f"one sign-in {single:.1f} ms, serial chain {chain:.0f} ms")
+    print(
+        f"\nhealth: baseline {base:.1f} ms, worst during 8 sign-ins {worst:.1f} ms; "
+        f"one sign-in {single:.1f} ms, serial chain {chain:.0f} ms"
+    )
     assert worst < 0.5 * chain, f"/health waited {worst:.0f} ms, near the serial chain of {chain:.0f} ms"
 
 
