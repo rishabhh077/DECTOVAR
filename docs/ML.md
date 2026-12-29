@@ -73,7 +73,8 @@ Also recorded in the evaluation file:
 2. `cd backend && .venv/bin/python -m dectovar.phantom.train --source-url <where the files came from>`
    **If the files are not from the official page, add `--note`.** The note is shown with the results and kept in
    `training.json` (`notes`). The trainer refuses a `--source-url` outside `research.unsw.edu.au` or
-   `unsworks.unsw.edu.au` without a `--note` (exit 2, nothing written), so a retrain cannot drop it silently (D38).
+   `unsworks.unsw.edu.au` without a `--note` (exit 2, nothing written), so a retrain cannot drop it silently (D38). **Always give
+   `--source-url`:** without it, this check is skipped (D40).
    It cannot check what the files are; the note must say. The current model was trained from `backend/` with exactly
    this:
 
