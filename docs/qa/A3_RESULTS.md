@@ -186,3 +186,44 @@ Earlier runs, for the record:
 - Logout, deactivation, a role change, and a password change from another session each close the socket
   with 4401.
 - A client that never reads is closed with 4408 after 8000 events' worth of alerts.
+
+## A8 across all pages (2026-12-30)
+
+Commit a98ff52 (web and API from one clean `git archive` export, `qa/tools/clean_stack.sh`), Chromium headless
+through Playwright, signed in as a fresh admin. Data: live traffic among 90 hosts and 30 external peers (so the
+topology is cut to 60 nodes), a port scan, a multi_stage run at 20x, its incident and a report.
+
+Command: `qa/.venv/bin/pytest -q -p no:playwright qa/e2e/test_pages_a8.py -m "not slow"`, giving **51 passed** at 360,
+768 and 1280 px. With 1920 px added afterwards, `-k 1920` gives **15 passed**, so the total is 66 of 66.
+
+- 15 pages (/, /login, /command, /live, /network, /incidents, an incident, an alert, /intel, /analysis, /response,
+  /reports, a report, /settings, /profile) at 360, 768, 1280 and 1920 px:
+  - no serious or critical axe issue;
+  - no sideways scroll;
+  - no console or page error;
+  - 40 Tabs that never stay on one element, each focused element drawn with a ring or shadow.
+- 6 pages with `prefers-reduced-motion: reduce`: no animation longer than 50 ms, and none infinite.
+- The first run on a948ea7 found D29 (three sideways-scrolling regions a keyboard could not reach), D30 (landing
+  header overflow from 768 to 1000 px) and D31 (focus not visible on the Recharts charts and the landing module
+  rows). EREN fixed all three in a98ff52, and this run is the retest (51/51 at 360, 768 and 1280 px; 1920 px came later).
+
+### Topology frame rate at 60 nodes
+
+Command: `pytest -q -s -p no:playwright qa/e2e/test_pages_a8.py -m slow`, three runs on a quiet machine
+(load averages 1.6–1.9). It uses `/network/topology?window=1h` with 60 nodes (`truncated: true`) and checks that
+60 nodes are drawn. It measures `requestAnimationFrame` intervals for 3 s idle, 3 s during a mouse-drag pan,
+and 1.5 s after a wheel zoom. The test asserts that the viewport transform changes on the pan and on the zoom.
+An earlier version dragged from a spot that did not pan, so its numbers measured a still graph; they were
+discarded.
+
+| Run | Edges | Idle fps / p95 ms | Pan fps / p95 ms | After zoom fps / p95 ms | Worst frame ms |
+|---|---|---|---|---|---|
+| 1 | 310 | 60.0 / 16.8 | 60.0 / 16.8 | 60.0 / 16.8 | 16.8 |
+| 2 | 256 | 60.0 / 16.7 | 60.0 / 16.8 | 60.0 / 16.7 | 16.8 |
+| 3 | 225 | 60.0 / 16.8 | 60.0 / 16.8 | 60.0 / 16.8 | 16.8 |
+
+Headless Chromium caps `requestAnimationFrame` at 60 Hz, so 60 fps is the ceiling of this method, not a measure
+of headroom. The edge count grows because each run adds traffic to the same database. The last run's JSON is
+written to `qa/e2e/results/topology_fps.json`.
+
+Not tested in A8: browsers other than Chromium, screen-reader output, real GPU or high-refresh displays, touch.

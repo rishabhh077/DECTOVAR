@@ -24,7 +24,7 @@ from playwright.sync_api import Browser, Page
 from api.test_m6_live import scan_flows
 from e2e.test_login_shell import API, WEB, Watched, admin_token, browser, settled, sign_in  # noqa: F401, F811
 
-WIDTHS = [360, 768, 1280]
+WIDTHS = [360, 768, 1280, 1920]
 RESULTS = Path(__file__).resolve().parents[1] / "e2e" / "results"
 
 
@@ -192,9 +192,21 @@ def test_topology_frame_rate_at_60_nodes(browser: Browser, site: dict[str, Any],
                                    requestAnimationFrame(f); });
         const d = t.slice(1).map((x, i) => x - t[i]); return d; }"""
     idle = p.evaluate(measure, 3000)
-    box = p.locator(".react-flow__pane, [data-testid=topology], canvas").first.bounding_box()
-    assert box, "topology canvas not found"
-    cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    rendered = p.locator(".react-flow__node").count()
+    t_start = p.evaluate("document.querySelector('.react-flow__viewport')?.style.transform")
+    pane = p.locator(".react-flow__pane")
+    pane.scroll_into_view_if_needed()
+    p.wait_for_timeout(500)
+    box = pane.bounding_box()
+    assert box, "topology pane not found"
+    # an empty spot of the pane (not a node, the legend or the controls), so the drag pans
+    cx, cy = p.evaluate(
+        """(b) => { for (let fy = 0.75; fy > 0.2; fy -= 0.05) for (let fx = 0.9; fx > 0.3; fx -= 0.05) {
+        const x = b.x + b.width * fx, y = b.y + b.height * fy, e = document.elementFromPoint(x, y);
+        if (e && e.classList.contains('react-flow__pane')) return [x, y]; } return [null, null]; }""",
+        box,
+    )
+    assert cx is not None, "no empty spot on the pane"
     p.mouse.move(cx, cy)
     p.mouse.down()
     task = p.evaluate_handle(f"({measure})(3000)")
@@ -203,8 +215,10 @@ def test_topology_frame_rate_at_60_nodes(browser: Browser, site: dict[str, Any],
         p.wait_for_timeout(45)
     p.mouse.up()
     pan = task.json_value()
+    t_pan = p.evaluate("document.querySelector('.react-flow__viewport')?.style.transform")
     p.mouse.wheel(0, -400)
     zoom = p.evaluate(measure, 1500)
+    t_zoom = p.evaluate("document.querySelector('.react-flow__viewport')?.style.transform")
     ctx.close()
 
     def summary(d: list[float]) -> dict[str, float]:
@@ -215,13 +229,17 @@ def test_topology_frame_rate_at_60_nodes(browser: Browser, site: dict[str, Any],
             "frames": len(d),
         }
 
+    assert rendered == 60, f"{rendered} nodes drawn"
+    assert t_start and t_pan != t_start and t_zoom != t_pan, (t_start, t_pan, t_zoom)
     out = {
+        "drawn": rendered,
+        "transforms": [t_start, t_pan, t_zoom],
         "nodes": len(topo["nodes"]),
         "edges": len(topo["edges"]),
         "idle": summary(idle),
         "pan": summary(pan),
         "after_zoom": summary(zoom),
-        "note": "headless Chromium on a shared 8 GB laptop; rAF-based",
+        "note": "headless Chromium (rAF capped at 60 Hz), shared 8 GB laptop; requestAnimationFrame intervals",
     }
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "topology_fps.json").write_text(json.dumps(out, indent=1) + "\n")
