@@ -12,6 +12,9 @@ Three ideas shape it:
   (`live`, `replay` or `simulation`), on screen and in every download.
 - **People act, DECTOVAR records.** It recommends and tracks response actions. It contains no code that changes a network.
 
+**[Try the recorded demo in your browser](https://rishabhh077.github.io/DECTOVAR/demo/)**: nothing to install. It plays back one real run on
+simulated traffic. To run the real engine, use the [Quick start](#quick-start).
+
 > **Status: ready to demonstrate on one computer.** See [Status](#status) and [Known limitations](#known-limitations).
 
 ![The Command Centre during a simulated attack: posture score, open alerts and the simulation stamp](docs/images/command-centre.jpg)
@@ -43,7 +46,10 @@ All screenshots show a built-in simulated attack, which is why each one carries 
 
 ## Quick start
 
-This runs DECTOVAR on your own computer with Docker. The first start takes a few minutes.
+Just want to look? Open the [recorded demo](https://rishabhh077.github.io/DECTOVAR/demo/). It needs no installation, and the
+[demo notes](web-demo/README.md) say what is recorded and what is not.
+
+The steps below run the full DECTOVAR on your own computer with Docker. The first start takes a few minutes.
 
 1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and [Git](https://git-scm.com/downloads), and start
    Docker.

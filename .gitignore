@@ -34,3 +34,6 @@ backend/reports_out/
 # design tool cache (surface briefs are kept)
 .impeccable/hook.cache.json
 .impeccable/questions/
+
+# browser demo: temporary build copy
+web-demo/.build/

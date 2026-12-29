@@ -1,0 +1,26 @@
+# A throwaway backend for recording the browser demo: its own project, network and port, and its database lives in
+# memory only, so nothing here touches the data of a normal DECTOVAR. Used by web-demo/record.sh.
+services:
+  db:
+    volumes: !override []
+    tmpfs: ["/var/lib/postgresql/data"]
+    restart: "no"
+  backend:
+    image: dectovar-backend
+    build: !reset null
+    environment:
+      DEMO_MODE: "true"
+    volumes: !override
+      - ./backend/data/models:/app/data/models:ro
+      - ./qa/eval/results:/qa/eval/results:ro
+      - ./qa/limits/results:/qa/limits/results:ro
+    tmpfs: ["/app/data:uid=10001,gid=10001"]
+    ports: !override ["127.0.0.1:8100:8000"]
+    networks:
+      internal:
+        ipv4_address: 172.29.0.10
+    restart: "no"
+networks:
+  internal:
+    ipam: !override
+      config: [{ subnet: 172.29.0.0/24 }]

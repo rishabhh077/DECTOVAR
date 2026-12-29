@@ -1,0 +1,2 @@
+# GitHub Pages leaves out files that start with an underscore; the browser demo in demo/ needs these.
+include: ["_next", "__next*"]
