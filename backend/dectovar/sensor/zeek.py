@@ -68,15 +68,56 @@ def _row(d: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+def _incomplete_last(line: str, fields: list[str] | None, sep: str) -> bool:
+    """A final line without its newline that cannot be whole: JSON that does not parse, or a TSV row short of fields.
+    (A row cut inside its last field still has every field, so it cannot be told apart.)"""
+    if line.startswith("#"):
+        return False
+    if line.startswith("{"):
+        try:
+            json.loads(line)
+        except json.JSONDecodeError:
+            return True
+        return False
+    return fields is not None and len(line.split(sep)) < len(fields)
+
+
+def conn_log_cut_short(path: str | Path) -> bool:
+    """Whether a conn.log ends mid-record (D28): its last line is incomplete, or Zeek's TSV header `#open` has no
+    `#close` (Zeek writes `#close` when it closes the log). A JSON log cut exactly at a line end cannot be detected."""
+    fields: list[str] | None = None
+    sep, opened, closed, last = "\t", False, False, ""
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for last in f:
+            if last.startswith("#separator"):
+                raw = last.split(" ", 1)[1].strip()
+                sep = raw.encode().decode("unicode_escape") if raw.startswith("\\x") else raw
+            elif last.startswith("#fields"):
+                fields = last.rstrip("\n").split(sep)[1:]
+            opened = opened or last.startswith("#open")
+            closed = closed or last.startswith("#close")
+    if last and not last.endswith("\n") and _incomplete_last(last, fields, sep):
+        return True
+    return opened and not closed
+
+
 def conn_log_flows(path: str | Path, stats: Any | None = None) -> Iterator[dict[str, Any]]:
-    """`stats` (a sensor.flows.ReadStats) counts data lines and flows, so reading nothing can be reported."""
+    """`stats` (a sensor.flows.ReadStats) counts data lines and flows, so reading nothing can be reported.
+    An incomplete last line is skipped and sets `stats.cut_short`; so does `#open` without `#close`."""
     fields: list[str] | None = None
     sep = "\t"
+    opened = closed = False
     with open(path, encoding="utf-8", errors="replace") as f:
-        for line in f:
-            line = line.rstrip("\n")
+        for raw_line in f:
+            line = raw_line.rstrip("\n")
             if not line:
                 continue
+            if not raw_line.endswith("\n") and _incomplete_last(line, fields, sep):
+                if stats is not None:
+                    stats.cut_short = True
+                continue
+            opened = opened or line.startswith("#open")
+            closed = closed or line.startswith("#close")
             if line.startswith("#"):
                 if line.startswith("#separator"):
                     raw = line.split(" ", 1)[1].strip()
@@ -100,3 +141,5 @@ def conn_log_flows(path: str | Path, stats: Any | None = None) -> Iterator[dict[
                 if stats is not None:
                     stats.flows += 1
                 yield r
+    if stats is not None and opened and not closed:
+        stats.cut_short = True

@@ -218,6 +218,7 @@ class ReadStats:
     records: int = 0  # packets in the file, or data lines in a log
     flows: int = 0
     link_type: int | None = None
+    cut_short: bool = False  # the file ends mid-record (D28): only its complete records were read
 
     def problem(self, path: str, what: str) -> str | None:
         """An error message when nothing usable was read, else None. Reading nothing is never success."""
@@ -255,12 +256,91 @@ def from_scapy(pkt: Any) -> Packet | None:
     return Packet(ts, ip.src, ip.dst, "other", None, None, length)
 
 
+PCAP_MAGIC = {b"\xd4\xc3\xb2\xa1": "<", b"\x4d\x3c\xb2\xa1": "<", b"\xa1\xb2\xc3\xd4": ">", b"\xa1\xb2\x3c\x4d": ">"}
+PCAPNG_SHB = b"\x0a\x0d\x0d\x0a"
+PCAPNG_PACKET_BLOCKS = {2, 3, 6}  # obsolete packet, simple packet, enhanced packet
+
+
+def capture_completeness(path: str) -> tuple[int, bool] | None:
+    """(complete packets, cut off?) from the record framing alone, or None for a file that is not pcap or pcapng.
+    scapy reads a packet cut off at the end of the file with only a generic warning, as if the file were whole (D28)."""
+    import gzip
+    import struct
+
+    with open(path, "rb") as raw:
+        gz = raw.read(2) == b"\x1f\x8b"
+    f = gzip.open(path, "rb") if gz else open(path, "rb")  # noqa: SIM115 - closed below
+    with f:
+        head = f.read(4)
+        if head in PCAP_MAGIC:
+            end = PCAP_MAGIC[head]
+            if len(f.read(20)) < 20:
+                return 0, True
+            n = 0
+            while True:
+                hdr = f.read(16)
+                if not hdr:
+                    return n, False
+                if len(hdr) < 16:
+                    return n, True
+                caplen = struct.unpack(end + "I", hdr[8:12])[0]
+                body = f.read(caplen)
+                if len(body) < caplen:
+                    return n, True
+                n += 1
+        if head != PCAPNG_SHB:
+            return None
+        n, end, btype = 0, "<", head
+        while True:
+            if btype is None:
+                btype = f.read(4)
+                if not btype:
+                    return n, False
+                if len(btype) < 4:
+                    return n, True
+            rest = f.read(4)
+            if len(rest) < 4:
+                return n, True
+            if btype == PCAPNG_SHB:
+                bom = f.read(4)
+                if len(bom) < 4:
+                    return n, True
+                end = "<" if bom == b"\x4d\x3c\x2b\x1a" else ">"
+                length = struct.unpack(end + "I", rest)[0]
+                skip = length - 12
+            else:
+                length = struct.unpack(end + "I", rest)[0]
+                skip = length - 8
+            if length < 12 or len(f.read(skip)) < skip:
+                return n, True
+            if btype != PCAPNG_SHB and struct.unpack(end + "I", btype)[0] in PCAPNG_PACKET_BLOCKS:
+                n += 1
+            btype = None
+
+
+def pcap_cut_short(path: str) -> bool:
+    try:
+        frame = capture_completeness(path)
+    except OSError as e:
+        raise ReadError(f"cannot read {path} ({e.strerror or e})") from None
+    return frame is not None and frame[1]
+
+
 def pcap_flows(path: str, stats: ReadStats | None = None) -> Iterator[dict[str, Any]]:
-    """Stream a pcap or pcapng file as flows, in the order they finish. Needs no privileges."""
+    """Stream a pcap or pcapng file as flows, in the order they finish. Needs no privileges.
+    A file cut off mid-packet is read up to its last complete packet and `stats.cut_short` is set (D28)."""
     load_layers()
     from scapy.utils import PcapReader
 
     st = stats if stats is not None else ReadStats()
+    try:
+        frame = capture_completeness(path)
+    except OSError as e:
+        raise ReadError(f"cannot read {path} ({e.strerror or e})") from None
+    limit = None
+    if frame is not None and frame[1]:
+        st.cut_short = True
+        limit = frame[0]
     tr = FlowTracker()
     last_sweep = None
 
@@ -276,6 +356,8 @@ def pcap_flows(path: str, stats: ReadStats | None = None) -> Iterator[dict[str, 
     with reader:
         st.link_type = getattr(reader, "linktype", None)
         for pkt in reader:
+            if limit is not None and st.records >= limit:
+                break  # the partial last packet
             st.records += 1
             p = from_scapy(pkt)
             if p is None:

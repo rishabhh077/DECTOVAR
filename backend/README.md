@@ -89,6 +89,27 @@ sudo --preserve-env=DECTOVAR_SENSOR_KEY .venv/bin/python -m dectovar.sensor live
 `--api http://127.0.0.1:8000` (or `DECTOVAR_API`) points at another API. Only capture traffic you are allowed to
 capture. Without root, `sudo tcpdump -i en0 -w capture.pcap` and then the `pcap` command gives the same result.
 
+**Files cut short.** A file that ends in the middle of a record (a copy that stopped early, a capture that was
+killed) is still imported: every complete record goes in, the recording's name gets " (partial)" so the app and
+reports show it, one line says `warning: <file> is cut short after N packets; imported as a partial recording`,
+and the exit status is 2. `--dry-run` does the same without sending. What is detected:
+
+- pcap and pcapng: always, from the record lengths. The incomplete last packet is skipped.
+- Zeek TSV: a log with `#open` but no `#close` (Zeek writes `#close` when it closes a log), or a last row with
+  fields missing. That row is skipped. Not detected: a log without the `#open` header that stops exactly at a line
+  end, or a last row cut inside its final field.
+- Zeek JSON: a last line that is not complete JSON. That line is skipped. Not detected: a log that stops exactly at
+  a line end, because JSON logs have no closing line.
+
+**Exit status** of `python -m dectovar.sensor`:
+
+| Status | Meaning |
+|---|---|
+| 0 | Imported (or, with `--dry-run`, printed) the whole file |
+| 1 | Nothing was imported or something failed: unreadable or empty file, no IP traffic in it, API refused the key or could not be reached (flows already sent are reported) |
+| 2 | A file cut short, imported as a partial recording; **or** nothing was done because of a usage mistake: file not found, `DECTOVAR_SENSOR_KEY` not set, `--dry-run live`. The message says which |
+| 3 | `live` without root |
+
 ## When something is wrong
 
 `serve`, `migrate`, `check`, `create-admin` and `seed-demo` print one line and exit with status 3 (checked: server down, database

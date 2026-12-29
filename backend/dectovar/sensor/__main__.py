@@ -24,6 +24,29 @@ from typing import Any
 
 from dectovar.sensor.send import Sender, SendError, capture_span, http_poster, rebase
 
+PARTIAL = 2  # exit status of an import whose file was cut short (D28): the complete records were imported
+
+
+def _cut_short(cmd: str, path: str) -> bool:
+    if cmd == "pcap":
+        from dectovar.sensor.flows import pcap_cut_short
+
+        return pcap_cut_short(path)
+    from dectovar.sensor.zeek import conn_log_cut_short
+
+    return conn_log_cut_short(path)
+
+
+def _partial_warning(path: str, stats: Any, cmd: str) -> int:
+    """The one warning line and exit status for a file cut short, else 0."""
+    if not stats.cut_short:
+        return 0
+    print(
+        f"warning: {path} is cut short after {stats.records} {_what(cmd)}; imported as a partial recording",
+        file=sys.stderr,
+    )
+    return PARTIAL
+
 
 def _source(args: argparse.Namespace, stats: Any) -> Iterable[dict[str, Any]]:
     if args.cmd == "pcap":
@@ -78,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: {problem}", file=sys.stderr)
             return 1
         print(f"{stats.flows} flows from {stats.records} {_what(a.cmd)}", file=sys.stderr)
-        return 0
+        return _partial_warning(a.file, stats, a.cmd)
     key = os.environ.get("DECTOVAR_SENSOR_KEY", "").strip()
     if not key:
         print(
@@ -90,6 +113,14 @@ def main(argv: list[str] | None = None) -> int:
     from dectovar.sensor.send import new_recording
 
     rec = None if a.cmd == "live" else new_recording(a.file)
+    if rec is not None:
+        try:
+            partial = _cut_short(a.cmd, a.file)
+        except ReadError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        if partial:  # the name shows in the app and in reports
+            rec["name"] = rec["name"][: 120 - len(" (partial)")] + " (partial)"
     sender = Sender(http_poster(a.api, key), recording=rec)
     try:
         if a.cmd == "live":
@@ -128,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"stored as recording {rec['name']!r} (replay run {rec['id']}); it never appears as live data")
     if sender.rejected and not a.rebase:
         print("some rows were rejected; times more than 5 minutes in the future are refused", file=sys.stderr)
-    return 0
+    return _partial_warning(a.file, stats, a.cmd) if rec is not None else 0
 
 
 if __name__ == "__main__":

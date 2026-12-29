@@ -402,3 +402,83 @@ def test_cli_send_refuses_an_unreadable_file(api: Api, tmp_path: Path, monkeypat
     assert cli.main(["pcap", str(tmp_path / "arp.pcap")]) == 1
     assert "no IP traffic" in capsys.readouterr().err
     assert admin.get("/api/v1/runs").json()["total"] == 0  # no empty recording was created
+
+
+def _cut(src: Path, dst: Path, drop: int) -> None:
+    dst.write_bytes(src.read_bytes()[:-drop])
+
+
+def test_cut_short_files_are_partial_imports_through_the_real_command(tmp_path: Path) -> None:
+    """D28 (ARMIN): a file cut off mid-record imported as if whole, exit 0. Now its complete records are imported,
+    one warning line says so, and the exit status is 2 (LEVI's decision). Whole files still exit 0."""
+    from scapy.layers.inet import IP, TCP
+    from scapy.layers.l2 import Ether
+    from scapy.utils import wrpcap, wrpcapng
+
+    pk = []
+    for i in range(30):
+        q = Ether() / IP(src="198.51.100.9", dst="10.0.0.10") / TCP(sport=41000, dport=1 + i, flags="S")
+        q.time = 1767000000 + i * 0.01
+        pk.append(q)
+    wrpcap(str(tmp_path / "whole.pcap"), pk)
+    wrpcapng(str(tmp_path / "whole.pcapng"), pk)
+    _cut(tmp_path / "whole.pcap", tmp_path / "cut.pcap", 20)  # inside the last packet
+    _cut(tmp_path / "whole.pcap", tmp_path / "cut_hdr.pcap", len(bytes(pk[-1])) + 8)  # inside its record header
+    _cut(tmp_path / "whole.pcapng", tmp_path / "cut.pcapng", 20)
+    for name in ("whole.pcap", "whole.pcapng"):
+        r = _cli("--dry-run", "pcap", str(tmp_path / name))
+        assert r.returncode == 0 and "warning" not in r.stderr.replace("WARNING: Pcap", ""), (name, r.stderr)
+    for name in ("cut.pcap", "cut_hdr.pcap", "cut.pcapng"):
+        r = _cli("--dry-run", "pcap", str(tmp_path / name))
+        assert r.returncode == 2, (name, r.stderr)
+        assert len(r.stdout.splitlines()) == 29, (name, r.stderr)
+        assert f"warning: {tmp_path / name} is cut short after 29 packets; imported as a partial recording" in (
+            r.stderr
+        ), r.stderr
+
+    # Zeek TSV: `#open` without `#close`, and a last row short of its fields
+    z = ZEEK_TSV.format(t=T0).replace("#path\tconn\n", "#path\tconn\n#open\t2026-12-29-09-00-00\n")
+    (tmp_path / "noclose.log").write_text(z.split("#close")[0])
+    (tmp_path / "cutrow.log").write_text(z.split("#close")[0].rstrip("\n")[:-12])
+    (tmp_path / "whole.log").write_text(z)
+    r = _cli("--dry-run", "zeek", str(tmp_path / "whole.log"))
+    assert r.returncode == 0 and "warning" not in r.stderr, r.stderr
+    r = _cli("--dry-run", "zeek", str(tmp_path / "noclose.log"))
+    assert r.returncode == 2 and len(r.stdout.splitlines()) == 4 and "cut short after 4 log records" in r.stderr
+    r = _cli("--dry-run", "zeek", str(tmp_path / "cutrow.log"))
+    assert r.returncode == 2 and len(r.stdout.splitlines()) == 3 and "cut short after 3 log records" in r.stderr
+    # Zeek JSON: a last line that does not parse; a whole last line without its newline is not cut short
+    row = {
+        "ts": T0,
+        "id.orig_h": "10.0.1.5",
+        "id.orig_p": 1,
+        "id.resp_h": "10.0.0.10",
+        "id.resp_p": 22,
+        "proto": "tcp",
+        "conn_state": "SF",
+    }
+    (tmp_path / "cut.json").write_text(json.dumps(row) + "\n" + json.dumps(row)[:-9])
+    (tmp_path / "nonl.json").write_text(json.dumps(row) + "\n" + json.dumps(row))
+    r = _cli("--dry-run", "zeek", str(tmp_path / "cut.json"))
+    assert r.returncode == 2 and len(r.stdout.splitlines()) == 1 and "after 1 log records" in r.stderr
+    r = _cli("--dry-run", "zeek", str(tmp_path / "nonl.json"))
+    assert r.returncode == 0 and len(r.stdout.splitlines()) == 2, r.stderr
+
+
+def test_partial_recording_is_named_partial(api: Api, tmp_path: Path, monkeypatch: Any, capsys: Any) -> None:
+    import dectovar.sensor.__main__ as cli
+    import dectovar.sensor.send as send
+
+    api.make_user("admin@x.test", "admin")
+    admin = api.login("admin@x.test")
+    monkeypatch.setenv("DECTOVAR_SENSOR_KEY", api.sensor_key(admin))
+    poster = test_poster(api)
+    monkeypatch.setattr(send, "http_poster", poster)
+    monkeypatch.setattr(cli, "http_poster", poster)
+    make_pcap(tmp_path / "scan.pcap", scan_ports=40)
+    _cut(tmp_path / "scan.pcap", tmp_path / "scan_cut.pcap", 10)
+    assert cli.main(["pcap", str(tmp_path / "scan_cut.pcap")]) == 2
+    cap = capsys.readouterr()
+    assert "stored as recording 'scan_cut.pcap (partial)'" in cap.out and "is cut short after" in cap.err
+    runs = admin.get("/api/v1/runs?limit=50").json()["items"]
+    assert [r["scenario_name"] for r in runs if r["scenario_id"] == "recording"] == ["scan_cut.pcap (partial)"]
