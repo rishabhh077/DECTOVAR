@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.12
+# DECTOVAR interface contract v1.13
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -224,7 +224,8 @@ entity. Titles are generated until an analyst renames the incident.
 
 ```ts
 type ProviderState = "ok" | "stale" | "unconfigured" | "error" | "never_synced";
-interface Provider { id: string; name: string; kind: "feed" | "lookup"; state: ProviderState; indicators: number | null; last_success_at: string | null; last_error: string | null; stale_after_hours: number; homepage: string }
+interface Provider { id: string; name: string; kind: "feed" | "lookup"; state: ProviderState; indicators: number | null; last_success_at: string | null; last_error: string | null; stale_after_hours: number; homepage: string;
+  attribution?: string | null /* the credit the provider asks for, shown next to its data */; data_as_of?: string | null /* the list's own date, not our download time */ }
 interface IpReport {
   ip: string; is_internal: boolean;
   verdict: "malicious" | "suspicious" | "no_match" | "unavailable";   // "no_match" is not "safe"
@@ -366,6 +367,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.13 (2026-12-30): `Provider.attribution` and `data_as_of`, served since M11 but missing here. Accepted events stamped up to 5 minutes ahead count in totals and in the last bucket of a series.
 - v1.12 (2026-12-29): `ResponseAction.origin`, so an action on a simulated incident carries its stamp.
 - v1.11 (2026-12-29): `Rule.updated_at` is null for a rule nobody has changed (it was a made-up date).
 - v1.10 (2026-12-29): `detection_limits` on `/analytics/evaluation`, so the limits are always shown next to the metrics.
