@@ -42,7 +42,7 @@ LEVI, 30 December 2026. This goes through the project directive's acceptance lis
 | 9 | Automated tests | `backend/tests/`, `frontend/src/**/*.test.*`, `qa/` |
 | 10 | Architecture | [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) |
 | 11, 12 | Setup guide and demonstration | [README](../README.md), [backend/README.md](../backend/README.md), [DEMO.md](DEMO.md) |
-| 13 | QA and security reports | [qa/](qa/) |
+| 13 | QA and security reports | [qa/](https://github.com/rishabhh077/DECTOVAR/tree/main/docs/qa) |
 | 14, 15 | README, limitations and future improvements | [README](../README.md) |
 
 ## Decision
