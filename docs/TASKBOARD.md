@@ -18,7 +18,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M10 | Reports: PDF, CSV, JSON | P1 | M6 | done | Opens, states its origins, CSV is injection-safe | `oracle/` |
 | M11 | CIPHER feeds and enrichment | P2 | M4 | done: 119 tests; one live download per feed parsed by MIKASA, a sync into a database not run by LEVI | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
 | M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | code done; evaluation blocked, the official UNSW-NB15 site is down (503) | One command reproduces the metrics file | `phantom/` |
-| M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | doing: pcap to alerts works, D20 open; live capture and real Zeek output untested | pcap to alerts, end to end, without root | `sensor/` |
+| M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | doing: labelling fixed; D21 open; live capture and real Zeek output untested | pcap to alerts, end to end, without root | `sensor/` |
 | M14 | Dockerfiles for both apps, Compose (files only) | P2 | M1 E1 | review (bc2e315): files only, NOT TESTED (no image built; Docker not installed). Web app Dockerfile in docker/ to stay out of frontend/; live sensor not containerised | Files written and reviewed, marked **untested**. Nothing else depends on them | root |
 | M16 | Native setup: npm, venv and local PostgreSQL, without Docker | P1 | M1 | done: followed literally from a fresh clone on macOS at b9bcffb, journey passes; Linux untested | Documented commands go from a clean clone to a running API; the database is set by `DATABASE_URL` alone | `backend/` `.env.example` |
 | M15 | Throughput and latency benchmark | P2 | M6 | review (4aa9a17): `python -m dectovar.bench --yes` measured 6405.2 events/s, latency p50 269.5 / p95 316.2 ms (30/30 trials, under load) on Apple M2 8 GB, scratch schema | Script writes the results file | `bench/` |
@@ -34,7 +34,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | E5 | Live Threat Monitor with run controls | P1 | E2 M7 M8 | done | Start a scenario, watch alerts arrive | `/live`; frame-batched, capped, pausable |
 | E6 | Network Activity with topology | P1 | E2 M9 | done; frame rate at 60 nodes not measured yet (A8) | 60 nodes stays smooth; has a table alternative | `/network`; graph and table views |
 | E7 | Incident list and investigation, alert evidence | P1 | E2 M6 | done | Evidence shows observed against threshold | |
-| E8 | Incident Response with approval | P1 | E2 M6 | review | Says plainly that DECTOVAR executes nothing | |
+| E8 | Incident Response with approval | P1 | E2 M6 | done; ARMIN tests the approval path in A6 | Says plainly that DECTOVAR executes nothing | |
 | E9 | Reports and Analytics | P1 | E2 M9 M10 | done | Generate and download | |
 | E10 | Landing page | P1 | E1 | doing | Previews are the real UI, no invented customers or numbers | |
 | E11 | Threat Intelligence | P2 | E2 M11 | todo | `unavailable` and `no_match` look different | |
@@ -65,7 +65,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | L1 | Architecture, contract, board, delegation | done |
 | L2 | Integration checkpoint 1: login, run a scenario, alert on screen | done: API by script, screen by EREN's E5 captures |
 | L3 | Integration checkpoint 2: full journey | doing: all ten steps pass by clicking through the browser at c51fac6 (LEVI, EREN's database); waits for ARMIN's A6 from a clean database |
-| L4 | README, setup guide, demo script, limitations | todo |
+| L4 | README, setup guide, demo script, limitations | doing: README and demo guide first version in, final pass after the last pages |
 | L5 | Final review and acceptance | todo |
 | L6 | `docs/DOCKER.md`: separate deployment and testing guide, written after all other work is finished | todo |
 | L7 | Run the Docker guide for real | blocked: user has deferred installing Docker |
@@ -95,4 +95,5 @@ ARMIN adds rows. The owner fixes, ARMIN retests and closes.
 | D17 | medium | EREN | The incident and alert lists default to the last 7 days, so older open work is hidden. The contract gives these lists no default window for that reason. Add "All time" and make it the default | done (LEVI retest in Brave on d2ef232) |
 | D18 | low | EREN | Alert evidence says a feature's contribution is "how much it pushed the anomaly score". Contract v1.7: it is the feature's share of the distance from normal traffic, not the model's reasoning | done (LEVI read the new text in d2ef232; not seen on screen, there is no trained model) |
 | D19 | medium | EREN | Toasts are see-through and stack up over the page: after three downloads they cover the "Create report" button on `/reports` for several seconds, and the text behind shows through | done (LEVI retest in Brave on d2ef232) |
-| D20 | high | MIKASA | Importing a pcap file or a Zeek log stores its events and alerts as `origin: live`, and `--rebase` moves their times to now, so an old recording appears as a live attack. `tests/test_sensor.py:190` expects `live`. Contract v1.8 defines recordings as `replay` | open (LEVI, from the code and test at 33d7986) |
+| D20 | high | MIKASA | Importing a pcap file or a Zeek log stores its events and alerts as `origin: live`, and `--rebase` moves their times to now, so an old recording appears as a live attack. `tests/test_sensor.py:190` expects `live`. Contract v1.8 defines recordings as `replay` | done (LEVI retest on a clean copy of HEAD: a 2024 capture with --rebase is replay in alerts, flows and report; live posture stays 0; deleting it leaves the rest) |
+| D21 | high | MIKASA | `python -m dectovar.sensor pcap file.pcap` reads 0 flows from a valid Ethernet capture and exits 0. `flows.py` opens the file before scapy's layers are imported, so every packet stays raw ("unknown LL type [1]"). The tests import the layers themselves, which hides it. Repro: `--dry-run pcap` in a fresh process on any Ethernet pcap; importing `scapy.layers.l2` and `inet` first gives 60 flows | open (LEVI reproduced) |
