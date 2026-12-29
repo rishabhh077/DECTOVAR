@@ -156,7 +156,7 @@ In the order we would do them:
 | Threat lists (Spamhaus DROP, Feodo Tracker) | Working with real downloads |
 | AbuseIPDB lookups | Built, but never tried with a real key |
 | Capture file import | Working and tested |
-| PHANTOM machine learning model | Code ready, not trained: the official dataset site was down |
+| PHANTOM machine learning model | Code ready, not trained: the official dataset site is offline until 4 January 2027 |
 | Live capture | Built, untested (needs root) |
 | Docker deployment | Working and tested on one Mac with Colima |
 

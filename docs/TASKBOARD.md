@@ -17,7 +17,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M9 | Overview, network, analytics endpoints | P1 | M4 | done: ARMIN's 21 checks match every total against a recount of the raw lists (47d58d7) | Totals reconcile with the lists | `ghost/` `oracle/` |
 | M10 | Reports: PDF, CSV, JSON | P1 | M6 | done | Opens, states its origins, CSV is injection-safe | `oracle/` |
 | M11 | CIPHER feeds and enrichment | P2 | M4 | done: 119 tests; one live download per feed parsed by MIKASA, a sync into a database not run by LEVI | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
-| M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | code done; evaluation blocked, the official UNSW-NB15 site is down (503) | One command reproduces the metrics file | `phantom/` |
+| M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | blocked: the official site is shut down until 4 January 2027 (UNSW's own notice, read 30 Dec) | One command reproduces the metrics file | `phantom/` |
 | M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | done; live capture and real Zeek output **untested** | pcap to alerts, end to end, without root | `sensor/` |
 | M14 | Dockerfiles for both apps, Compose (files only) | P2 | M1 E1 | done as files: reviewed by reading, **untested** until L7 | Files written and reviewed, marked **untested**. Nothing else depends on them | root |
 | M16 | Native setup: npm, venv and local PostgreSQL, without Docker | P1 | M1 | done: followed literally from a fresh clone on macOS at b9bcffb, journey passes; Linux untested | Documented commands go from a clean clone to a running API; the database is set by `DATABASE_URL` alone | `backend/` `.env.example` |
