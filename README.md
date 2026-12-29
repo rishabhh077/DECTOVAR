@@ -12,7 +12,8 @@ Three ideas shape it:
   (`live`, `replay` or `simulation`), on screen and in every download.
 - **People act, DECTOVAR records.** It recommends and tracks response actions. It contains no code that changes a network.
 
-> **Status: in development.** See [what is finished](#status) before relying on any part of it.
+> **Status: ready to demonstrate on one computer.** The machine learning model is not trained yet, and Docker has not been
+> run yet. See [Status](#status) and [Known limitations](#known-limitations).
 
 ![The Command Centre during a simulated attack: posture score, open alerts and the simulation stamp](docs/images/command-centre.jpg)
 
@@ -97,7 +98,9 @@ consistent, not that it catches attacks nobody planned for. Real networks are ha
 The full table is in [docs/qa/DETECTION_LIMITS.md](docs/qa/DETECTION_LIMITS.md), and the raw results are in `qa/eval/results/rules.json`.
 
 **Speed.** In that test, half of the alerts reached the client within 105 ms and 95% within 226 ms. This was
-measured by a client during a full-speed replay on a shared laptop, so it varies from run to run.
+measured by a client during a full-speed replay on a shared laptop, so it varies from run to run. In a separate load test on
+the same laptop (Apple M2, 8 GB), the API took in about 6,700 network flows a second, and half of the alerts arrived within
+246 ms while that load was running. That is the middle one of three runs.
 
 **Machine learning.** PHANTOM has no published results. It trains only on the official UNSW-NB15 files, which could not be
 downloaded when this was built. Until you add them and train it, the app says "not trained" and shows no scores.
@@ -147,14 +150,17 @@ In the order we would do them:
 
 | Area | State |
 |---|---|
-| Sign-in and roles, ingest, rule detection, incidents, live updates, reports | Working and tested |
-| Command Centre, Live Threat Monitor, Network Activity, Incident Investigation, Reports & Analytics | Working and tested |
-| Incident Response and Threat Intelligence pages | Working; independent tests still to come |
-| AI Analysis page | Working; shows how the rules were measured, and "not trained" for the model |
-| Settings and Profile pages | Working |
-| PHANTOM model | Code ready, waiting for the dataset |
+| All ten app pages and the landing page | Working and tested |
+| Sign-in, roles, ingest, rule detection, incidents, approvals, live updates, reports | Working and tested |
+| Threat lists (Spamhaus DROP, Feodo Tracker) | Working with real downloads |
+| AbuseIPDB lookups | Built, but never tried with a real key |
 | Capture file import | Working and tested |
-| Docker deployment | Files written, never built or run |
+| PHANTOM machine learning model | Code ready, not trained: the official dataset site was down |
+| Live capture | Built, untested (needs root) |
+| Docker deployment | Files written, not run yet |
+
+The full test record, including everything that was **not** tested, is in
+[docs/qa/RELEASE_READINESS.md](docs/qa/RELEASE_READINESS.md).
 
 ## Tests
 
@@ -190,6 +196,8 @@ See [docs/qa/TEST_STRATEGY.md](docs/qa/TEST_STRATEGY.md).
 | [docs/ML.md](docs/ML.md) | How PHANTOM is trained and how to read its results |
 | [docs/DOCKER.md](docs/DOCKER.md) | Docker setup and test checklist (**not yet run**) |
 | [backend/README.md](backend/README.md) | Setup, sensor and troubleshooting |
+| [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) | The final acceptance list, with what is still open |
+| [docs/qa/RELEASE_READINESS.md](docs/qa/RELEASE_READINESS.md) | Final test report |
 | [docs/qa/SECURITY.md](docs/qa/SECURITY.md) | Security assessment: what was tested, found and not tested |
 | [docs/qa/](docs/qa/) | Test strategy, results and detection limits |
 

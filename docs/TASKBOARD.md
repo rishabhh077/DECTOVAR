@@ -50,13 +50,13 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | A2 | Independent labelled scenario generator, including hard benign cases | P1 | – | done | Written from the contract, not from MIKASA's code | `qa/scenarios` |
 | A3 | API contract, auth, role and validation tests | P1 | M2 M3 | done: 590 of 590, and 372 of 372 route and role checks (64c8e8f) | Every route by every role | `qa/api` |
 | A4 | WebSocket tests | P1 | M8 | done: 20 of 20 (b63fc70) | Ticket reuse, origin, order, slow client | `qa/api` |
-| A5 | Detection evaluation: P, R, F1, FPR, FNR, latency | P1 | A2 M6 | review | Script writes the JSON that the API serves | `qa/eval` |
+| A5 | Detection evaluation: P, R, F1, FPR, FNR, latency | P1 | A2 M6 | done: seed 202 and the limits sweep on 48be229, identical detection results | Script writes the JSON that the API serves | `qa/eval` |
 | A11 | Detection limits: recall against attack intensity (scan rate, guess rate, sources, volume), at and below each threshold | P2 | A5 | done | A curve or table per rule that shows where misses begin. Thresholds are not tuned from it | `qa/eval` |
 | A6 | Browser test of the ten-step journey | P1 | E4–E9 | done: ten steps, 5 of 5 runs from a reset database, about 41 s each (web d2ef232, API 33d7986); the approval path passes 3 of 3 with three real accounts (47d58d7) | Passes from a clean database | `qa/e2e` |
 | A7 | Security assessment | P2 | M3 | done: docs/qa/SECURITY.md (f37f953); two low defects, D27 fixed, D28 open | Written findings with reproduction | `docs/qa/` |
 | A8 | Responsive, accessibility, browser checks | P2 | E14 | done: 66 of 66 page checks at four widths, 60 fps at 60 nodes (29b7e17); LEVI found no sideways scroll on 15 pages at 17 widths | 360, 768, 1280, 1920 | `qa/e2e` |
 | A9 | Clean-clone startup check of the README, native services only | P2 | L4 | review | Followed literally | |
-| A10 | Regression and release-readiness report | P2 | all | review | Lists what was not tested | `docs/qa/` |
+| A10 | Regression and release-readiness report | P2 | all | done: docs/qa/RELEASE_READINESS.md (df3f883) | Lists what was not tested | `docs/qa/` |
 
 ## LEVI
 
@@ -65,9 +65,9 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | L1 | Architecture, contract, board, delegation | done |
 | L2 | Integration checkpoint 1: login, run a scenario, alert on screen | done: API by script, screen by EREN's E5 captures |
 | L3 | Integration checkpoint 2: full journey | done: over the API, by hand in the browser (LEVI, c51fac6), and by ARMIN's test from a clean database, 5 of 5 (web d2ef232, API 33d7986) |
-| L4 | README, setup guide, demo script, limitations | doing: README and demo guide first version in, final pass after the last pages |
-| L5 | Final review and acceptance | todo |
-| L6 | `docs/DOCKER.md`: separate deployment and testing guide, written after all other work is finished | draft written, final check against the release commit at the end |
+| L4 | README, setup guide, demo script, limitations | done |
+| L5 | Final review and acceptance | done: docs/ACCEPTANCE.md; Docker and the model stay open |
+| L6 | `docs/DOCKER.md`: separate deployment and testing guide, written after all other work is finished | done: guide written; its results are filled in by L7 |
 | L7 | Run the Docker guide for real | approved by the user on 2026-12-29: install Colima, Docker CLI and Compose with Homebrew and run the guide after all other tasks (decision 17) |
 
 ## Defects
