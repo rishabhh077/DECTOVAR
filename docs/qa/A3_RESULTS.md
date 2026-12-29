@@ -45,3 +45,23 @@ tp 30 / fp 3 / tn 43 / fn 0. The 3 false positives are the three `benign_backup`
 (`ares.data_exfiltration`). They are a fair false positive and the scenario stays as it is; the
 operator's remedy is the rule's allowlist. Same input twice and fully shuffled input give the same
 43 alerts. This is a tuning result only; published numbers come from seed 202 end to end.
+
+## M6 routes (backend c587bd5)
+
+`qa/api/test_m6_live.py`: 63 of 63 pass (`.venv/bin/pytest -q api/test_m6_live.py`, about 90 s with the slow test).
+
+- Role matrix with M6 built: 331 pass, 41 not built (intel, analysis, reports), 0 fail.
+- Alert transitions: all 25 from/to pairs match the contract (same status 200 no-op; `escalated` only via `/escalate`).
+- Incident transitions: all 25 pairs match (forward and skips, resolved/closed → investigating, rest 409); `resolved_at` set.
+- Escalation creates an analyst incident, then joins an existing one; `alert_count` equals its alerts.
+- Origin mixing is 409, both on `POST /incidents` and on escalating a simulation alert into a live incident.
+- Actions: the requester cannot approve their own disruptive action (403), another admin can; non-disruptive
+  self-approval is allowed; decision only from proposed, completion only from approved (409 otherwise);
+  `execution` is always `manual`; proposal, decision and completion are on the timeline.
+- Rules through the API: D9 holds (allowlisted scanner ignored, attack on it alerts); out-of-range params,
+  unknown params, unknown rule and bad CIDRs refused.
+- P-7 alert and asset halves: live and simulated alerts for the same attacker and target never merge; each
+  alert's evidence cites only flows of its own origin; deleting the run removes its alert and leaves the live
+  alert's count and last_seen unchanged; no incident mixes origins or runs; the live asset keeps origin `live`.
+- `multi_stage` gives exactly one incident (`created_by: correlation`) holding all the run's alerts;
+  `baseline` gives none.

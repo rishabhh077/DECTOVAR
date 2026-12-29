@@ -242,7 +242,7 @@ def test_p7_delete_run_leaves_live_data_from_the_same_ip(
         assert a1.delete(f"/runs/{run['id']}", template="/runs/{id}").status_code in (200, 204)
         assert live_from_target() == before, "deleting a run removed live flows from the same IP"
         assert admin.get("/flows", params={"run_id": run["id"]}).json()["total"] == 0
-        r = admin.c.get("/assets", params={"ip": target, "limit": 200})
+        r = admin.c.get("/assets", params={"q": target, "limit": 200})  # contract filters: kind, q, sort
         if r.status_code == 501:
             pytest.xfail("flow isolation passed; the asset part is not built yet (/assets is 501)")
         live_asset = [x for x in r.json()["items"] if x["ip"] == target]
