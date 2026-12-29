@@ -1,5 +1,5 @@
 import type { Origin, TimeWindow } from "@/lib/domain";
-import { api } from "./client";
+import { api, request } from "./client";
 import type {
   Alert,
   AlertDetail,
@@ -13,6 +13,11 @@ import type {
   Overview,
   Paths,
   RelatedIncidents,
+  Report,
+  ReportCreate,
+  ReportDetail,
+  ReportPage,
+  Detections,
   Run,
   RunPage,
   ScenarioPage,
@@ -54,6 +59,11 @@ export const endpoints = {
   patchIncident: (incidentId: string, patch: IncidentPatch) => api.patch<IncidentDetail>(`/incidents/${id(incidentId)}`, patch),
   incidentNote: (incidentId: string, body: string) => api.post<TimelineEntry>(`/incidents/${id(incidentId)}/notes`, { body }),
   related: (incidentId: string, signal?: AbortSignal) => api.get<RelatedIncidents>(`/incidents/${id(incidentId)}/related`, undefined, signal),
+  reports: (q: { origin?: Origin | null; limit?: number; offset?: number }, signal?: AbortSignal) =>
+    api.get<ReportPage>("/reports", { ...q }, signal),
+  report: (reportId: string, signal?: AbortSignal) => api.get<ReportDetail>(`/reports/${id(reportId)}`, undefined, signal),
+  createReport: (body: ReportCreate) => api.post<Report>("/reports", body),
+  detections: (q: WindowOrigin, signal?: AbortSignal) => api.get<Detections>("/analytics/detections", { ...q }, signal),
   assignable: (signal?: AbortSignal) => api.get<UserRefList>("/users/assignable", undefined, signal),
   overview: (q: WindowOrigin, signal?: AbortSignal) => api.get<Overview>("/overview", { ...q }, signal),
   trends: (q: WindowOrigin, signal?: AbortSignal) => api.get<Trends>("/analytics/trends", { ...q }, signal),
@@ -73,4 +83,33 @@ export async function flowOriginCounts(window: TimeWindow, signal?: AbortSignal)
     (["live", "replay", "simulation"] as const).map((origin) => endpoints.flows({ window, origin, limit: 1 }, signal).then((p) => p.total)),
   );
   return { live, replay, simulation };
+}
+
+export type ReportFormat = "pdf" | "csv" | "json";
+
+/** Filename from Content-Disposition, or a fallback. Quotes and path parts are stripped. */
+export function attachmentName(header: string | null, fallback: string): string {
+  const m = header?.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
+  const raw = m ? decodeURIComponent(m[1]) : fallback;
+  return raw.replace(/[\\/]/g, "-").trim() || fallback;
+}
+
+/**
+ * Download a report file. Goes through the API client so an expired session is refreshed
+ * once, like any other request; the file is handed to the browser as a blob.
+ */
+export async function downloadReport(reportId: string, format: ReportFormat): Promise<string> {
+  const res = await request<Response>(`/reports/${id(reportId)}/download`, { query: { format }, raw: true });
+  const blob = await res.blob();
+  const name = attachmentName(res.headers.get("Content-Disposition"), `dectovar-report.${format}`);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return name;
 }

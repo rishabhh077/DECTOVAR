@@ -6,6 +6,7 @@ import { useRef, type ReactNode } from "react";
 import { ChartFrame } from "@/components/charts/chart-frame";
 import { alertSource } from "@/components/live/alert-feed";
 import { NoteForm } from "@/components/incidents/notes";
+import { CreateIncidentReportButton } from "@/components/reports/create-report";
 import { AlertStatusBadge, IncidentStatusBadge, StatusMenu } from "@/components/incidents/status";
 import { AttackProgression, InvestigationLog, ProgressionTable } from "@/components/incidents/timeline";
 import { useAct } from "@/components/incidents/use-act";
@@ -111,6 +112,7 @@ export function IncidentScreen({ incidentId }: { incidentId: string }) {
           </p>
         </div>
         <div className="flex flex-wrap items-start gap-3">
+          <CreateIncidentReportButton incidentId={inc.id} />
           <StatusMenu
             current={status}
             currentLabel={INCIDENT_STATUS_LABEL[status]}
