@@ -11,7 +11,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M3 | Auth, roles, CSRF header, rate limit, audit log, WS tickets | P1 | M1 | done | Contract section passes ARMIN's tests | `core/` |
 | M4 | Ingest pipeline and persistence | P1 | M1 | done | 1000-event batch accepted; bad rows are reported individually | `ghost/` |
 | M5 | ARES rule engine, pure and event-time | P1 | – | done | Unit tests on both sides of every threshold, and out-of-order events | `ares/` |
-| M6 | Orchestrator: dedupe, risk score, correlation, incidents | P1 | M4 M5 | todo | `multi_stage` gives one incident, not many | `orchestrator/` `titan/` |
+| M6 | Orchestrator: dedupe, risk score, correlation, incidents | P1 | M4 M5 | review | `multi_stage` gives one incident, not many | `orchestrator/` `titan/` |
 | M7 | Simulation and replay run engine | P1 | M4 | done | Same seed gives same alerts at 1x and 20x | `runs/` |
 | M8 | WebSocket hub | P1 | M3 | todo | Slow client cannot stall ingest | `core/` |
 | M9 | Overview, network, analytics endpoints | P1 | M4 | todo | Totals reconcile with the lists | `ghost/` `oracle/` |
@@ -50,7 +50,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | A2 | Independent labelled scenario generator, including hard benign cases | P1 | – | done | Written from the contract, not from MIKASA's code | `qa/scenarios` |
 | A3 | API contract, auth, role and validation tests | P1 | M2 M3 | doing | Every route by every role | `qa/api` |
 | A4 | WebSocket tests | P1 | M8 | todo | Ticket reuse, origin, order, slow client | `qa/api` |
-| A5 | Detection evaluation: P, R, F1, FPR, FNR, latency | P1 | A2 M6 | todo | Script writes the JSON that the API serves | `qa/eval` |
+| A5 | Detection evaluation: P, R, F1, FPR, FNR, latency | P1 | A2 M6 | doing | Script writes the JSON that the API serves | `qa/eval` |
 | A11 | Detection limits: recall against attack intensity (scan rate, guess rate, sources, volume), at and below each threshold | P2 | A5 | todo | A curve or table per rule that shows where misses begin. Thresholds are not tuned from it | `qa/eval` |
 | A6 | Browser test of the ten-step journey | P1 | E4–E9 | todo | Passes from a clean database | `qa/e2e` |
 | A7 | Security assessment | P2 | M3 | todo | Written findings with reproduction | `docs/qa/` |
@@ -83,5 +83,5 @@ ARMIN adds rows. The owner fixes, ARMIN retests and closes.
 | D5 | high | MIKASA | `python -m dectovar.cli seed-demo` crashes (`ModuleNotFoundError: dectovar.seed`), so with `DEMO_MODE=true` `/auth/demo` is always 404 and the journey's demo entry cannot start. Blocks 62 role-matrix cases. Repro: run it against `dectovar_test`, then `POST /auth/demo` | done (ARMIN retest on b80fa5f: seed-demo creates the demo analyst; `/auth/demo` 200, is_demo; 62 demo role cases now run and pass or are not built) |
 | D6 | medium | MIKASA | `POST /auth/logout` with a Bearer token returns 204 but the token keeps working (contract: logout ends that session). Repro: `qa/api/test_auth_live.py::test_logout_with_bearer_ends_that_token` | done (ARMIN retest on b80fa5f: Bearer logout → 204, then the token is 401) |
 | D7 | low | MIKASA | `/ingest` answers 501 before checking `X-Sensor-Key`: no key, a bad key, a user token and a deleted sensor's key all give 501, not 401. Repro: `test_roles_live.py -k ingest`, `test_auth_live.py -k "ingest_and or sensor_key"` | done (ARMIN retest on b80fa5f: missing, bad and deleted-sensor keys and user tokens → 401 on /ingest) |
-| D8 | high | MIKASA | `pipeline.process` changes engine and dedupe state before the database commit. If the write fails, memory holds an alert that has no row: later activity updates nothing and the attack goes unreported until the quiet period ends. Found by code review, not yet reproduced | review |
-| D9 | medium | MIKASA | `engine.py:279` passes source and destination to the allowlist, so allowlisting a host also hides attacks against it. Contract v1.3 defines the direction | review |
+| D8 | high | MIKASA | `pipeline.process` changes engine and dedupe state before the database commit. If the write fails, memory holds an alert that has no row: later activity updates nothing and the attack goes unreported until the quiet period ends. Found by code review, not yet reproduced | open (ARMIN retest on 015bc5d: MIKASA's test passes, but after a failed commit and a resend of the same 30 events the alert's evidence cites 30 of 46 flows that were never stored; no-failure control passes. Repro: `cd backend && .venv/bin/pytest -q tests/qa/test_d8_resend.py`. Engine window state still keeps the failed batch's events) |
+| D9 | medium | MIKASA | `engine.py:279` passes source and destination to the allowlist, so allowlisting a host also hides attacks against it. Contract v1.3 defines the direction | done (ARMIN retest on 015bc5d: `backend/tests/qa/test_d9_allowlist.py` 7/7 pass; on 460d13d 3 fail exactly at the bug and both exceptions) |
