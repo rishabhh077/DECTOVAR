@@ -107,6 +107,7 @@ Docker deployment counts as tested only when every row has passed. Record the co
 | `Pool overlaps with other one` | Another Docker network uses 172.28.0.0/24. Change the subnet, both fixed addresses and `TRUSTED_PROXIES` together |
 | Sign-in works, then you are signed out at once | Safari over http, or an address other than localhost |
 | "Live feed" never connects | `NEXT_PUBLIC_WS_URL` differs between the build argument and the runtime setting, or the page's address is not in `ALLOWED_ORIGINS` |
+| AI Analysis shows no measurements | `.env` sets `RULE_EVALUATION_PATH`, `DETECTION_LIMITS_PATH` or `MODEL_EVALUATION_PATH` to a folder on your computer, which the container cannot see. Comment those lines out |
 | The web app build stops while fetching fonts | The build downloads the fonts from Google Fonts and needs internet access |
 
 ## 7. Before putting it on a server
