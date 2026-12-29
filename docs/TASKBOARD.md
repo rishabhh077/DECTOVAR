@@ -48,7 +48,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 |---|---|---|---|---|---|---|
 | A1 | Test strategy and cases mapped to the acceptance list | P1 | – | done | Each acceptance item has a check | `docs/qa/` |
 | A2 | Independent labelled scenario generator, including hard benign cases | P1 | – | done | Written from the contract, not from MIKASA's code | `qa/scenarios` |
-| A3 | API contract, auth, role and validation tests | P1 | M2 M3 | review | Every route by every role | `qa/api` |
+| A3 | API contract, auth, role and validation tests | P1 | M2 M3 | done: 590 of 590, and 372 of 372 route and role checks (64c8e8f) | Every route by every role | `qa/api` |
 | A4 | WebSocket tests | P1 | M8 | done: 20 of 20 (b63fc70) | Ticket reuse, origin, order, slow client | `qa/api` |
 | A5 | Detection evaluation: P, R, F1, FPR, FNR, latency | P1 | A2 M6 | review | Script writes the JSON that the API serves | `qa/eval` |
 | A11 | Detection limits: recall against attack intensity (scan rate, guess rate, sources, volume), at and below each threshold | P2 | A5 | done | A curve or table per rule that shows where misses begin. Thresholds are not tuned from it | `qa/eval` |
