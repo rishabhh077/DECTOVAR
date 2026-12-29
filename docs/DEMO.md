@@ -18,6 +18,14 @@ Everything here uses **simulated** traffic. No packets are sent, and every scree
 | 9 | Follow the link in the **Incident** panel. Use **Change status** to pick "Investigating", then add a note | Six alerts became one incident, with the reason they belong together and a timeline of the attack |
 | 10 | Choose **Create report**, then **Download PDF** | The report is a snapshot. It includes your note and says the data is simulated |
 
+**To show the approval step** (three more minutes, needs an [admin account](../backend/README.md)):
+
+1. As the demo analyst, open the incident, choose **Propose action** and tick **Disruptive**. There is no Approve button for you.
+2. In a private window, sign in as the admin, open **Incident Response** and approve it. The dialog says DECTOVAR will not do it itself.
+3. Back as the analyst, choose **To carry out**, then **Mark as carried out**. The history shows who asked and who approved.
+
+An admin can't approve a disruptive action they proposed themselves. That needs a second admin.
+
 **To show restraint as well as detection:** run **Baseline office traffic**. It is ordinary activity, and it raises no alerts.
 
 **To clean up:** on the Live Threat Monitor, delete the run under "Recent runs". That removes its events, alerts and

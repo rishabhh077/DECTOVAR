@@ -14,6 +14,8 @@ Three ideas shape it:
 
 > **Status: in development.** See [what is finished](#status) before relying on any part of it.
 
+![The Command Centre during a simulated attack: posture score, open alerts and the simulation stamp](docs/images/command-centre.jpg)
+
 ## What it does
 
 | Module | Job |
@@ -25,6 +27,19 @@ Three ideas shape it:
 | **TITAN** | Incidents, investigation timeline, response actions with approval |
 | **ORACLE** | Dashboard figures, rule performance, reports as PDF, CSV and JSON |
 | **LEVI** | Removes duplicate alerts, scores risk and links related alerts into one incident |
+
+## See it
+
+All screenshots show a built-in simulated attack, which is why each one carries the "Simulation" stamp.
+
+| | |
+|---|---|
+| ![Alert page with observed values against thresholds and the risk factors](docs/images/evidence.jpg) | ![Incident page with six alerts grouped into one incident](docs/images/investigation.jpg) |
+| **Evidence:** what was measured, against which threshold | **Investigation:** six alerts, one incident, and the reason they belong together |
+
+![Network map with the attacker's links drawn in the colour of their severity](docs/images/topology.jpg)
+
+**Network map:** the links that raised alerts stand out by severity.
 
 ## Quick start
 
@@ -107,7 +122,7 @@ Only monitor networks you are authorised to monitor.
   15 minutes block web sign-in for everyone until the window passes. A real deployment needs a proxy that passes on the client's address.
 - **Live capture is untested.** It needs root. Importing a capture file is tested from end to end.
 - **Zeek logs** were tested on hand-written samples only, not on output from Zeek itself.
-- **Docker is untested.** Nothing has been built or run in Docker.
+- **Docker is untested.** Nothing has been built or run in Docker. [docs/DOCKER.md](docs/DOCKER.md) lists what must pass first.
 - **Encrypted traffic is not inspected.** Detection uses flow details (who, when, how much), not packet contents.
 
 ## Status
@@ -146,6 +161,7 @@ See [docs/qa/TEST_STRATEGY.md](docs/qa/TEST_STRATEGY.md).
 | [docs/DATABASE.md](docs/DATABASE.md) | Tables, migrations and what deleting a run removes |
 | [docs/DETECTION.md](docs/DETECTION.md) | Every rule, its threshold, risk scoring and threat lists |
 | [docs/ML.md](docs/ML.md) | How PHANTOM is trained and how to read its results |
+| [docs/DOCKER.md](docs/DOCKER.md) | Docker setup and test checklist (**not yet run**) |
 | [backend/README.md](backend/README.md) | Setup, sensor and troubleshooting |
 | [docs/qa/](docs/qa/) | Test strategy, results and detection limits |
 
