@@ -14,7 +14,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M6 | Orchestrator: dedupe, risk score, correlation, incidents | P1 | M4 M5 | done | `multi_stage` gives one incident, not many | `orchestrator/` `titan/` |
 | M7 | Simulation and replay run engine | P1 | M4 | done | Same seed gives same alerts at 1x and 20x | `runs/` |
 | M8 | WebSocket hub | P1 | M3 | done; ARMIN's own tests follow in A4 | Slow client cannot stall ingest | `core/` |
-| M9 | Overview, network, analytics endpoints | P1 | M4 | review | Totals reconcile with the lists | `ghost/` `oracle/` |
+| M9 | Overview, network, analytics endpoints | P1 | M4 | done: ARMIN's 21 checks match every total against a recount of the raw lists (47d58d7) | Totals reconcile with the lists | `ghost/` `oracle/` |
 | M10 | Reports: PDF, CSV, JSON | P1 | M6 | done | Opens, states its origins, CSV is injection-safe | `oracle/` |
 | M11 | CIPHER feeds and enrichment | P2 | M4 | done: 119 tests; one live download per feed parsed by MIKASA, a sync into a database not run by LEVI | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
 | M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | code done; evaluation blocked, the official UNSW-NB15 site is down (503) | One command reproduces the metrics file | `phantom/` |
