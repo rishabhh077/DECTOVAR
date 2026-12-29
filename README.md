@@ -96,7 +96,7 @@ consistent, not that it catches attacks nobody planned for. Real networks are ha
 
 The full table is in [docs/qa/DETECTION_LIMITS.md](docs/qa/DETECTION_LIMITS.md), and the raw results are in `qa/eval/results/rules.json`.
 
-**Speed.** In that test, half of the alerts reached the browser connection within 105 ms and 95% within 200 ms. This was
+**Speed.** In that test, half of the alerts reached the client within 105 ms and 95% within 226 ms. This was
 measured by a client during a full-speed replay on a shared laptop, so it varies from run to run.
 
 **Machine learning.** PHANTOM has no published results. It trains only on the official UNSW-NB15 files, which could not be
@@ -118,6 +118,8 @@ Only monitor networks you are authorised to monitor.
 
 - **One API process.** Detection keeps its recent history in memory, so the API runs as a single worker. More would need a message broker.
 - **Restarting loses recent detection history.** An attack in progress during a restart may need to cross its threshold again.
+- **Late events can shift details.** When events arrive out of order, the same alerts are raised, but the start time or event
+  count of a few can differ slightly (3 of 43 in our test).
 - **Old data is not removed automatically.** Events and alerts stay until you delete them; there is no retention setting yet.
 - **Shared sign-in limit.** Without a reverse proxy, all browsers count as one address: 20 failed sign-ins within
   15 minutes block web sign-in for everyone until the window passes. A real deployment needs a proxy that passes on the client's address.
@@ -139,6 +141,7 @@ In the order we would do them:
 5. Delete old events automatically after a period you choose.
 6. Reduce false alarms on large backups, for example by learning each host's usual upload volume.
 7. Keep detection history outside the API process, so it survives a restart and more than one worker can run.
+8. Merge late events into an alert that has already fired.
 
 ## Status
 

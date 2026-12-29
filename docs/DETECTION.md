@@ -13,6 +13,9 @@ broadcast (D8). Ingest never waits for WebSocket clients or for external intelli
 
 * **Event time.** Windows use the events' own timestamps, anchored at the newest event per key, so a replay at 20×
   gives the same alerts as at 1×.
+* **Late events.** If events arrive out of order, the same alerts are raised with the same severity and risk, but an
+  alert's first-seen time, event count or example port can differ slightly: an event that arrives after its alert fired
+  is not always merged in. ARMIN measured this on 59,711 synthetic events shuffled within 30 seconds: 3 of 43 alerts differed (D36).
 * **Context.** State is kept per run, or per sensor for live data, and never mixed.
 * **Bounded memory.** Idle keys are evicted, each rule keeps at most 50,000 keys per context (least recently used
   goes first, so a spoofed-source flood cannot grow the table), and each key keeps a bounded number of window entries.

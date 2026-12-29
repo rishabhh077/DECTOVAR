@@ -42,7 +42,7 @@ Nothing downstream of ingest may special-case them, other than carrying `origin`
 
 1. **Event time, not wall-clock time.** Rule windows use `event.ts`, so a replay at 20x gives the
    same detections as at 1x. Detection latency is the exception: it is measured in wall-clock time.
-2. **Deterministic engine.** Same events in, same alerts out. The rule engine is pure Python
+2. **Deterministic engine.** The same events in the same order give the same alerts. The rule engine is pure Python
    with no I/O, so it can be unit-tested and benchmarked without a database.
 3. **Origin is never lost.** Every event, alert, incident and report section carries
    `origin: live | replay | simulation`. The UI must display it whenever it is not `live`.
