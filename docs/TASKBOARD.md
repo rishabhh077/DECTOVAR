@@ -16,7 +16,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M8 | WebSocket hub | P1 | M3 | done; ARMIN's own tests follow in A4 | Slow client cannot stall ingest | `core/` |
 | M9 | Overview, network, analytics endpoints | P1 | M4 | review | Totals reconcile with the lists | `ghost/` `oracle/` |
 | M10 | Reports: PDF, CSV, JSON | P1 | M6 | done | Opens, states its origins, CSV is injection-safe | `oracle/` |
-| M11 | CIPHER feeds and enrichment | P2 | M4 | todo | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
+| M11 | CIPHER feeds and enrichment | P2 | M4 | review (4b4fcf2): DROP + Feodo feeds, `sync-intel`, live `cipher.indicator_match`, intel API; AbuseIPDB keyed and off; 7 tests, no network | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
 | M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | code ready, blocked on dataset (3b4b432): official site 503, Retry-After 24h; recheck 2026-12-30. `/analysis/model` is not_trained with reason and train_command; 5 tests on synthetic fixtures (no metric written) | One command reproduces the metrics file | `phantom/` |
 | M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | todo | pcap to alerts, end to end, without root | `sensor/` |
 | M14 | Dockerfiles for both apps, Compose (files only) | P2 | M1 E1 | todo | Files written and reviewed, marked **untested**. Nothing else depends on them | root |
@@ -35,7 +35,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | E6 | Network Activity with topology | P1 | E2 M9 | done; frame rate at 60 nodes not measured yet (A8) | 60 nodes stays smooth; has a table alternative | `/network`; graph and table views |
 | E7 | Incident list and investigation, alert evidence | P1 | E2 M6 | done, except D17 and D18 | Evidence shows observed against threshold | |
 | E8 | Incident Response with approval | P1 | E2 M6 | todo | Says plainly that DECTOVAR executes nothing | |
-| E9 | Reports and Analytics | P1 | E2 M9 M10 | doing | Generate and download | |
+| E9 | Reports and Analytics | P1 | E2 M9 M10 | review | Generate and download | |
 | E10 | Landing page | P1 | E1 | doing | Previews are the real UI, no invented customers or numbers | |
 | E11 | Threat Intelligence | P2 | E2 M11 | todo | `unavailable` and `no_match` look different | |
 | E12 | AI Analysis | P2 | E2 M12 | todo | Shows evaluation limits; handles `not_trained` | |
