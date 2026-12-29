@@ -57,20 +57,32 @@ export function Sparkline({ samples, label }: { samples: Sample[]; label: string
   );
 }
 
-export function Pulse({ stats, samples }: { stats: WsStatsData | null; samples: Sample[] }) {
+export function Pulse({
+  stats,
+  samples,
+  source = "live",
+  throughputKnown = true,
+}: {
+  stats: WsStatsData | null;
+  samples: Sample[];
+  /** "rest": 15-minute averages shown until the live feed sends its first stats. */
+  source?: "live" | "rest";
+  throughputKnown?: boolean;
+}) {
+  const avg = source === "rest";
   const open = stats ? SEVERITIES.reduce((t, s) => t + (stats.open_alerts[s] ?? 0), 0) : null;
   return (
     <dl className="grid divide-line sm:grid-cols-2 sm:divide-x xl:grid-cols-4" aria-live="off">
       <div className="flex items-end justify-between gap-4 px-5 py-4">
         <div>
-          <dt className="text-[12.5px] whitespace-nowrap text-ink-3">Events per second</dt>
+          <dt className="text-[12.5px] whitespace-nowrap text-ink-3">Events per second{avg ? <AvgNote /> : null}</dt>
           <dd className="mt-1 font-display text-[26px] leading-8 font-semibold text-ink tabular-nums">{stats ? formatInt(Math.round(stats.events_per_second)) : "–"}</dd>
         </div>
         <Sparkline samples={samples.length > 1 ? samples : []} label={`Events per second over the last ${samples.length} updates`} />
       </div>
       <div className="px-5 py-4">
-        <dt className="text-[12.5px] text-ink-3">Throughput</dt>
-        <dd className="mt-1 font-display text-[26px] leading-8 font-semibold text-ink tabular-nums">{stats ? formatBitrate(stats.bytes_per_second * 8) : "–"}</dd>
+        <dt className="text-[12.5px] text-ink-3">Throughput{avg ? <AvgNote /> : null}</dt>
+        <dd className="mt-1 font-display text-[26px] leading-8 font-semibold text-ink tabular-nums">{stats && throughputKnown ? formatBitrate(stats.bytes_per_second * 8) : "–"}</dd>
       </div>
       <div className="px-5 py-4">
         <dt className="text-[12.5px] text-ink-3">Open alerts</dt>
@@ -94,5 +106,13 @@ export function Pulse({ stats, samples }: { stats: WsStatsData | null; samples: 
         <dd className="mt-1 font-display text-[26px] leading-8 font-semibold text-ink tabular-nums">{stats ? formatInt(stats.open_incidents) : "–"}</dd>
       </div>
     </dl>
+  );
+}
+
+function AvgNote() {
+  return (
+    <span className="ml-1.5 text-ink-3" title="15-minute average from the REST API, shown until the live feed reports">
+      · 15-min avg
+    </span>
   );
 }

@@ -49,6 +49,24 @@ export function LiveScreen() {
       s,
     ),
   );
+  // Until the first `stats` message, the pulse reads 15-minute averages over REST.
+  const seedOverview = useResource("pulse-overview", (s) =>
+    endpoints.overview({ window: "15m" }, s),
+  );
+  const seedNet = useResource("pulse-net", (s) =>
+    endpoints.networkStats({ window: "15m" }, s),
+  );
+  const seeded = useMemo<WsStatsData | null>(() => {
+    const o = seedOverview.data;
+    if (!o) return null;
+    return {
+      events_per_second: o.events_per_second,
+      bytes_per_second: seedNet.data ? seedNet.data.bytes / 900 : 0,
+      open_alerts: o.open_alerts,
+      open_incidents: o.open_incidents,
+      origins: o.origins,
+    };
+  }, [seedOverview.data, seedNet.data]);
   const scenarios = useResource("scenarios", (s) => endpoints.scenarios(s));
   const runs = useResource("runs", (s) => endpoints.runs(s), {
     intervalMs: 30_000,
@@ -145,7 +163,7 @@ export function LiveScreen() {
           </Button>
         }
       >
-        <OriginBand counts={stats?.origins} />
+        <OriginBand counts={(stats ?? seeded)?.origins} />
         {paused ? (
           <p
             role="status"
@@ -175,10 +193,15 @@ export function LiveScreen() {
 
       <div className="space-y-5">
         <Panel>
-          <Pulse stats={stats} samples={samples} />
+          <Pulse
+            stats={stats ?? seeded}
+            samples={samples}
+            source={stats ? "live" : "rest"}
+            throughputKnown={Boolean(stats || seedNet.data)}
+          />
         </Panel>
 
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
           <div className="min-w-0 space-y-5">
             <Panel aria-labelledby="alerts-title">
               <PanelHeader

@@ -12,10 +12,10 @@ export const CONN_STATE_MEANING: Record<string, string> = {
 };
 
 /** Flows as text, newest first. Every non-live row carries its origin stamp. */
-export function FlowTable({ flows, caption }: { flows: Flow[]; caption: string }) {
+export function FlowTable({ flows, caption, compact = false }: { flows: Flow[]; caption: string; compact?: boolean }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px] border-collapse text-[13px]">
+      <table className="w-full min-w-[720px] border-collapse text-[13px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="text-left text-[12px] text-ink-3">
@@ -25,7 +25,7 @@ export function FlowTable({ flows, caption }: { flows: Flow[]; caption: string }
             <th scope="col" className="py-2 pr-3 font-medium">Service</th>
             <th scope="col" className="py-2 pr-3 font-medium">State</th>
             <th scope="col" className="py-2 pr-3 text-right font-medium">Out / in</th>
-            <th scope="col" className="py-2 pr-3 text-right font-medium">Duration</th>
+            {compact ? null : <th scope="col" className="py-2 pr-3 text-right font-medium">Duration</th>}
             <th scope="col" className="py-2 text-right font-medium">Origin</th>
           </tr>
         </thead>
@@ -45,7 +45,7 @@ export function FlowTable({ flows, caption }: { flows: Flow[]; caption: string }
               <td className="py-2 pr-3 text-right font-mono text-[12.5px] text-ink-2">
                 {formatBytes(f.bytes_out)} / {formatBytes(f.bytes_in)}
               </td>
-              <td className="py-2 pr-3 text-right font-mono text-[12.5px] text-ink-3">{formatDurationMs(f.duration_ms)}</td>
+              {compact ? null : <td className="py-2 pr-3 text-right font-mono text-[12.5px] text-ink-3">{formatDurationMs(f.duration_ms)}</td>}
               <td className="py-2 text-right">
                 <OriginStamp origin={f.origin} showLive size="xs" />
               </td>

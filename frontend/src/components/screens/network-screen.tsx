@@ -90,7 +90,7 @@ export function NetworkScreen() {
             </EmptyState>
           ) : null}
 
-          <div className="grid gap-5 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
             <ChartFrame
               id="traffic-title"
               className="xl:col-span-2"
@@ -183,7 +183,7 @@ export function NetworkScreen() {
             </PanelBody>
           </Panel>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <Panel>
               <PanelHeader title="Top talkers" description="By bytes" />
               <PanelBody>

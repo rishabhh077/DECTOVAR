@@ -2196,6 +2196,8 @@ export interface components {
             threshold: number | string | null;
             /** Unit */
             unit: string | null;
+            /** Comparison */
+            comparison?: ("at_least" | "at_most") | null;
         };
         /** Overview */
         Overview: {

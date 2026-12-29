@@ -152,7 +152,7 @@ export function CommandScreen() {
         <ErrorState error={overview.error} onRetry={overview.reload} />
       ) : (
         <div className="space-y-5">
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             {origin ? <Posture overview={o} origin={origin} onOrigin={setOrigin} counts={counts} /> : <Skeleton className="h-[320px] rounded-lg" />}
             <Panel>
               {o ? (
@@ -192,7 +192,7 @@ export function CommandScreen() {
             </Panel>
           </div>
 
-          <div className="grid gap-5 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
             <ChartFrame
               id="trend-title"
               className="xl:col-span-2"
@@ -225,7 +225,7 @@ export function CommandScreen() {
             </Panel>
           </div>
 
-          <div className="grid items-start gap-5 xl:grid-cols-3">
+          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
             <Panel className="xl:col-span-2" aria-labelledby="recent-title">
               <PanelHeader
                 id="recent-title"
