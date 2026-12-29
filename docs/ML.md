@@ -6,7 +6,7 @@ PHANTOM scores every flow for how unusual it is and raises `phantom.flow_anomaly
 ## Status
 
 **Not trained. There are no evaluation results.** The official UNSW-NB15 download page answered HTTP 503 (with a
-24-hour `Retry-After`) on 2026-12-29, and the UNSWorks entry 403. Unofficial mirrors were not used: their terms could
+24-hour `Retry-After`) on 2026-12-29 and again on 2026-12-30, and the UNSWorks entry 403. Unofficial mirrors were not used: their terms could
 not be read and their files could not be checked against the originals. Until a model is trained,
 `GET /analysis/model` returns `status: "not_trained"` with a `reason` and the `train_command`, no flow gets a score,
 and the rule is idle. The tests train on small synthetic files in the UNSW-NB15 layout to check the code path only;
