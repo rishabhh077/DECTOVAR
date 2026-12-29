@@ -172,7 +172,9 @@ export interface paths {
         /**
          * Ingest
          * @description Sensor ingest. At most 1000 rows in total. Rows are validated one by one: bad rows are listed in
-         *     `rejected` and the rest are accepted. Events are always stored with `origin: "live"`.
+         *     `rejected` and the rest are accepted. Events are stored with `origin: "live"`, except a `recording`
+         *     (an imported pcap or Zeek log), which becomes its own replay run with `origin: "replay"`. A recording id that
+         *     belongs to another sensor's import is 409.
          */
         post: operations["ingest_api_v1_ingest_post"];
         delete?: never;
@@ -2125,6 +2127,10 @@ export interface components {
             /** Threshold */
             threshold: number | null;
             evaluation: components["schemas"]["Evaluation"] | null;
+            /** Reason */
+            reason?: string | null;
+            /** Train Command */
+            train_command?: string | null;
         };
         /** ModuleState */
         ModuleState: {
@@ -2284,6 +2290,10 @@ export interface components {
             stale_after_hours: number;
             /** Homepage */
             homepage: string;
+            /** Attribution */
+            attribution?: string | null;
+            /** Data As Of */
+            data_as_of?: string | null;
         };
         /** ProviderPage */
         ProviderPage: {
@@ -3036,6 +3046,31 @@ export interface components {
              * @default null
              */
             auth_events: components["schemas"]["AuthIn"][] | null;
+            /**
+             * @description pcap or Zeek import: stored as its own replay run, never as live (v1.8)
+             * @default null
+             */
+            recording: components["schemas"]["RecordingIn"] | null;
+            /**
+             * Batch Id
+             * @description resending a batch with the same id returns the first answer; it is not stored twice
+             * @default null
+             */
+            batch_id: string | null;
+        };
+        /** RecordingIn */
+        RecordingIn: {
+            /**
+             * Id
+             * Format: uuid
+             * @description chosen by the importer, the same for every batch of one import
+             */
+            id: string;
+            /**
+             * Name
+             * @description the file's base name, not its path
+             */
+            name: string;
         };
         /** WsAction */
         WsAction: {
@@ -3652,6 +3687,15 @@ export interface operations {
             };
             /** @description Not signed in */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { PendingScreen } from "@/components/screens/pending";
+import { Suspense } from "react";
+import { IntelScreen } from "@/components/screens/intel-screen";
 
 export const metadata: Metadata = { title: "Threat Intelligence" };
 
 export default function Page() {
-  return <PendingScreen title="Threat Intelligence" description="Indicator sources, matches against traffic, and address lookups." task="E11" />;
+  return (
+    <Suspense>
+      <IntelScreen />
+    </Suspense>
+  );
 }
