@@ -1,0 +1,3350 @@
+[
+ {
+  "method": "GET",
+  "path": "/actions",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/actions",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/actions",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/actions",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/actions",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/actions",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/actions/{id}/complete",
+  "access": "analyst",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/actions/{id}/complete",
+  "access": "analyst",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/actions/{id}/complete",
+  "access": "analyst",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/actions/{id}/complete",
+  "access": "analyst",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/actions/{id}/complete",
+  "access": "analyst",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/actions/{id}/complete",
+  "access": "analyst",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/actions/{id}/decision",
+  "access": "admin",
+  "role": "admin",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/actions/{id}/decision",
+  "access": "admin",
+  "role": "analyst",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/actions/{id}/decision",
+  "access": "admin",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/actions/{id}/decision",
+  "access": "admin",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/actions/{id}/decision",
+  "access": "admin",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/actions/{id}/decision",
+  "access": "admin",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/alerts",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/alerts",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/alerts",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/alerts",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/alerts",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/alerts",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/alerts/{id}",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/alerts/{id}",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/alerts/{id}",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/alerts/{id}",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/alerts/{id}",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/alerts/{id}",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "PATCH",
+  "path": "/alerts/{id}",
+  "access": "analyst",
+  "role": "admin",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/alerts/{id}",
+  "access": "analyst",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/alerts/{id}",
+  "access": "analyst",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/alerts/{id}",
+  "access": "analyst",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/alerts/{id}",
+  "access": "analyst",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "PATCH",
+  "path": "/alerts/{id}",
+  "access": "analyst",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/alerts/{id}/escalate",
+  "access": "analyst",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/alerts/{id}/escalate",
+  "access": "analyst",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/alerts/{id}/escalate",
+  "access": "analyst",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/alerts/{id}/escalate",
+  "access": "analyst",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/alerts/{id}/escalate",
+  "access": "analyst",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/alerts/{id}/escalate",
+  "access": "analyst",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/alerts/{id}/notes",
+  "access": "analyst",
+  "role": "admin",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/alerts/{id}/notes",
+  "access": "analyst",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/alerts/{id}/notes",
+  "access": "analyst",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/alerts/{id}/notes",
+  "access": "analyst",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/alerts/{id}/notes",
+  "access": "analyst",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/alerts/{id}/notes",
+  "access": "analyst",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/anomalies",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/anomalies",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/anomalies",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/anomalies",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/anomalies",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/anomalies",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/model",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/model",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/model",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/model",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/model",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/model",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/score-distribution",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/score-distribution",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/score-distribution",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/score-distribution",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/score-distribution",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/analysis/score-distribution",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/detections",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/detections",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/detections",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/detections",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/detections",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/detections",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/evaluation",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/evaluation",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/evaluation",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/evaluation",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/evaluation",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/evaluation",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/trends",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/trends",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/trends",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/trends",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/trends",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/trends",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/assets",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/assets",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/assets",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/assets",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/assets",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/assets",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/assets/{id}",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/assets/{id}",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/assets/{id}",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/assets/{id}",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/assets/{id}",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/assets/{id}",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "PATCH",
+  "path": "/assets/{id}",
+  "access": "analyst",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "PATCH",
+  "path": "/assets/{id}",
+  "access": "analyst",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "PATCH",
+  "path": "/assets/{id}",
+  "access": "analyst",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/assets/{id}",
+  "access": "analyst",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/assets/{id}",
+  "access": "analyst",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "PATCH",
+  "path": "/assets/{id}",
+  "access": "analyst",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/audit",
+  "access": "admin",
+  "role": "admin",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/audit",
+  "access": "admin",
+  "role": "analyst",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/audit",
+  "access": "admin",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/audit",
+  "access": "admin",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/audit",
+  "access": "admin",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/audit",
+  "access": "admin",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/auth-events",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/auth-events",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/auth-events",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/auth-events",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/auth-events",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/auth-events",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/auth/change-password",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/auth/change-password",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/auth/change-password",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/auth/change-password",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/auth/change-password",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/auth/change-password",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/auth/me",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/auth/me",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/auth/me",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/auth/me",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/auth/me",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/auth/me",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/auth/me",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/auth/me",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/auth/me",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/auth/me",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/auth/me",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "PATCH",
+  "path": "/auth/me",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/auth/ws-ticket",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/auth/ws-ticket",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/auth/ws-ticket",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/auth/ws-ticket",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/auth/ws-ticket",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/auth/ws-ticket",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/config",
+  "access": "public",
+  "role": "admin",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/config",
+  "access": "public",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/config",
+  "access": "public",
+  "role": "anonymous",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/config",
+  "access": "public",
+  "role": "deactivated",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/config",
+  "access": "public",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/config",
+  "access": "public",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/flows",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/flows",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/flows",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/flows",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/flows",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/flows",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/flows/{id}",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/flows/{id}",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/flows/{id}",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/flows/{id}",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/flows/{id}",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/flows/{id}",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/health",
+  "access": "public",
+  "role": "admin",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/health",
+  "access": "public",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/health",
+  "access": "public",
+  "role": "anonymous",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/health",
+  "access": "public",
+  "role": "deactivated",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/health",
+  "access": "public",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/health",
+  "access": "public",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents",
+  "access": "analyst",
+  "role": "admin",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents",
+  "access": "analyst",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents",
+  "access": "analyst",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents",
+  "access": "analyst",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents",
+  "access": "analyst",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents",
+  "access": "analyst",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents/{id}",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents/{id}",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents/{id}",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents/{id}",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents/{id}",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents/{id}",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "PATCH",
+  "path": "/incidents/{id}",
+  "access": "analyst",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "PATCH",
+  "path": "/incidents/{id}",
+  "access": "analyst",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "PATCH",
+  "path": "/incidents/{id}",
+  "access": "analyst",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/incidents/{id}",
+  "access": "analyst",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/incidents/{id}",
+  "access": "analyst",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "PATCH",
+  "path": "/incidents/{id}",
+  "access": "analyst",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents/{id}/actions",
+  "access": "analyst",
+  "role": "admin",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents/{id}/actions",
+  "access": "analyst",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents/{id}/actions",
+  "access": "analyst",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents/{id}/actions",
+  "access": "analyst",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents/{id}/actions",
+  "access": "analyst",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents/{id}/actions",
+  "access": "analyst",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents/{id}/notes",
+  "access": "analyst",
+  "role": "admin",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents/{id}/notes",
+  "access": "analyst",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents/{id}/notes",
+  "access": "analyst",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents/{id}/notes",
+  "access": "analyst",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents/{id}/notes",
+  "access": "analyst",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/incidents/{id}/notes",
+  "access": "analyst",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents/{id}/related",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents/{id}/related",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents/{id}/related",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents/{id}/related",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents/{id}/related",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/incidents/{id}/related",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/ingest",
+  "access": "sensor",
+  "role": "admin",
+  "expected": 401,
+  "status": 501,
+  "outcome": "fail"
+ },
+ {
+  "method": "POST",
+  "path": "/ingest",
+  "access": "sensor",
+  "role": "analyst",
+  "expected": 401,
+  "status": 501,
+  "outcome": "fail"
+ },
+ {
+  "method": "POST",
+  "path": "/ingest",
+  "access": "sensor",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 501,
+  "outcome": "fail"
+ },
+ {
+  "method": "POST",
+  "path": "/ingest",
+  "access": "sensor",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 501,
+  "outcome": "fail"
+ },
+ {
+  "method": "POST",
+  "path": "/ingest",
+  "access": "sensor",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/ingest",
+  "access": "sensor",
+  "role": "viewer",
+  "expected": 401,
+  "status": 501,
+  "outcome": "fail"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/indicators",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/indicators",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/indicators",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/indicators",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/indicators",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/indicators",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/ip/{ip}",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/ip/{ip}",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/ip/{ip}",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/ip/{ip}",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/ip/{ip}",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/ip/{ip}",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/matches",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/matches",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/matches",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/matches",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/matches",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/matches",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/providers",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/providers",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/providers",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/providers",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/providers",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/intel/providers",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/intel/providers/{id}/sync",
+  "access": "admin",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/intel/providers/{id}/sync",
+  "access": "admin",
+  "role": "analyst",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/intel/providers/{id}/sync",
+  "access": "admin",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/intel/providers/{id}/sync",
+  "access": "admin",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/intel/providers/{id}/sync",
+  "access": "admin",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/intel/providers/{id}/sync",
+  "access": "admin",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/network/stats",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/network/stats",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/network/stats",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/network/stats",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/network/stats",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/network/stats",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/network/topology",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/network/topology",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/network/topology",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/network/topology",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/network/topology",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/network/topology",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/overview",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/overview",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/overview",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/overview",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/overview",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/overview",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/reports",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/reports",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/reports",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/reports",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/reports",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/reports",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/reports",
+  "access": "analyst",
+  "role": "admin",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/reports",
+  "access": "analyst",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/reports",
+  "access": "analyst",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/reports",
+  "access": "analyst",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/reports",
+  "access": "analyst",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/reports",
+  "access": "analyst",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/reports/{id}",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/reports/{id}",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/reports/{id}",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/reports/{id}",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/reports/{id}",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/reports/{id}",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/reports/{id}/download",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/reports/{id}/download",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/reports/{id}/download",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/reports/{id}/download",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/reports/{id}/download",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/reports/{id}/download",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/rules",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/rules",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/rules",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/rules",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/rules",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/rules",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "PATCH",
+  "path": "/rules/{id}",
+  "access": "admin",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "PATCH",
+  "path": "/rules/{id}",
+  "access": "admin",
+  "role": "analyst",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/rules/{id}",
+  "access": "admin",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/rules/{id}",
+  "access": "admin",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/rules/{id}",
+  "access": "admin",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "PATCH",
+  "path": "/rules/{id}",
+  "access": "admin",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/runs",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/runs",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/runs",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/runs",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/runs",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/runs",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/runs",
+  "access": "analyst",
+  "role": "admin",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/runs",
+  "access": "analyst",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/runs",
+  "access": "analyst",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/runs",
+  "access": "analyst",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/runs",
+  "access": "analyst",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/runs",
+  "access": "analyst",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "DELETE",
+  "path": "/runs/{id}",
+  "access": "owner_or_admin",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "DELETE",
+  "path": "/runs/{id}",
+  "access": "owner_or_admin",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "DELETE",
+  "path": "/runs/{id}",
+  "access": "owner_or_admin",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "DELETE",
+  "path": "/runs/{id}",
+  "access": "owner_or_admin",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "DELETE",
+  "path": "/runs/{id}",
+  "access": "owner_or_admin",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "DELETE",
+  "path": "/runs/{id}",
+  "access": "owner_or_admin",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/runs/{id}",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/runs/{id}",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/runs/{id}",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/runs/{id}",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/runs/{id}",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/runs/{id}",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/runs/{id}/stop",
+  "access": "owner_or_admin",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/runs/{id}/stop",
+  "access": "owner_or_admin",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "POST",
+  "path": "/runs/{id}/stop",
+  "access": "owner_or_admin",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/runs/{id}/stop",
+  "access": "owner_or_admin",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/runs/{id}/stop",
+  "access": "owner_or_admin",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/runs/{id}/stop",
+  "access": "owner_or_admin",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/scenarios",
+  "access": "any",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/scenarios",
+  "access": "any",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/scenarios",
+  "access": "any",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/scenarios",
+  "access": "any",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/scenarios",
+  "access": "any",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/scenarios",
+  "access": "any",
+  "role": "viewer",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/sensors",
+  "access": "admin",
+  "role": "admin",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/sensors",
+  "access": "admin",
+  "role": "analyst",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/sensors",
+  "access": "admin",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/sensors",
+  "access": "admin",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/sensors",
+  "access": "admin",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/sensors",
+  "access": "admin",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/sensors",
+  "access": "admin",
+  "role": "admin",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/sensors",
+  "access": "admin",
+  "role": "analyst",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/sensors",
+  "access": "admin",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/sensors",
+  "access": "admin",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/sensors",
+  "access": "admin",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/sensors",
+  "access": "admin",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "DELETE",
+  "path": "/sensors/{id}",
+  "access": "admin",
+  "role": "admin",
+  "expected": "allow",
+  "status": 404,
+  "outcome": "pass"
+ },
+ {
+  "method": "DELETE",
+  "path": "/sensors/{id}",
+  "access": "admin",
+  "role": "analyst",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "DELETE",
+  "path": "/sensors/{id}",
+  "access": "admin",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "DELETE",
+  "path": "/sensors/{id}",
+  "access": "admin",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "DELETE",
+  "path": "/sensors/{id}",
+  "access": "admin",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "DELETE",
+  "path": "/sensors/{id}",
+  "access": "admin",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/users",
+  "access": "admin",
+  "role": "admin",
+  "expected": "allow",
+  "status": 200,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/users",
+  "access": "admin",
+  "role": "analyst",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/users",
+  "access": "admin",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/users",
+  "access": "admin",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/users",
+  "access": "admin",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/users",
+  "access": "admin",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/users",
+  "access": "admin",
+  "role": "admin",
+  "expected": "allow",
+  "status": 422,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/users",
+  "access": "admin",
+  "role": "analyst",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/users",
+  "access": "admin",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/users",
+  "access": "admin",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "POST",
+  "path": "/users",
+  "access": "admin",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "POST",
+  "path": "/users",
+  "access": "admin",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/users/assignable",
+  "access": "analyst",
+  "role": "admin",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/users/assignable",
+  "access": "analyst",
+  "role": "analyst",
+  "expected": "allow",
+  "status": 501,
+  "outcome": "not_built"
+ },
+ {
+  "method": "GET",
+  "path": "/users/assignable",
+  "access": "analyst",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/users/assignable",
+  "access": "analyst",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "GET",
+  "path": "/users/assignable",
+  "access": "analyst",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "GET",
+  "path": "/users/assignable",
+  "access": "analyst",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/users/{id}",
+  "access": "admin",
+  "role": "admin",
+  "expected": "allow",
+  "status": 404,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/users/{id}",
+  "access": "admin",
+  "role": "analyst",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/users/{id}",
+  "access": "admin",
+  "role": "anonymous",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/users/{id}",
+  "access": "admin",
+  "role": "deactivated",
+  "expected": 401,
+  "status": 401,
+  "outcome": "pass"
+ },
+ {
+  "method": "PATCH",
+  "path": "/users/{id}",
+  "access": "admin",
+  "role": "demo",
+  "expected": null,
+  "status": null,
+  "outcome": "blocked"
+ },
+ {
+  "method": "PATCH",
+  "path": "/users/{id}",
+  "access": "admin",
+  "role": "viewer",
+  "expected": 403,
+  "status": 403,
+  "outcome": "pass"
+ }
+]

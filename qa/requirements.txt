@@ -1,2 +1,5 @@
 pytest>=9
 ruff>=0.17
+httpx>=0.28
+jsonschema>=4.23
+websockets>=15

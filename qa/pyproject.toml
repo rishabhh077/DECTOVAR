@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 [tool.pytest.ini_options]
 testpaths = ["scenarios/tests", "api"]
 pythonpath = ["."]
+markers = ["slow: takes more than a few seconds"]
 
 [tool.ruff]
 line-length = 120
