@@ -67,7 +67,7 @@
       "recall": 1.0
     }
   ],
-  "evaluated_at": "2026-12-29T09:57:33Z",
+  "evaluated_at": "2026-12-29T19:15:59Z",
   "limitations": [
     "Synthetic traffic from ARMIN's generator (qa/scenarios), seed 202. Not captured from any real network.",
     "Counts are per labelled episode, not per event. Benign units are one per background host and one per hard benign case, so the false positive rate depends on that unit choice.",
@@ -75,11 +75,11 @@
     "A true positive needs the expected rule, the attacking source and time overlap within 120 s; see docs/qa/TEST_STRATEGY.md section 4.",
     "Detection latency was measured during a flat-out replay with batches of up to 1000 events, on a shared laptop: client wall clock from sending the batch that held the triggering event to receiving alert.created on the WebSocket, over matched alerts only. It includes upload, queueing and the other events in the batch, varies between runs, and is not the latency of a steady live feed.",
     "per_rule: tp = attack episodes matched by an alert of that rule; fn = undetected attack episodes whose first expected rule is that rule; fp = alerts of that rule charged as false positives.",
-    "End to end through /ingest on this machine: 70592 events in 9.0 s, one API worker, database dectovar_test, backend commit 015bc5d."
+    "End to end through /ingest on this machine: 70592 events in 9.0 s, one API worker, database dectovar_test, backend commit 48be229."
   ],
   "latency_ms": {
-    "p50": 105.4,
-    "p95": 200.5,
+    "p50": 104.6,
+    "p95": 225.7,
     "n": 31
   },
   "per_rule": [

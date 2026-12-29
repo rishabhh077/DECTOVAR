@@ -1,0 +1,86 @@
+{
+ "data": "scenarios/out/tuning",
+ "seed": 101,
+ "events": 59711,
+ "accepted": [
+  59711,
+  59711
+ ],
+ "bucket_s": 30.0,
+ "out_of_order_pairs": 29483,
+ "alerts_in_order": 43,
+ "alerts_shuffled": 43,
+ "only_in_order": [
+  {
+   "dst_ip": null,
+   "dst_port": 8080,
+   "event_count": 1761,
+   "first_seen": "2026-01-05T10:36:03.569Z",
+   "last_seen": "2026-01-05T10:36:41.718Z",
+   "risk_score": 55,
+   "rule_id": "ares.port_scan.horizontal",
+   "severity": "medium",
+   "src_ip": "10.20.1.12"
+  },
+  {
+   "dst_ip": null,
+   "dst_port": null,
+   "event_count": 2311,
+   "first_seen": "2026-01-05T10:35:25.472Z",
+   "last_seen": "2026-01-05T13:59:48.956Z",
+   "risk_score": 35,
+   "rule_id": "ares.connection_rate",
+   "severity": "low",
+   "src_ip": "10.20.1.12"
+  },
+  {
+   "dst_ip": null,
+   "dst_port": 445,
+   "event_count": 1218,
+   "first_seen": "2026-01-05T12:49:06.114Z",
+   "last_seen": "2026-01-05T12:50:04.021Z",
+   "risk_score": 55,
+   "rule_id": "ares.port_scan.horizontal",
+   "severity": "medium",
+   "src_ip": "10.20.1.10"
+  }
+ ],
+ "only_shuffled": [
+  {
+   "dst_ip": null,
+   "dst_port": 445,
+   "event_count": 1760,
+   "first_seen": "2026-01-05T10:36:03.569Z",
+   "last_seen": "2026-01-05T10:36:41.718Z",
+   "risk_score": 55,
+   "rule_id": "ares.port_scan.horizontal",
+   "severity": "medium",
+   "src_ip": "10.20.1.12"
+  },
+  {
+   "dst_ip": null,
+   "dst_port": null,
+   "event_count": 2310,
+   "first_seen": "2026-01-05T10:35:52.157Z",
+   "last_seen": "2026-01-05T13:59:48.956Z",
+   "risk_score": 35,
+   "rule_id": "ares.connection_rate",
+   "severity": "low",
+   "src_ip": "10.20.1.12"
+  },
+  {
+   "dst_ip": null,
+   "dst_port": 445,
+   "event_count": 1217,
+   "first_seen": "2026-01-05T12:49:06.114Z",
+   "last_seen": "2026-01-05T12:50:04.021Z",
+   "risk_score": 55,
+   "rule_id": "ares.port_scan.horizontal",
+   "severity": "medium",
+   "src_ip": "10.20.1.10"
+  }
+ ],
+ "equal": false,
+ "seconds": 27.9,
+ "ran_at": "2026-12-29T19:18:32.253Z"
+}
