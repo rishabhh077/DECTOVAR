@@ -45,7 +45,7 @@ def _out(rule_id: str, s: RuleSettings, row: models.RuleConfig | None, n: tuple[
         allowlist=list(s.allowlist),
         alerts_24h=n[0],
         false_positives_24h=n[1],  # type: ignore[arg-type]
-        updated_at=row.updated_at if row else datetime(2026, 1, 1, tzinfo=UTC),
+        updated_at=row.updated_at if row else None,  # never changed: no date (contract v1.11)
     )
 
 

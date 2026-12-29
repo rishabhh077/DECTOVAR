@@ -513,7 +513,7 @@ class Rule(Schema):
     allowlist: list[str]
     alerts_24h: int
     false_positives_24h: int
-    updated_at: UtcDatetime
+    updated_at: UtcDatetime | None  # null until someone changes the rule (contract v1.11)
 
 
 class RulePatch(StrictIn):

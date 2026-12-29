@@ -250,3 +250,19 @@ def test_assets_and_rules(api: Api) -> None:
     )
     assert admin.get("/api/v1/alerts?src_ip=203.0.113.99").json()["total"] == 0
     assert admin.get("/api/v1/rules").json()["items"][0]["updated_at"]
+
+
+def test_rule_updated_at_is_null_until_changed(api: Api) -> None:
+    """D24 / contract v1.11: an unchanged rule has no `updated_at`; an edit sets it to the time of the edit."""
+    api.make_user("admin@x.test", "admin")
+    admin = api.login("admin@x.test")
+    rules = admin.get("/api/v1/rules").json()["items"]
+    assert rules and all(r["updated_at"] is None for r in rules)
+    before = datetime.now(UTC)
+    r = admin.patch("/api/v1/rules/ares.connection_rate", json={"enabled": False}, headers=H)
+    assert r.status_code == 200
+    changed = datetime.fromisoformat(r.json()["updated_at"].replace("Z", "+00:00"))
+    assert before <= changed <= datetime.now(UTC)
+    after = {x["id"]: x["updated_at"] for x in admin.get("/api/v1/rules").json()["items"]}
+    assert after["ares.connection_rate"] == r.json()["updated_at"]
+    assert all(v is None for k, v in after.items() if k != "ares.connection_rate")
