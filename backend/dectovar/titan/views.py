@@ -142,10 +142,35 @@ async def refresh_rollup(db: AsyncSession, inc: models.Incident) -> None:
         corr.setdefault("reason", "alerts share an address within 30 minutes")
         corr["keys"] = keys[:100]
         inc.correlation = corr
+    if corr.get("auto_title"):
+        inc.title = auto_title(alerts, srcs)
     inc.last_activity = max(a.last_seen for a in alerts)
     inc.updated_at = datetime.now(UTC)
     inc.summary_text = summary_text(inc, alerts)
     inc.summary_generated_at = datetime.now(UTC)
+
+
+def auto_title(alerts: list[models.Alert], srcs: list[str]) -> str:
+    """Correlation titles, kept up to date until an analyst renames the incident."""
+    from collections import Counter
+
+    from dectovar.ares.rules import RULES
+
+    rules = list(dict.fromkeys(a.rule_id for a in alerts))
+    targets = Counter(ip for a in alerts for ip in (a.dst_ip, a.src_ip) if ip and is_internal(ip))
+    target = targets.most_common(1)[0][0] if targets else (alerts[0].dst_ip or "the network")
+    who = srcs[0] if len(srcs) == 1 else (f"{len(srcs)} sources" if srcs else "internal activity")
+    significant = [r for r in rules if r != "ares.connection_rate"] or rules
+    if len(significant) >= 3:
+        what = f"Multi-stage activity ({len(significant)} detection types)"
+    else:
+        what = " and ".join(RULES[r].name if r in RULES else r for r in significant)
+    if not srcs:  # outbound: an internal host talking to external destinations
+        ext = list(dict.fromkeys(a.dst_ip for a in alerts if a.dst_ip and not is_internal(a.dst_ip)))
+        if ext:
+            dest = ext[0] if len(ext) == 1 else f"{len(ext)} destinations"
+            return f"{what}: {target} → {dest}"[:200]
+    return f"{what}: {who} → {target}"[:200]
 
 
 def _t(dt: datetime) -> str:

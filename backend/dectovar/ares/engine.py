@@ -63,8 +63,23 @@ class Candidate:
     extra: dict[str, Any] = field(default_factory=dict)
 
 
-def obs(key: str, label: str, observed: float | str, threshold: float | str | None, unit: str | None) -> dict[str, Any]:
-    return {"key": key, "label": label, "observed": observed, "threshold": threshold, "unit": unit}
+def obs(
+    key: str,
+    label: str,
+    observed: float | str,
+    threshold: float | str | None,
+    unit: str | None,
+    comparison: str | None = "at_least",
+) -> dict[str, Any]:
+    """`comparison` says which way the threshold works: the rule fires when observed is at least, or at most, it."""
+    return {
+        "key": key,
+        "label": label,
+        "observed": observed,
+        "threshold": threshold,
+        "unit": unit,
+        "comparison": comparison if threshold is not None else None,
+    }
 
 
 def confidence_for(ratio: float, base: float = 0.6) -> float:
@@ -635,6 +650,7 @@ class Engine:
                     round(ev.ts - crossed, 1),
                     lookback,
                     "s",
+                    "at_most",
                 ),
                 obs("username", "Account", ev.username or "unknown", None, None),
             ],

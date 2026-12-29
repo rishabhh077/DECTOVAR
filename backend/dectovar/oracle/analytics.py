@@ -85,6 +85,16 @@ async def _events_by_origin(db: AsyncSession, since: datetime, origin: str | Non
     return dict((await db.execute(select(u.c.o, func.count()).group_by(u.c.o))).all())
 
 
+def _oracle_detail() -> str:
+    from dectovar.oracle import reports
+
+    return (
+        "overview, analytics and reports available"
+        if getattr(reports, "AVAILABLE", False)
+        else ("overview and analytics available")
+    )
+
+
 async def _modules(db: AsyncSession, open_incidents: int) -> list[ModuleState]:
     now = datetime.now(UTC)
     online = (
@@ -134,7 +144,7 @@ async def _modules(db: AsyncSession, open_incidents: int) -> list[ModuleState]:
             state="operational",
             detail=f"{open_incidents} open incident{'s' if open_incidents != 1 else ''}",
         ),
-        ModuleState(module="oracle", state="operational", detail="reports and analytics available"),
+        ModuleState(module="oracle", state="operational", detail=_oracle_detail()),
     ]
     return out
 

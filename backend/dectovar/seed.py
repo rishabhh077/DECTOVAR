@@ -39,13 +39,21 @@ async def ensure_demo_user() -> models.User:
 
 
 async def seed_demo(with_runs: bool = True) -> int:
+    """Exit status: 0 when every step succeeded, 1 when any failed (and the failure is printed)."""
+    import sys
+
     user = await ensure_demo_user()
     print(f"demo analyst ready: {user.email} (sign in with POST /api/v1/auth/demo when DEMO_MODE=true)")
-    if with_runs:
-        try:
-            from dectovar.runs.seed import seed_runs
-        except ImportError:
-            print("demo runs are not available yet; only the user was created")
-            return 0
-        await seed_runs(user)
+    if not with_runs:
+        return 0
+    from dectovar.runs.seed import seed_runs
+
+    try:
+        failed = await seed_runs(user)
+    except Exception as e:  # noqa: BLE001 - report any failure, then exit non-zero
+        print(f"error: demo runs failed: {type(e).__name__}: {e}", file=sys.stderr)
+        return 1
+    if failed:
+        print(f"error: {failed} demo run(s) failed; see the runs list for the error", file=sys.stderr)
+        return 1
     return 0

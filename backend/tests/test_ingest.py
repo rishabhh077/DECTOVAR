@@ -200,3 +200,15 @@ def test_d8_failed_commit_does_not_lose_the_alert(api: Api, monkeypatch: Any) ->
     r = c.post(INGEST, json={"flows": [flow(i, t0) for i in range(40, 45)]}, headers=k)
     assert r.status_code == 202
     assert count(api, models.Alert) == 1
+
+
+def test_seed_demo_fails_visibly(api: Api, monkeypatch: Any, capsys: Any) -> None:
+    import dectovar.runs.seed as rs
+    from dectovar.seed import seed_demo
+
+    async def boom(user: Any) -> int:
+        raise RuntimeError("simulated step failure")
+
+    monkeypatch.setattr(rs, "seed_runs", boom)
+    assert api.run(lambda: seed_demo(with_runs=True)) == 1
+    assert "demo runs failed" in capsys.readouterr().err

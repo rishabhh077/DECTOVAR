@@ -399,3 +399,13 @@ def test_d9_allowlist_never_hides_distributed_attack() -> None:
     assert rules(a) == ["ares.brute_force.auth"] and a[0].src_ip is None
     # a single allowlisted source alone is exempt
     assert run([auth(i, src=srcs[0]) for i in range(30)], s) == []
+
+
+def test_observations_state_their_direction() -> None:
+    evs = [auth(i, user="deploy") for i in range(12)] + [auth(20, outcome="success", user="deploy")]
+    a = {x.rule_id: x for x in run(evs)}
+    succ = {o["key"]: o for o in a["ares.brute_force.success"].evidence["observations"]}
+    assert succ["seconds_after_threshold"]["comparison"] == "at_most"
+    assert succ["username"]["comparison"] is None  # no threshold
+    auth_obs = {o["key"]: o for o in a["ares.brute_force.auth"].evidence["observations"]}
+    assert auth_obs["failures"]["comparison"] == "at_least"

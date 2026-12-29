@@ -45,6 +45,9 @@ async def startup(app: FastAPI) -> None:
     async with sessionmaker()() as db:
         await pipeline.load(db)
     notify.install()
+    from dectovar.titan import correlate
+
+    correlate.install()
     await hub.start()
     for fn in _starters:
         await fn(app)

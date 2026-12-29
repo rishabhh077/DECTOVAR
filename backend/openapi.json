@@ -9840,6 +9840,21 @@
               }
             ],
             "title": "Unit"
+          },
+          "comparison": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "at_least",
+                  "at_most"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comparison"
           }
         },
         "type": "object",

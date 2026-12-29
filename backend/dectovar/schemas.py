@@ -406,11 +406,16 @@ class Alert(Schema):
 
 
 class Observation(Schema):
+    model_config = ConfigDict(
+        from_attributes=True, populate_by_name=True, json_schema_serialization_defaults_required=False
+    )
     key: str
     label: str
     observed: float | str
     threshold: float | str | None
     unit: str | None
+    # optional (v1.4): the rule fires when observed is at least / at most the threshold; null without a threshold
+    comparison: Literal["at_least", "at_most"] | None = None
 
 
 class RiskFactor(Schema):
