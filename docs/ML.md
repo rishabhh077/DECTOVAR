@@ -70,8 +70,11 @@ Also recorded in the evaluation file:
    <https://research.unsw.edu.au/projects/unsw-nb15-dataset> (free for academic research; commercial use needs the
    authors' agreement; cite their papers; the current model used copies, see Status) into `backend/data/raw/unsw/`, which git ignores.
 2. `cd backend && .venv/bin/python -m dectovar.phantom.train --source-url <where the files came from>`
-   **If the files are not from the official page, add `--note`.** The trainer cannot tell where files came from, and without
-   the note the app does not mention it. The current model was trained from `backend/` with exactly this:
+   **If the files are not from the official page, add `--note`.** The note is shown with the results and kept in
+   `training.json` (`notes`). The trainer refuses a `--source-url` outside `research.unsw.edu.au` or
+   `unsworks.unsw.edu.au` without a `--note` (exit 2, nothing written), so a retrain cannot drop it silently (D38).
+   It cannot check what the files are; the note must say. The current model was trained from `backend/` with exactly
+   this:
 
    ```sh
    .venv/bin/python -m dectovar.phantom.train \

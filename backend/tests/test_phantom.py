@@ -81,6 +81,7 @@ def test_training_method_and_evaluation(trained: Any) -> None:
     assert any("has 1800 rows" in x and "allow-row-count-mismatch" in x for x in ev["limitations"])
     meta = json.loads((tmp / "models" / "training.json").read_text())
     assert len(meta["files"]["train"]["sha256"]) == 64 and meta["files"]["test"]["rows"] == 1000
+    assert meta["notes"] == ["synthetic test data"]  # D38: kept, so a retrain can repeat them
     assert meta["training_rows"] == 1200  # normal rows of the 80% fitting part only
     assert 0 < model.threshold <= 1 and model.threshold == meta["threshold"]
     rule = meta["threshold_rule"]
@@ -246,3 +247,30 @@ def test_phantom_rule_is_off_by_default_and_tests_use_their_own_data() -> None:
     ):
         assert not Path(p).resolve().is_relative_to(BACKEND_DIR / "data"), p
         assert not Path(p).resolve().is_relative_to(REPO_DIR / "qa"), p
+
+
+def test_unofficial_source_needs_a_note(tmp_path: Path, capsys: Any) -> None:
+    """D38 (ARMIN): the note saying the files are unofficial copies came only from --note, and a retrain without it
+    dropped it from the results silently. A source other than the official page now requires a --note."""
+    from dectovar.phantom.train import main, needs_note
+
+    assert needs_note("https://github.com/x/y/releases/tag/v1", [])
+    assert needs_note("https://huggingface.co/datasets/x", [])
+    assert not needs_note("https://github.com/x/y", ["unofficial copy, checked against two others"])
+    assert not needs_note("https://research.unsw.edu.au/projects/unsw-nb15-dataset", [])
+    assert not needs_note(None, [])
+    write_csv(tmp_path / "a.csv", 300, 50, 1)
+    write_csv(tmp_path / "b.csv", 300, 50, 2)
+    rc = main(
+        [
+            "--train",
+            str(tmp_path / "a.csv"),
+            "--test",
+            str(tmp_path / "b.csv"),
+            "--source-url",
+            "https://github.com/x/y/releases/tag/v1",
+            "--allow-row-count-mismatch",
+        ]
+    )
+    err = capsys.readouterr().err
+    assert rc == 2 and "not the official UNSW-NB15 page" in err and "--note" in err

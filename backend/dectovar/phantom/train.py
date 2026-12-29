@@ -65,6 +65,22 @@ def input_overlap(train_csv: Path, test_csv: Path) -> tuple[float, float]:
     return share[0], share[1]
 
 
+OFFICIAL_HOSTS = ("research.unsw.edu.au", "unsworks.unsw.edu.au")
+
+
+class NoteRequired(Exception):
+    """Files from anywhere but the official page need a --note, which is shown with the results (D38)."""
+
+
+def needs_note(source_url: str | None, notes: list[str]) -> bool:
+    from urllib.parse import urlparse
+
+    if source_url is None or notes:
+        return False
+    host = (urlparse(source_url).hostname or "").lower()
+    return not any(host == h or host.endswith("." + h) for h in OFFICIAL_HOSTS)
+
+
 def read(path: Path) -> tuple[np.ndarray, np.ndarray, list[str]]:
     import pandas as pd
 
@@ -152,6 +168,12 @@ def train(
     from sklearn.ensemble import IsolationForest
     from sklearn.model_selection import train_test_split
 
+    if needs_note(source_url, notes):
+        raise NoteRequired(
+            f"{source_url} is not the official UNSW-NB15 page, so the results must say where the files came from: "
+            'add --note "<what the files are and how they were checked>". It is recorded in the evaluation\'s '
+            "limitations and in training.json."
+        )
     files = {"train": train_csv, "test": test_csv}
     for p in files.values():
         if not p.is_file():
@@ -219,6 +241,7 @@ def train(
         "training_rows": int(len(normal)),
         "dataset": dataset,
         "source_url": source_url,
+        "notes": list(notes),  # D38: each --note, so a retrain can repeat them
         "files": {k: {"name": p.name, "sha256": digests[k], "rows": counts[k]} for k, p in files.items()},
         "features": FEATURE_NAMES,
         "threshold": thr,
@@ -283,6 +306,9 @@ def main(argv: list[str] | None = None) -> int:
             notes=a.note,
             allow_row_mismatch=a.allow_row_count_mismatch,
         )
+    except NoteRequired as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
     except DatasetError as e:
         print(f"error: {e}", file=sys.stderr)
         print(
