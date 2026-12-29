@@ -17,10 +17,10 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M9 | Overview, network, analytics endpoints | P1 | M4 | review | Totals reconcile with the lists | `ghost/` `oracle/` |
 | M10 | Reports: PDF, CSV, JSON | P1 | M6 | done | Opens, states its origins, CSV is injection-safe | `oracle/` |
 | M11 | CIPHER feeds and enrichment | P2 | M4 | todo | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
-| M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | todo | One command reproduces the metrics file | `phantom/` |
+| M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | doing: code; evaluation blocked, the official UNSW-NB15 site is down (503) | One command reproduces the metrics file | `phantom/` |
 | M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | todo | pcap to alerts, end to end, without root | `sensor/` |
 | M14 | Dockerfiles for both apps, Compose (files only) | P2 | M1 E1 | todo | Files written and reviewed, marked **untested**. Nothing else depends on them | root |
-| M16 | Native setup: npm, venv and local PostgreSQL, without Docker | P1 | M1 | review | Documented commands go from a clean clone to a running API; the database is set by `DATABASE_URL` alone | `backend/` `.env.example` |
+| M16 | Native setup: npm, venv and local PostgreSQL, without Docker | P1 | M1 | done: followed literally from a fresh clone on macOS at b9bcffb, journey passes; Linux untested | Documented commands go from a clean clone to a running API; the database is set by `DATABASE_URL` alone | `backend/` `.env.example` |
 | M15 | Throughput and latency benchmark | P2 | M6 | todo | Script writes the results file | `bench/` |
 
 ## EREN
@@ -89,3 +89,4 @@ ARMIN adds rows. The owner fixes, ARMIN retests and closes.
 | D11 | medium | MIKASA | A summary report cuts high and critical alerts at 50 and incidents at 25 without saying so. Repro: 210 such alerts in the window, 50 listed, no total next to the list | done (LEVI retest on 3d67587: 50 of 210 stated in content and CSV) |
 | D12 | medium | EREN | `/live` at 1440 px: the flow stream table is wider than its panel, so the origin stamp in the last column is cut off to a sliver. The stamp must be visible without scrolling sideways | open |
 | D13 | medium | EREN | The top bar is see-through while scrolling: on `/live` the run panel's text shows through behind "Demo account" and the account menu, and both become hard to read | open |
+| D14 | low | EREN | `topology.tsx:250` hides the React Flow attribution; its authors ask that only paying subscribers do that, and the console says so. Show it | open |
