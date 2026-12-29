@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.3
+# DECTOVAR interface contract v1.4
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -137,7 +137,7 @@ interface Alert {
 interface AlertDetail extends Alert {
   evidence: {
     summary: string;
-    observations: { key: string; label: string; observed: number | string; threshold: number | string | null; unit: string | null }[];
+    observations: { key: string; label: string; observed: number | string; threshold: number | string | null; unit: string | null; comparison?: "at_least" | "at_most" | null }[];   // how observed relates to threshold
     risk_factors: { label: string; points: number }[];                // sums to risk_score, before the 100 cap
     features?: { name: string; value: number; baseline_median: number; contribution: number }[];   // phantom only
     sources?: string[];   // distributed attacks, where src_ip is null
@@ -279,6 +279,12 @@ interface Overview {
 interface Report { id: string; kind: "summary" | "incident"; title: string; created_by: UserRef; created_at: string; window: string | null; incident_id: string | null; origins: Origin[] }
 ```
 
+**Overview.** `open_alerts`, `open_incidents`, `posture` and `top_incidents` cover open work of any age; `events`, `origins`, `alerts_window`, `recent_alerts`
+and `mean_time_to_acknowledge_s` cover the window. Posture score is `min(100, Σ weight × open alerts + 5 × open incidents + 10 × critical incidents)` with weights
+info 0, low 2, medium 5, high 12, critical 25. Levels: under 10 info, under 30 low, under 55 medium, under 80 high, otherwise critical.
+The score is a heuristic, and the UI shows its drivers next to it. **A posture is always shown for one origin**: the client sends `origin`, so a simulated
+attack never raises the posture of the live network. Module details state only what is available.
+
 ## Simulation and replay
 
 ```ts
@@ -332,6 +338,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.4 (2026-12-29): overview definitions, posture shown per origin, optional `comparison` on observations.
 - v1.3 (2026-12-29): allowlist direction, the meaning of the two latencies, optional `evidence.sources`, repeatable incident filters, unknown ingest fields.
 - v1.2 (2026-12-29): refresh race returns 409 instead of ending the session; status codes and return types that MIKASA chose in M2 confirmed;
   optional filters confirmed: `run_id` on `/incidents`; `action, actor_id, target_type, target_id, window` on `/audit`; `kind, q, sort` on `/assets`.

@@ -62,7 +62,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | ID | Task | Status |
 |---|---|---|
 | L1 | Architecture, contract, board, delegation | done |
-| L2 | Integration checkpoint 1: login, run a scenario, alert on screen | todo |
+| L2 | Integration checkpoint 1: login, run a scenario, alert on screen | doing: passes over the API at 9c9e86b (steps 1–8 of `scripts/checkpoint.py`); the screen part waits for E5 |
 | L3 | Integration checkpoint 2: full journey | todo |
 | L4 | README, setup guide, demo script, limitations | todo |
 | L5 | Final review and acceptance | todo |
