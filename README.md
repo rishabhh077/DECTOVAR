@@ -118,7 +118,7 @@ Only monitor networks you are authorised to monitor.
 | Command Centre, Live Threat Monitor, Network Activity, Incident Investigation, Reports & Analytics | Working and tested |
 | Incident Response and Threat Intelligence pages | Working; independent tests still to come |
 | AI Analysis page | Working; shows how the rules were measured, and "not trained" for the model |
-| Settings and Profile pages | In progress |
+| Settings and Profile pages | Working |
 | PHANTOM model | Code ready, waiting for the dataset |
 | Capture file import | Working and tested |
 | Docker deployment | Files written, never built or run |

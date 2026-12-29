@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.10
+# DECTOVAR interface contract v1.11
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -180,7 +180,7 @@ Rule ids: `ares.port_scan.vertical`, `ares.port_scan.horizontal`, `ares.brute_fo
 ```ts
 interface Rule { id: string; module: Module; name: string; description: string; enabled: boolean; severity: Severity;
   params: { key: string; label: string; value: number; min: number; max: number; unit: string | null }[];
-  mitre: Alert["mitre"]; allowlist: string[] /* CIDRs */; alerts_24h: number; false_positives_24h: number; updated_at: string }
+  mitre: Alert["mitre"]; allowlist: string[] /* CIDRs */; alerts_24h: number; false_positives_24h: number; updated_at: string | null }
 ```
 
 **Allowlist.** It exempts the *source* address, so an allowlisted scanner is ignored but an attack on it is not. Two exceptions:
@@ -366,6 +366,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.11 (2026-12-29): `Rule.updated_at` is null for a rule nobody has changed (it was a made-up date).
 - v1.10 (2026-12-29): `detection_limits` on `/analytics/evaluation`, so the limits are always shown next to the metrics.
 - v1.9 (2026-12-29): optional `batch_id` on `/ingest`, so a resend is not stored twice.
 - v1.8 (2026-12-29): imported recordings are `replay`, through an optional `recording` on `/ingest`.
