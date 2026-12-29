@@ -873,10 +873,31 @@ class Throughput(Schema):
     measured_at: UtcDatetime
 
 
+class DetectionLimitRow(Schema):
+    attack: str
+    rule: str
+    unit: str
+    value: float
+    trials: int
+    detected: int
+    recall: float
+    other_rules_on_misses: list[str]
+
+
+class DetectionLimits(Schema):
+    """qa/limits/results/limits.json, served as the sweep wrote it (contract v1.10)."""
+
+    generated_at: UtcDatetime
+    note: str
+    seeds: list[int]
+    rows: list[DetectionLimitRow]
+
+
 class EvaluationSummary(Schema):
     rules: Evaluation | None
     model: Evaluation | None
     throughput: Throughput | None
+    detection_limits: DetectionLimits | None
 
 
 class ReportCreate(StrictIn):

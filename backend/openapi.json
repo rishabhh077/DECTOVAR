@@ -7998,6 +7998,93 @@
         ],
         "title": "Correlation"
       },
+      "DetectionLimitRow": {
+        "properties": {
+          "attack": {
+            "type": "string",
+            "title": "Attack"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "trials": {
+            "type": "integer",
+            "title": "Trials"
+          },
+          "detected": {
+            "type": "integer",
+            "title": "Detected"
+          },
+          "recall": {
+            "type": "number",
+            "title": "Recall"
+          },
+          "other_rules_on_misses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Other Rules On Misses"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attack",
+          "rule",
+          "unit",
+          "value",
+          "trials",
+          "detected",
+          "recall",
+          "other_rules_on_misses"
+        ],
+        "title": "DetectionLimitRow"
+      },
+      "DetectionLimits": {
+        "properties": {
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "seeds": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Seeds"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/DetectionLimitRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "generated_at",
+          "note",
+          "seeds",
+          "rows"
+        ],
+        "title": "DetectionLimits",
+        "description": "qa/limits/results/limits.json, served as the sweep wrote it (contract v1.10)."
+      },
       "Detections": {
         "properties": {
           "rules": {
@@ -8234,13 +8321,24 @@
                 "type": "null"
               }
             ]
+          },
+          "detection_limits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DetectionLimits"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "required": [
           "rules",
           "model",
-          "throughput"
+          "throughput",
+          "detection_limits"
         ],
         "title": "EvaluationSummary"
       },

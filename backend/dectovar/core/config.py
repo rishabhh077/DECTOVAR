@@ -46,6 +46,7 @@ class Settings(BaseSettings):
     port: int = 8000
 
     rule_evaluation_path: Path = REPO_DIR / "qa" / "eval" / "results" / "rules.json"
+    detection_limits_path: Path = REPO_DIR / "qa" / "limits" / "results" / "limits.json"
     model_evaluation_path: Path = BACKEND_DIR / "data" / "models" / "evaluation.json"
     model_dir: Path = BACKEND_DIR / "data" / "models"
     data_dir: Path = BACKEND_DIR / "data"

@@ -59,3 +59,44 @@ def test_evaluation_files(api: Api, tmp_path, monkeypatch) -> None:  # type: ign
     api.make_user("v@x.test", "viewer")
     e = api.login("v@x.test").get("/api/v1/analytics/evaluation").json()
     assert e["rules"] is None and e["model"] is None and e["throughput"]["events_per_second"] == 1234.5
+
+
+def test_detection_limits_file(api: Api, tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Contract v1.10: the limits sweep's file as written; missing or invalid gives null."""
+    import json
+
+    from dectovar.core.config import REPO_DIR, get_settings
+
+    s = get_settings()
+    api.make_user("v@x.test", "viewer")
+    v = api.login("v@x.test")
+    real = REPO_DIR / "qa" / "limits" / "results" / "limits.json"
+    if real.is_file():  # ARMIN's committed sweep validates against the schema
+        monkeypatch.setattr(s, "detection_limits_path", real)
+        got = v.get("/api/v1/analytics/evaluation").json()["detection_limits"]
+        assert got["rows"] == json.loads(real.read_text())["rows"]
+    doc = {
+        "generated_at": "2026-12-29T12:00:00Z",
+        "note": "n",
+        "seeds": [1],
+        "rows": [
+            {
+                "attack": "a",
+                "rule": "ares.port_scan.vertical",
+                "unit": "ports per minute",
+                "value": 0.5,
+                "trials": 5,
+                "detected": 1,
+                "recall": 0.2,
+                "other_rules_on_misses": [],
+            }
+        ],
+    }
+    (tmp_path / "l.json").write_text(json.dumps(doc))
+    monkeypatch.setattr(s, "detection_limits_path", tmp_path / "l.json")
+    got = v.get("/api/v1/analytics/evaluation").json()["detection_limits"]
+    assert got["rows"] == doc["rows"] and got["seeds"] == [1] and got["generated_at"] == "2026-12-29T12:00:00.000Z"
+    (tmp_path / "l.json").write_text('{"rows": "nope"}')
+    assert v.get("/api/v1/analytics/evaluation").json()["detection_limits"] is None
+    monkeypatch.setattr(s, "detection_limits_path", tmp_path / "missing.json")
+    assert v.get("/api/v1/analytics/evaluation").json()["detection_limits"] is None

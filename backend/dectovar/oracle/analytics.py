@@ -27,6 +27,7 @@ from dectovar.schemas import (
     Alert,
     ByOrigin,
     BySeverity,
+    DetectionLimits,
     Detections,
     Evaluation,
     EvaluationSummary,
@@ -294,4 +295,5 @@ async def evaluation() -> EvaluationSummary:
         rules=_read(Path(s.rule_evaluation_path), Evaluation),
         model=_read(Path(s.model_evaluation_path), Evaluation),
         throughput=_read(Path(s.bench_results_path), Throughput),
+        detection_limits=_read(Path(s.detection_limits_path), DetectionLimits),
     )
