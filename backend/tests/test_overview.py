@@ -100,3 +100,41 @@ def test_detection_limits_file(api: Api, tmp_path, monkeypatch) -> None:  # type
     assert v.get("/api/v1/analytics/evaluation").json()["detection_limits"] is None
     monkeypatch.setattr(s, "detection_limits_path", tmp_path / "missing.json")
     assert v.get("/api/v1/analytics/evaluation").json()["detection_limits"] is None
+
+
+def test_series_sum_to_totals_with_a_fast_sensor_clock(api: Api) -> None:
+    """D32 (ARMIN; LEVI's rule): ingest accepts times up to 5 minutes ahead and totals count them, so the last point
+    of every series counts them too, and sum(series) equals the total."""
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import update
+
+    from dectovar import models
+    from tests.test_ingest import flow
+
+    admin, key = scan(api)  # flows now, and alerts
+    ahead = datetime.now(UTC) + timedelta(minutes=3)
+    r = admin.post(
+        "/api/v1/ingest",
+        json={"flows": [flow(0, ahead, src_ip="203.0.113.50", bytes_out=777, bytes_in=33)]},
+        headers={"X-Sensor-Key": key},
+    )
+    assert r.status_code == 202 and r.json()["accepted"] == 1
+
+    async def push_alert_ahead(s: object) -> None:  # an alert stamped ahead, as from a fast-clock source
+        a = (await s.execute(models.Alert.__table__.select().limit(1))).first()  # type: ignore[attr-defined]
+        await s.execute(update(models.Alert).where(models.Alert.id == a.id).values(created_at=ahead))  # type: ignore[attr-defined]
+
+    api.db(push_alert_ahead)
+    for window in ("15m", "1h", "24h"):
+        st = admin.get(f"/api/v1/network/stats?window={window}").json()
+        s = st["series"]
+        assert sum(p["flows"] for p in s) == st["flows"], window
+        assert sum(p["bytes_in"] + p["bytes_out"] for p in s) == st["bytes"], window
+        assert s[-1]["flows"] >= 1 and s[-1]["bytes_out"] >= 777, window
+        assert datetime.fromisoformat(s[-1]["ts"].replace("Z", "+00:00")) <= datetime.now(UTC), window
+        ov = admin.get(f"/api/v1/overview?window={window}").json()
+        tr = admin.get(f"/api/v1/analytics/trends?window={window}").json()["series"]
+        sev = ("info", "low", "medium", "high", "critical")
+        assert sum(p[k] for p in tr for k in sev) == ov["alerts_window"], window
+        assert sum(tr[-1][k] for k in sev) >= 1, window

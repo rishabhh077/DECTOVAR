@@ -20,7 +20,7 @@ from dectovar import models
 from dectovar.api.common import BUCKET_SECONDS, WINDOW_SECONDS, window_start
 from dectovar.ares.rules import RULES
 from dectovar.core.config import get_settings
-from dectovar.ghost.queries import bucket_expr, series_points
+from dectovar.ghost.queries import bucket_expr, series_points, series_slot
 from dectovar.orchestrator.pipeline import pipeline
 from dectovar.schemas import (
     SEVERITY_ORDER,
@@ -234,10 +234,12 @@ async def trends(session: AsyncSession, window: str, origin: str | None) -> Tren
             ).group_by(bk, A.severity)
         )
     ).all()
-    by: dict[datetime, dict[str, int]] = {}
+    points = series_points(window)
+    by: dict[datetime, dict[str, int]] = {t: {} for t in points}
     for t, s, c in rows:
-        by.setdefault(t.astimezone(UTC), {})[s] = int(c)
-    series = [TrendPoint(ts=t, **{s: by.get(t, {}).get(s, 0) for s in WEIGHT}) for t in series_points(window)]
+        slot = by[series_slot(t, points)]  # D32: anything after the last point counts in it
+        slot[s] = slot.get(s, 0) + int(c)
+    series = [TrendPoint(ts=t, **{s: by[t].get(s, 0) for s in WEIGHT}) for t in points]
     return Trends(series=series)
 
 

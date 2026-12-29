@@ -137,6 +137,12 @@ def series_points(window: str, now: datetime | None = None) -> list[datetime]:
     return out
 
 
+def series_slot(bucket: datetime, points: list[datetime]) -> datetime:
+    """The series point a bucket counts in. Ingest accepts times up to 5 minutes ahead and totals count them, so a
+    bucket after the last point counts in the last point: the series always sums to the total (D32)."""
+    return min(bucket.astimezone(UTC), points[-1])
+
+
 async def network_stats(session: AsyncSession, window: str, origin: str | None) -> NetworkStats:
     F = models.Flow
     base = _flow_filters(select(), window, origin).select_from(F)
@@ -162,15 +168,14 @@ async def network_stats(session: AsyncSession, window: str, origin: str | None) 
             ).group_by(literal_column("bk"))
         )
     ).all()
-    by_bucket = {r[0].astimezone(UTC): r for r in srows}
-    series = []
-    for t in series_points(window):
-        r = by_bucket.get(t)
-        series.append(
-            SeriesPoint(
-                ts=t, flows=int(r[1]) if r else 0, bytes_in=int(r[2]) if r else 0, bytes_out=int(r[3]) if r else 0
-            )
-        )
+    points = series_points(window)
+    by_bucket: dict[datetime, list[int]] = {t: [0, 0, 0] for t in points}
+    for t, n, b_in, b_out in srows:
+        acc = by_bucket[series_slot(t, points)]
+        acc[0] += int(n)
+        acc[1] += int(b_in)
+        acc[2] += int(b_out)
+    series = [SeriesPoint(ts=t, flows=v[0], bytes_in=v[1], bytes_out=v[2]) for t, v in by_bucket.items()]
 
     prot = (
         await session.execute(
