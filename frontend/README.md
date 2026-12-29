@@ -15,8 +15,9 @@ npm run gen:api              # regenerate src/lib/api/schema.d.ts from the runni
 
 | Variable | Default | Used by |
 |---|---|---|
-| `DECTOVAR_API_ORIGIN` | `http://127.0.0.1:8000` | Next server: `/api/*` is rewritten here, so auth cookies stay same-origin |
-| `NEXT_PUBLIC_WS_URL` | `ws://127.0.0.1:8000/api/v1/ws` | Browser: the live WebSocket (inlined at build time) |
+| `DECTOVAR_API_ORIGIN` | `http://127.0.0.1:8000` | Next server, read per request: `/api/*` is forwarded here by `src/proxy.ts`, so auth cookies stay same-origin. No rebuild needed to change it |
+| `DECTOVAR_TRUST_FORWARDED` | unset | `1` passes the client's `X-Forwarded-For` etc. through to the API. Leave unset unless a reverse proxy in front sets them; otherwise clients could choose the address the API throttles |
+| `NEXT_PUBLIC_WS_URL` | `ws://127.0.0.1:8000/api/v1/ws` | Browser: the live WebSocket. Inlined into the bundle at build time, and also read at start for the CSP `connect-src`, so set it for both |
 | `PORT` | `3000` | `next dev` / `next start` |
 | `BUILD_STANDALONE` | unset | `1` makes `next build` emit `.next/standalone` for container images |
 

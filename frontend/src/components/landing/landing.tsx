@@ -56,7 +56,7 @@ function Header() {
           <ButtonLink href="/login" variant="ghost" size="sm">
             Sign in
           </ButtonLink>
-          <ButtonLink href="/login" variant="primary" size="sm" className="hidden sm:inline-flex">
+          <ButtonLink href="/login" variant="primary" size="sm" className="max-sm:hidden">
             Open the live demo
           </ButtonLink>
         </div>
@@ -69,7 +69,7 @@ function Hero() {
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden">
       <div className="dv-grid dv-grid-fade pointer-events-none absolute inset-0" aria-hidden />
-      <div className="relative mx-auto grid max-w-[1240px] items-center gap-12 px-5 pt-14 pb-20 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:pt-20 lg:pb-28">
+      <div className="relative mx-auto grid max-w-[1240px] items-center gap-12 px-5 pt-14 pb-20 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:pt-20 lg:pb-20">
         <div className="lg:col-span-5">
           <h1 id="hero-title" className="font-display text-[40px] leading-[1.04] font-bold tracking-[-0.035em] text-ink sm:text-[54px] lg:text-[60px]">
             Turning Network Activity Into Actionable Cyber Intelligence.

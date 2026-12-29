@@ -1,9 +1,10 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { MODULE_INFO, type Module } from "@/lib/domain";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 /**
  * The seven modules as one line: GHOST ingests, three detectors run side by side, LEVI
@@ -11,11 +12,11 @@ import { MODULE_INFO, type Module } from "@/lib/domain";
  * is the detail; focusing or hovering a row lights its station.
  */
 
-const ST: Record<Module, { x: number; y: number; label: "below" | "right" | "above" }> = {
+const ST: Record<Module, { x: number; y: number; label: "below" | "above" }> = {
   ghost: { x: 120, y: 120, label: "below" },
-  ares: { x: 400, y: 48, label: "right" },
-  phantom: { x: 400, y: 120, label: "right" },
-  cipher: { x: 400, y: 192, label: "right" },
+  ares: { x: 400, y: 52, label: "above" },
+  phantom: { x: 400, y: 120, label: "above" },
+  cipher: { x: 400, y: 192, label: "above" },
   levi: { x: 640, y: 120, label: "below" },
   titan: { x: 800, y: 120, label: "below" },
   oracle: { x: 940, y: 120, label: "below" },
@@ -23,23 +24,23 @@ const ST: Record<Module, { x: number; y: number; label: "below" | "right" | "abo
 
 const TRACKS = [
   "M20,120 H120",
-  "M120,120 C230,120 270,48 400,48",
+  "M120,120 C230,120 270,52 400,52",
   "M120,120 H400",
   "M120,120 C230,120 270,192 400,192",
-  "M400,48 C520,48 540,120 640,120",
+  "M400,52 C520,52 540,120 640,120",
   "M400,120 H640",
   "M400,192 C520,192 540,120 640,120",
   "M640,120 H940",
 ];
 
 export function Pipeline() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const [active, setActive] = useState<Module | null>(null);
 
   return (
     <div>
       <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <svg viewBox="0 0 1000 240" className="block h-auto w-full min-w-[640px]" role="img" aria-label="Pipeline: sensors and the run engine feed GHOST; ARES, PHANTOM and CIPHER inspect every event in parallel; LEVI deduplicates, scores and correlates; TITAN runs incidents and response; ORACLE reports.">
+        <svg viewBox="0 0 1000 250" className="block h-auto w-full min-w-[640px]" role="img" aria-label="Pipeline: sensors and the run engine feed GHOST; ARES, PHANTOM and CIPHER inspect every event in parallel; LEVI deduplicates, scores and correlates; TITAN runs incidents and response; ORACLE reports.">
           <defs>
             <path id="dv-main-track" d="M20,120 H940" />
           </defs>
@@ -70,8 +71,8 @@ export function Pipeline() {
           {MODULE_INFO.map((m) => {
             const s = ST[m.id];
             const on = active === m.id;
-            const tx = s.label === "right" ? s.x + 20 : s.x;
-            const ty = s.label === "right" ? s.y + 5 : s.y + 34;
+            const tx = s.x;
+            const ty = s.label === "above" ? s.y - 20 : s.y + 34;
             return (
               <g key={m.id}>
                 <circle
@@ -87,7 +88,7 @@ export function Pipeline() {
                 <text
                   x={tx}
                   y={ty}
-                  textAnchor={s.label === "right" ? "start" : "middle"}
+                  textAnchor="middle"
                   className={cn("font-display text-[15px] font-bold tracking-[0.06em]", on ? "fill-cyan" : "fill-ink")}
                 >
                   {m.name}

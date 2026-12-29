@@ -183,7 +183,14 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     }
   }
 
-  if (!res.ok) throw await parseError(res);
+  if (!res.ok) {
+    // The API always answers errors in JSON. A bare 5xx comes from the web server's
+    // forwarder when FastAPI is down: report it as unreachable, like a network error.
+    if (res.status >= 500 && !(res.headers.get("Content-Type") ?? "").includes("json")) {
+      throw new ApiError({ status: 0, code: "network", message: "The API could not be reached." });
+    }
+    throw await parseError(res);
+  }
   if (raw) return res as unknown as T;
   if (res.status === 204) return undefined as T;
   const ct = res.headers.get("Content-Type") ?? "";

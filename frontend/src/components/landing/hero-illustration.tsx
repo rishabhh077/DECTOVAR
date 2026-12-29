@@ -1,8 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { SeverityBadge } from "@/components/ui/severity";
+import { cn } from "@/lib/cn";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 /**
  * Hero illustration: ordinary traffic, then one external address probes an internal host,
@@ -25,11 +27,11 @@ const NODES: Node[] = [
   { id: "web", x: 150, y: 128, label: "10.0.2.10", kind: "internal" },
   { id: "db", x: 104, y: 262, label: "10.0.2.21", kind: "internal" },
   { id: "ws1", x: 168, y: 378, label: "10.0.8.31", kind: "internal" },
-  { id: "ws2", x: 300, y: 402, label: "10.0.8.44", kind: "internal" },
+  { id: "ws2", x: 248, y: 408, label: "10.0.8.44", kind: "internal" },
   { id: "target", x: 352, y: 118, label: "10.0.4.12", kind: "internal" },
   { id: "ext-a", x: 572, y: 86, label: "203.0.113.7", kind: "external" },
-  { id: "ext-b", x: 590, y: 262, label: "198.51.100.23", kind: "external" },
-  { id: "ext-c", x: 556, y: 418, label: "192.0.2.40", kind: "external" },
+  { id: "ext-b", x: 618, y: 172, label: "198.51.100.23", kind: "external" },
+  { id: "ext-c", x: 640, y: 244, label: "192.0.2.40", kind: "external" },
 ];
 
 const byId = Object.fromEntries(NODES.map((n) => [n.id, n])) as Record<string, Node>;
@@ -67,7 +69,7 @@ const EDGES: Edge[] = [
 const PROBE: Edge = { id: "e-probe", from: "ext-a", to: "target", bend: -0.14, packets: 7, dur: 1.15 };
 
 export function HeroIllustration() {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const [phase, setPhase] = useState<Phase>("calm");
   const shown: Phase = reduce ? "flagged" : phase;
 
@@ -189,7 +191,7 @@ export function HeroIllustration() {
                 : n.kind === "external"
                   ? "oklch(0.82 0.12 212 / 0.75)"
                   : "oklch(0.76 0.15 162 / 0.85)";
-            const labelRight = n.x < 500;
+            const labelRight = n.x < 500 && !isTarget;
             return (
               <g key={n.id}>
                 {n.kind === "gateway" ? (
@@ -219,35 +221,35 @@ export function HeroIllustration() {
           })}
         </svg>
 
-        {/* The exhibit tag */}
-        <AnimatePresence>
-          {flagged ? (
-            <motion.div
-              key="tag"
-              initial={reduce ? false : { opacity: 0, y: 10, clipPath: "inset(0 0 100% 0)" }}
-              animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)" }}
-              exit={{ opacity: 0, y: 6 }}
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="dv-sleeve absolute right-[4%] bottom-[5%] w-[min(300px,62%)] rounded-md p-3.5 sm:p-4"
-              aria-hidden
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-[11.5px] font-bold tracking-[0.04em] text-emerald">EXHIBIT A</span>
-                <SeverityBadge severity="high" />
-              </div>
-              <p className="mt-2 text-[13.5px] font-semibold text-ink">Vertical port scan</p>
-              <p className="font-mono text-[11.5px] text-ink-3">203.0.113.7 → 10.0.4.12</p>
-              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
-                <dt className="text-ink-3">Observed</dt>
-                <dd className="font-mono text-ink">distinct ports in window</dd>
-                <dt className="text-ink-3">Against</dt>
-                <dd className="font-mono text-ink">the rule&apos;s threshold</dd>
-                <dt className="text-ink-3">Attached</dt>
-                <dd className="font-mono text-ink">sample flow ids</dd>
-              </dl>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+        {/* The exhibit tag: over the drawing from sm up, beneath it on phones. Always mounted so nothing shifts. */}
+        <motion.div
+          initial={false}
+          animate={
+            flagged
+              ? { opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }
+              : { opacity: 0, y: 10, clipPath: "inset(0% 0% 100% 0%)" }
+          }
+          transition={{ duration: reduce ? 0 : 0.55, ease: [0.16, 1, 0.3, 1] }}
+          className={cn(
+            "dv-sleeve relative mx-3 mb-3 rounded-md p-3.5 sm:absolute sm:right-[4%] sm:bottom-[5%] sm:m-0 sm:w-[min(300px,52%)] sm:p-4",
+          )}
+          aria-hidden
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-display text-[11.5px] font-bold tracking-[0.04em] text-emerald">EXHIBIT A</span>
+            <SeverityBadge severity="high" />
+          </div>
+          <p className="mt-2 text-[13.5px] font-semibold text-ink">Vertical port scan</p>
+          <p className="font-mono text-[11.5px] text-ink-3">203.0.113.7 → 10.0.4.12</p>
+          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
+            <dt className="text-ink-3">Observed</dt>
+            <dd className="text-ink">distinct ports in the window</dd>
+            <dt className="text-ink-3">Against</dt>
+            <dd className="text-ink">the rule&apos;s threshold</dd>
+            <dt className="text-ink-3">Attached</dt>
+            <dd className="text-ink">sample flow ids</dd>
+          </dl>
+        </motion.div>
       </div>
       <figcaption className="mt-3 flex items-center gap-2 text-[12.5px] text-ink-3">
         <span className="inline-block h-px w-5 bg-ink-4" aria-hidden />

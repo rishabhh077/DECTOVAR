@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
-// Browser calls go to /api/* on this origin; Next forwards them to FastAPI so the
-// httpOnly auth cookies stay first-party (docs/DECISIONS.md #3).
-const API_ORIGIN = process.env.DECTOVAR_API_ORIGIN ?? "http://127.0.0.1:8000";
+// Browser calls go to /api/* on this origin and src/proxy.ts forwards them to FastAPI,
+// so the httpOnly auth cookies stay first-party (docs/DECISIONS.md #3).
 
 // Headers that do not depend on the request. The Content-Security-Policy carries a
 // per-request nonce, so it is set in src/proxy.ts instead.
@@ -31,9 +30,6 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
-  },
-  async rewrites() {
-    return [{ source: "/api/:path*", destination: `${API_ORIGIN}/api/:path*` }];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

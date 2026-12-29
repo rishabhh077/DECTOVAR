@@ -156,3 +156,14 @@ describe("401 refresh", () => {
     expect(calls.map((c) => c.url)).toEqual(["/api/v1/overview", "/api/v1/auth/me", "/api/v1/overview"]);
   });
 });
+
+describe("API down behind the web server", () => {
+  it("reports a non-JSON 5xx from the forwarder as unreachable", async () => {
+    const { impl } = fakeFetch(() => new Response("Internal Server Error", { status: 500, headers: { "Content-Type": "text/plain" } }));
+    await expect(request("/config", { fetchImpl: impl })).rejects.toMatchObject({ status: 0, code: "network" });
+  });
+  it("keeps a JSON 500 from the API as a server error", async () => {
+    const { impl } = fakeFetch(() => json(500, { error: { code: "internal", message: "Internal error", request_id: "r9" } }));
+    await expect(request("/config", { fetchImpl: impl })).rejects.toMatchObject({ status: 500, code: "internal", requestId: "r9" });
+  });
+});
