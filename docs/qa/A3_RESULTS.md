@@ -65,3 +65,19 @@ operator's remedy is the rule's allowlist. Same input twice and fully shuffled i
   alert's count and last_seen unchanged; no incident mixes origins or runs; the live asset keeps origin `live`.
 - `multi_stage` gives exactly one incident (`created_by: correlation`) holding all the run's alerts;
   `baseline` gives none.
+
+## Early A8: login and signed-in shell (API c587bd5, web b4a1ad3 on 3001)
+
+`qa/e2e/test_login_shell.py`: 12 pass, 3 fail (`.venv/bin/pytest -q -p no:playwright e2e`, ~27 s, 3 identical runs).
+
+- Pass: login page axe (no serious or critical issues), no horizontal scroll and no console errors at
+  360/768/1280 px; keyboard-only sign-in with focus order Email → Password → Sign in and visible focus;
+  wrong password and unknown account give the same announced message; demo entry; shell layout at all
+  widths with the socket open; mobile drawer (Escape closes, focus returns to the opener); account menu
+  and sign-out (cookie gone, shell redirects to /login); reduced motion (no long or infinite animations);
+  deactivated user is sent to /login without any navigation by the test; D2 two-tab race with and
+  without Web Locks.
+- Fail: shell axe at 360/768/1280 px: D14 (ink-4 contrast 3.37:1, 11 nodes) and D15 (account button
+  name does not contain its visible initials).
+- Not tested here: the 4401 close code on deactivation (A4, on the socket itself); screen reader output;
+  browsers other than Chromium.
