@@ -12,8 +12,8 @@
 # Known limits of this file, besides being untested:
 # - ENV=production sets Secure cookies. Over plain http they work only on localhost, and not in every browser
 #   (Safari refuses them). Anything beyond localhost needs HTTPS in front.
-# - The rule evaluation file (qa/eval/results/rules.json) is not in the image, so the evaluation panel stays
-#   empty unless you mount it: see the commented volume under backend.
+# - The rule evaluation and detection-limits files are mounted read-only from qa/ (they are not in the image);
+#   the API finds them at /qa/... because the package sits in /app, so no setting is needed.
 #
 # Not here, by design: the live capture sensor (needs root and the host's interfaces; run it natively), and
 # PHANTOM training data (put the UNSW-NB15 CSVs in the dectovar_data volume under raw/unsw/ and run
@@ -58,7 +58,8 @@ services:
       TRUSTED_PROXIES: 172.28.0.20/32
     volumes:
       - dectovar_data:/app/data
-      # - ./qa/eval/results:/app/eval:ro      # with RULE_EVALUATION_PATH: /app/eval/rules.json
+      - ./qa/eval/results:/qa/eval/results:ro
+      - ./qa/limits/results:/qa/limits/results:ro
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
