@@ -11,3 +11,4 @@
 | 7 | Live capture is a separate sensor process | Capture needs root on macOS; the API must never run as root |
 | 8 | No LLM in "AI Analysis" | The page shows model scores and feature attributions. Calling a template "AI" would be a false claim |
 | 9 | Intelligence starts from keyless public blocklists; keyed lookups are optional | Works on first run, and no address leaves the machine unless a key is configured |
+| 10 | Native local services are the supported way to run and test. Docker is packaging only and is not installed during development (user decision, 2026-12-29) | 8 GB machine with four agents. No feature, test or script may depend on Docker |

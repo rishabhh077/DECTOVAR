@@ -63,3 +63,16 @@ Nothing downstream of ingest may special-case them, other than carrying `origin`
 
 One worker is a deliberate limitation, documented in the README. Scaling out needs a broker
 and partitioning by source IP.
+
+## What needs Docker
+
+| | Native (npm, Python venv, local PostgreSQL) | Docker |
+|---|---|---|
+| Every product feature: UI, API, WebSocket, detection, simulation, ML, intelligence, reports | Yes, this is the supported path | Not needed |
+| All automated tests, evaluation and benchmarks | Yes | Not needed |
+| Pcap and Zeek log import | Yes | Not needed |
+| Live capture sensor | Yes, needs root | Run it on the host; Docker on macOS cannot see the host's interfaces |
+| `docker-compose.yml` deployment | – | Required |
+
+**Docker status: not tested.** Docker is not installed on the development machine, so no image has been
+built and Compose has not been started. This line changes only when someone has run it and recorded the output.
