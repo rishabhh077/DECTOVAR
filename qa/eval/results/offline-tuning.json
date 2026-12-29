@@ -67,7 +67,7 @@
       "recall": 1.0
     }
   ],
-  "evaluated_at": "2026-12-29T09:34:07Z",
+  "evaluated_at": "2026-12-29T09:43:40Z",
   "limitations": [
     "Synthetic traffic from ARMIN's generator (qa/scenarios), seed 101. Not captured from any real network.",
     "Counts are per labelled episode, not per event. Benign units are one per background host and one per hard benign case, so the false positive rate depends on that unit choice.",

@@ -42,6 +42,8 @@ def main() -> None:
     ev["limitations"].append("Offline path: no ingest, no correlation, latency is this process's wall clock.")
     out = QA / "eval" / "results" / f"offline-{a.split}.json"
     out.write_text(json.dumps(ev, indent=2) + "\n")
+    dump = QA / "eval" / "results" / f"offline-{a.split}-alerts.json"
+    dump.write_text(json.dumps(alerts, indent=1, default=str) + "\n")
     fp_detail = [{"alert": aid, "rule": rule} for aid, rule in s.charged.items()]
     by_ep = {r.label["id"]: (r.label["category"], len(r.attributed)) for r in s.episodes if r.attributed}
     print(json.dumps({k: ev[k] for k in ("precision", "recall", "f1", "false_positive_rate", "confusion")}))

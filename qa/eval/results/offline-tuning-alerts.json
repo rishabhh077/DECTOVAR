@@ -1,0 +1,5529 @@
+[
+ {
+  "id": "291742bc-b47b-4777-bad7-d919f94a795e",
+  "rule_id": "ares.data_exfiltration",
+  "module": "ares",
+  "title": "Large upload from 10.20.0.30 to 203.0.113.200",
+  "description": "10.20.0.30 sent 12444.4 MB to external host 203.0.113.200 within 1800 s and received 1.2 MB.",
+  "severity": "high",
+  "risk_score": 70,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "10.20.0.30",
+  "dst_ip": "203.0.113.200",
+  "dst_port": 443,
+  "first_seen": "2026-01-05T08:21:28.691Z",
+  "last_seen": "2026-01-05T08:54:19.501Z",
+  "created_at": "2026-12-29T09:43:39.856Z",
+  "event_count": 27,
+  "detection_latency_ms": 0.04,
+  "mitre": {
+   "tactic": "Exfiltration",
+   "technique_id": "T1048",
+   "technique": "Exfiltration Over Alternative Protocol"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "12444.4 MB out to one external host (threshold 200 MB in 1800 s, ratio at least 10).",
+   "observations": [
+    {
+     "key": "bytes_out_mb",
+     "label": "Sent",
+     "observed": 12444.4,
+     "threshold": 200,
+     "unit": "MB"
+    },
+    {
+     "key": "out_in_ratio",
+     "label": "Sent / received",
+     "observed": 10370.4,
+     "threshold": 10,
+     "unit": null
+    },
+    {
+     "key": "flows",
+     "label": "Flows in window",
+     "observed": 24,
+     "threshold": null,
+     "unit": "flows"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 1800,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    }
+   ],
+   "sample_flow_ids": [
+    "7ccd37b0-7baa-434c-bee0-6d425747764f",
+    "0fcbd282-c727-43ac-be37-1328104bc19a",
+    "d0f62f3d-5af8-4006-923e-add9fabd0d37",
+    "f526cea5-4e62-448d-9aee-980c1cd27494",
+    "b9b2cad5-e0ca-45c5-bdd9-a976b7affeff",
+    "f1b481a3-11f7-4d1d-a268-3d1cd4c217a9",
+    "f852e8c9-5cdf-4ffa-b20d-7e70efdcd0fc",
+    "c1792404-70b5-4d8a-a20a-7ed5be6f406a",
+    "b6684489-0372-4230-806d-da5c0b30aef5",
+    "4f62bd09-4b23-4937-a68e-0c1754d50dd0",
+    "e81f3694-bb89-425e-b11a-da3f578fe3c1",
+    "76bfecd5-5420-48f2-bd65-77eb8ceaf3df",
+    "5ba9c5c2-198f-4820-af1d-444783cc7e4e",
+    "b7e2682c-69dd-483f-af35-7df806213613",
+    "344e631f-7292-41d8-9892-c3bb077da0c6",
+    "b720165d-abe2-43da-a538-421bb9d4a120",
+    "33e362b6-5967-4dfd-8f54-9dd3b865eab2",
+    "d9b11d70-d184-43da-874f-d06f0cb06f95",
+    "45d0a73b-8fce-416f-bc06-84568ed4d6d5",
+    "cdede225-7042-43ca-bc25-5e816f931c0a",
+    "071f714b-afef-487b-95e7-b3e0a91e9433",
+    "217eb3f6-7e5a-4ed4-9f4f-1320fd636956",
+    "efd4902e-3516-4362-8925-f475040d6085",
+    "7f1e590a-97e9-4181-aa2e-b4a9463a52ac",
+    "85822b23-e31c-4b33-b94d-7df6a62d4315",
+    "2c9ba25e-c7af-41a9-878b-938d92990c5d",
+    "9c96babd-3aae-4b5e-8ef7-4192f976c82a"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.data_exfiltration:confirm-transfer",
+    "title": "Confirm whether the transfer is authorised",
+    "rationale": "Backups and cloud sync are common causes; if authorised, allowlist the destination.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.data_exfiltration:block-destination",
+    "title": "Block the destination",
+    "rationale": "Stops a possible exfiltration in progress.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "749295a3-55f5-4528-8083-da71e0594d1b",
+  "rule_id": "ares.suspicious_port",
+  "module": "ares",
+  "title": "Connection to suspicious port 31337 on 203.0.113.195 from 10.20.1.27",
+  "description": "10.20.1.27 has an established connection to 203.0.113.195 on port 31337, a port associated with backdoors or botnet command channels.",
+  "severity": "high",
+  "risk_score": 60,
+  "confidence": 0.945,
+  "status": "open",
+  "src_ip": "10.20.1.27",
+  "dst_ip": "203.0.113.195",
+  "dst_port": 31337,
+  "first_seen": "2026-01-05T08:35:07.941Z",
+  "last_seen": "2026-01-05T08:49:37.171Z",
+  "created_at": "2026-12-29T09:43:39.859Z",
+  "event_count": 22,
+  "detection_latency_ms": 0.018,
+  "mitre": {
+   "tactic": "Command and Control",
+   "technique_id": "T1571",
+   "technique": "Non-Standard Port"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "Established connection to port 31337.",
+   "observations": [
+    {
+     "key": "port",
+     "label": "Destination port",
+     "observed": 31337,
+     "threshold": null,
+     "unit": null
+    },
+    {
+     "key": "connections",
+     "label": "Connections in the last 10 minutes",
+     "observed": 15,
+     "threshold": 1,
+     "unit": "connections"
+    },
+    {
+     "key": "bytes_in",
+     "label": "Bytes received",
+     "observed": 109,
+     "threshold": null,
+     "unit": "bytes"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "a10483f1-e137-4243-a4ff-afa6bcdf60f4",
+    "b7d9023e-11d5-46cd-9370-b7eab6721800",
+    "8b24778e-2658-4a56-a28b-08999addfce4",
+    "106df3d9-866e-4066-ac8e-6f56dc9ff905",
+    "3b4f68b8-db88-4ef8-978c-8a8b14a755b6",
+    "7b60b4c2-8046-45cd-b595-dfb187ab658d",
+    "d45a5fac-f893-4dd5-a03f-39efd14e870a",
+    "7f5175f0-c568-4ffc-a545-7d6c40bccb09",
+    "9f1112c8-46f0-4a94-a521-5650c21eb257",
+    "d527316b-b2e0-4dfd-9a4c-e13cc7159af1",
+    "82902654-2b57-4c63-ac48-ce7d9635dda4",
+    "0d85cb0c-c609-4e16-a52e-09a0b6da81c2",
+    "b635a2bb-b17f-4b5e-978c-f19390e0393e",
+    "7e26aaef-c671-4dc7-bc71-6a9aa02de468",
+    "2573fede-137b-474f-bacd-b1df0168df47",
+    "85c1c9cd-aaf4-4adf-90c2-7b9022b0ab7a",
+    "eab4f0c6-e2ec-4ffa-b028-fc2845e16d99",
+    "3a343e74-cda8-4235-a2bb-4af35ef35122",
+    "33b41608-950e-4d40-8960-576c9d96a5e7",
+    "26896b89-b61b-405c-886e-1536039b7efe",
+    "e6c04348-79fe-4338-9ee7-d5a7e7f0a7ec",
+    "c177c7fd-963b-481f-8a84-29e0ab2f9cdc"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.suspicious_port:inspect-host",
+    "title": "Inspect the source host for a backdoor or bot",
+    "rationale": "Look for unknown processes holding the connection.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.suspicious_port:block-destination",
+    "title": "Block the destination address and port",
+    "rationale": "Cuts a possible command channel.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "c7620e41-ba7d-48bd-9b1f-86a247563f32",
+  "rule_id": "ares.brute_force.auth",
+  "module": "ares",
+  "title": "SSH brute force against 10.20.0.10 from 203.0.113.194",
+  "description": "150 failed ssh logins from 203.0.113.194 to 10.20.0.10 within 300 s, for 1 account name(s).",
+  "severity": "high",
+  "risk_score": 75,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "203.0.113.194",
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T08:39:15.314Z",
+  "last_seen": "2026-01-05T08:42:50.070Z",
+  "created_at": "2026-12-29T09:43:39.860Z",
+  "event_count": 150,
+  "detection_latency_ms": 0.017,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "150 failed logins from one source (threshold 10 in 300 s).",
+   "observations": [
+    {
+     "key": "failures",
+     "label": "Failed logins",
+     "observed": 150,
+     "threshold": 10,
+     "unit": "failures"
+    },
+    {
+     "key": "usernames",
+     "label": "Distinct usernames",
+     "observed": 1,
+     "threshold": null,
+     "unit": "accounts"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 300,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "51ed1a94-bbf6-447e-80c0-68a8a7b33099",
+    "fb6c5715-f41a-4f04-8e0c-658c26a2330a",
+    "cf7ea332-35b4-42e1-aee1-ed9399aaad73",
+    "7a05bde9-0210-4727-ab47-48a7fc38ec9b",
+    "70c9538c-b81c-464d-88c9-de168dc7c9da",
+    "553652a4-a562-4a5d-8fba-0285e418dd06",
+    "dc15c3a5-70d2-4d61-ba4d-f747c80f3865",
+    "fc40c9f7-f1fa-4fb8-94f6-b078fe1c55ab",
+    "992f8c2d-1507-4d7a-9d83-0f2a144fad63",
+    "b3a23803-8068-4ea5-aa31-01fa1f4d584d",
+    "70f9d13f-ce97-4b8d-b3a2-0bf5641e5be3",
+    "4229a5f2-d06b-4c39-b022-9d7f81eb8631",
+    "4cc0e067-1db4-4622-b70a-410949088b30",
+    "9795f098-e7b1-46a1-aee5-aecd8378e71d",
+    "b2f71701-6c79-4f2e-93f5-70bea49ba37d",
+    "a0e4a349-271c-4d1f-912c-39386fb5203e",
+    "99bebf7b-613c-4039-b532-b7bccefd1fd3",
+    "db616b39-7f63-4760-86a5-d239ecbc6024",
+    "7e5e05ce-d46e-4469-8251-6a9bc3075f56",
+    "9de0e85e-2d1c-4c36-af5d-17e5e75b3606",
+    "a337849e-1991-47b9-b4a9-0152f6502bad",
+    "1a279eb7-0e20-462e-acd6-8727484e92f2",
+    "3fe0b08e-8a8a-4653-909b-f4912dcc5f9a",
+    "5d666b1e-21e1-4a14-a19c-225771d6dc1b",
+    "53e05acb-6891-4b27-880d-edc4be1b197e",
+    "074c6ade-2c2c-4d34-a16f-064906e390d0",
+    "3d6a5512-c37a-4cf0-b353-3f4a79d9f8e4",
+    "4ec6dfb7-1961-4138-98b2-32edd8c93f7d",
+    "9fcd404c-6038-41c0-b54a-6adef5ed297d",
+    "ec961dee-0234-4482-a605-6b35b5d7e39f",
+    "6cd88e29-6968-454e-8c1b-0d0fba36bfc6",
+    "b9d19359-49c0-470a-bde9-0469876eab09",
+    "c7c73af6-1aae-4f54-adde-c72e757e058c",
+    "c4b75439-eea7-42aa-83cc-3c9ea18725c8",
+    "6d002bbd-df2b-4f25-accd-7e7277324518",
+    "fd8bea13-31d8-402d-9f2a-803fd89b43f4",
+    "16cbdfa1-82ff-4271-ae29-772f8c22e99f",
+    "90cdf609-7067-4082-a939-7d1548c6a24e",
+    "4ae3a48b-f11b-474b-a8d6-7e8f6e12bb9d",
+    "b2f1c9e0-8236-48cb-b4fc-971fda013ee0",
+    "fb525c68-7c24-42be-a8c1-84090f09acd9",
+    "2b8b30fb-7f6e-4aae-95aa-237e083dc96f",
+    "82607112-81de-4313-a4a4-dd1c7ee948ee",
+    "7198c4f2-2c09-4dd1-a279-24de2ae8ec6e",
+    "50767d1c-7b81-440d-be53-6a7ef8e84adb",
+    "c18bc439-9bf7-481c-a7b3-02fe7b992b2b",
+    "61ce040c-4c12-4499-91d4-725cd784e173",
+    "331fdb61-bbe9-4c31-93be-2a7e0cb81a81",
+    "f19c10e3-e645-4f35-9c09-e37e9e487bcc",
+    "422b64e2-fc36-418f-8d89-7f0d24b364e9"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.auth:review-accounts",
+    "title": "Review the targeted accounts",
+    "rationale": "Check for lockouts and any successful login from the same source.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.auth:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the guessing; check it is not a shared NAT address first.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.auth:enforce-mfa",
+    "title": "Require MFA or keys on the service",
+    "rationale": "Makes password guessing ineffective.",
+    "disruptive": false
+   }
+  ]
+ },
+ {
+  "id": "64d9e450-bdc2-4277-8af5-2266632210d1",
+  "rule_id": "ares.brute_force.auth",
+  "module": "ares",
+  "title": "Distributed SSH brute force against 10.20.0.10",
+  "description": "341 failed ssh logins from 45 sources against 10.20.0.10 within 1800 s.",
+  "severity": "high",
+  "risk_score": 65,
+  "confidence": 0.906,
+  "status": "open",
+  "src_ip": null,
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T08:40:27.380Z",
+  "last_seen": "2026-01-05T09:53:28.815Z",
+  "created_at": "2026-12-29T09:43:39.947Z",
+  "event_count": 591,
+  "detection_latency_ms": 0.024,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "45 sources, 341 failures against one target (thresholds 10 sources and 30 failures in 1800 s).",
+   "observations": [
+    {
+     "key": "sources",
+     "label": "Distinct sources",
+     "observed": 45,
+     "threshold": 10,
+     "unit": "sources"
+    },
+    {
+     "key": "failures",
+     "label": "Failed logins",
+     "observed": 341,
+     "threshold": 30,
+     "unit": "failures"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 1800,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    },
+    {
+     "label": "45 attacking sources",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "9b975a5e-49dd-419e-8ca4-213c8fab591a",
+    "25f9d9fb-169e-4947-8dc4-44cb00875cdb",
+    "7e12b623-158d-47d9-bcf4-ab7d1311b93b",
+    "38aa0c59-d93d-4344-8178-1a0fd62d80ae",
+    "6419180f-5751-488c-9b6b-489f3e678a87",
+    "98ecf53a-7067-4f5c-b1d2-f17943ebc6c4",
+    "02c3d455-d113-4dae-a164-f2f584d16ac3",
+    "888c93f3-0f40-48da-acac-4e9c3a64c8fe",
+    "f67451b9-8274-49ce-b36e-465466b54e6d",
+    "284314a1-f43a-4b6a-b967-4e02e5e17a10",
+    "3bde99b4-a4b1-4d48-b85c-37bc227266fa",
+    "9c11f674-8b3a-4574-8471-0571adb2202f",
+    "86fbce60-84ce-4eab-b09c-448cc5c2f1a9",
+    "3616ef81-cdfa-46ec-bde1-54700e75c9ca",
+    "ad6cab17-0d17-412c-bfcb-980277c67c72",
+    "bdb46082-7cea-4581-8dda-de7fa8e8623b",
+    "ac32f13a-e134-47b2-ba26-e0fafb5ae5bc",
+    "9baed1e6-deda-454f-970c-a94d619a171e",
+    "26baf384-8691-4bfd-85f5-d70e76743c2e",
+    "3e30b43d-7700-4855-a675-61d7ef09ca1d",
+    "75e8b58c-d7d1-4ec4-bd86-9cf01be19ba6",
+    "cd13700b-e671-4818-839a-7d6fa2b0e77b",
+    "91917952-bc85-4c27-8fba-c3bc1c3ad764",
+    "6aa28aa7-7517-41f5-903c-83de8ee92b08",
+    "1a55225f-f8d1-4d0a-82d7-f65f127a150d",
+    "7304dad5-aae7-407a-b086-06c1eb3cdfb3",
+    "8c3b8bb2-a1d1-42fa-84de-07e5155b7cc1",
+    "75539990-24c1-4fa3-88dd-995159abbd32",
+    "6813b093-c57f-4422-9cf5-5b1cbdcf8c7c",
+    "1df588ad-145e-487a-8f75-49d97fe5f510",
+    "3a6f1045-6e26-47e6-bc9c-1320cac91d07",
+    "021d7ed7-79fe-4682-9301-85b0552a5555",
+    "f12ad9ea-0ed0-4b95-a0a3-72980825f522",
+    "949ceebd-1417-43b0-aa62-7b49dd40b187",
+    "54849afc-7206-45a8-8eeb-f9e41263fff8",
+    "31ff8117-c743-4b31-9d71-87651f3ef610",
+    "a0d61894-b321-4cfc-9205-5f6bee01d1de",
+    "bc0dc3d3-5e64-4d62-b328-640b1754ad94",
+    "d1c4ba50-65d1-448b-a700-b800f94c2844",
+    "7f01c721-5511-46ec-a990-c6469622612f",
+    "57de539d-8485-46ee-acd2-d470257e7a52",
+    "e01d01ce-aef7-4c38-8f7a-c1765c30e3c2",
+    "49664b5f-12b6-423b-8585-61e9dcb09a47",
+    "81e5438d-0c57-4375-9306-5ed46f747329",
+    "b1ca6cbd-a707-4219-903b-2436d934fbd7",
+    "01059cf7-102e-44b7-8245-f5ba466f7395",
+    "683e8588-6a29-4303-af62-051be2b27259",
+    "961c8691-080b-4d86-82c1-b88399f9f96f",
+    "62e6686c-5731-4941-8092-e1e4f61471a4",
+    "e2abc2c4-b935-4786-bc5b-86c83b697051"
+   ],
+   "sources": [
+    "198.51.100.247",
+    "192.0.2.103",
+    "192.0.2.107",
+    "192.0.2.110",
+    "192.0.2.15",
+    "192.0.2.165",
+    "192.0.2.173",
+    "192.0.2.177",
+    "192.0.2.185",
+    "192.0.2.192",
+    "192.0.2.212",
+    "192.0.2.214",
+    "192.0.2.239",
+    "192.0.2.242",
+    "192.0.2.41",
+    "192.0.2.63",
+    "192.0.2.77",
+    "192.0.2.79",
+    "192.0.2.80",
+    "192.0.2.117",
+    "192.0.2.118",
+    "192.0.2.125",
+    "192.0.2.14",
+    "192.0.2.153",
+    "192.0.2.161",
+    "192.0.2.193",
+    "192.0.2.222",
+    "192.0.2.223",
+    "192.0.2.226",
+    "192.0.2.238",
+    "192.0.2.248",
+    "192.0.2.3",
+    "192.0.2.43",
+    "192.0.2.51",
+    "192.0.2.57",
+    "192.0.2.73",
+    "192.0.2.87",
+    "192.0.2.105",
+    "192.0.2.210",
+    "192.0.2.251",
+    "192.0.2.44",
+    "192.0.2.45",
+    "192.0.2.69",
+    "192.0.2.82",
+    "192.0.2.92"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.auth:review-accounts",
+    "title": "Review the targeted accounts",
+    "rationale": "Check for lockouts and any successful login from the same source.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.auth:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the guessing; check it is not a shared NAT address first.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.auth:enforce-mfa",
+    "title": "Require MFA or keys on the service",
+    "rationale": "Makes password guessing ineffective.",
+    "disruptive": false
+   }
+  ]
+ },
+ {
+  "id": "6999f648-764a-453c-8fd9-6cacfbdf67c8",
+  "rule_id": "ares.brute_force.success",
+  "module": "ares",
+  "title": "Successful SSH login to 10.20.0.10 after brute force from 203.0.113.194",
+  "description": "203.0.113.194 logged in to 10.20.0.10 as alice 16 s after crossing the brute-force threshold. The account may be compromised.",
+  "severity": "critical",
+  "risk_score": 80,
+  "confidence": 0.9,
+  "status": "open",
+  "src_ip": "203.0.113.194",
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T08:43:06.212Z",
+  "last_seen": "2026-01-05T08:43:06.212Z",
+  "created_at": "2026-12-29T09:43:39.863Z",
+  "event_count": 1,
+  "detection_latency_ms": 0.011,
+  "mitre": {
+   "tactic": "Initial Access",
+   "technique_id": "T1078",
+   "technique": "Valid Accounts"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "A login succeeded from a source that had just crossed the brute-force threshold.",
+   "observations": [
+    {
+     "key": "failures_before",
+     "label": "Failures from this source in the window",
+     "observed": 150,
+     "threshold": 10,
+     "unit": "failures"
+    },
+    {
+     "key": "seconds_after_threshold",
+     "label": "Time since the threshold was crossed",
+     "observed": 16.1,
+     "threshold": 3600,
+     "unit": "s"
+    },
+    {
+     "key": "username",
+     "label": "Account",
+     "observed": "alice",
+     "threshold": null,
+     "unit": null
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: critical",
+     "points": 70
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "81fa3e36-155b-4204-86c4-810a26d032e3"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.success:reset-credentials",
+    "title": "Reset the account's password and sessions",
+    "rationale": "The login followed a brute force and may be the attacker's.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.success:review-session",
+    "title": "Review what the session did",
+    "rationale": "Check commands, file access and new connections from the target after the login.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.success:isolate-target",
+    "title": "Isolate the target host",
+    "rationale": "Contains a possible intrusion; interrupts its service.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "2ca6cfb7-2327-4ddc-bccc-7ee1ca141da0",
+  "rule_id": "ares.connection_rate",
+  "module": "ares",
+  "title": "High connection rate from 198.51.100.103",
+  "description": "198.51.100.103 opened 742 connections within 60 s.",
+  "severity": "low",
+  "risk_score": 30,
+  "confidence": 0.729,
+  "status": "open",
+  "src_ip": "198.51.100.103",
+  "dst_ip": null,
+  "dst_port": null,
+  "first_seen": "2026-01-05T08:56:41.784Z",
+  "last_seen": "2026-01-05T08:56:49.850Z",
+  "created_at": "2026-12-29T09:43:39.872Z",
+  "event_count": 742,
+  "detection_latency_ms": 0.039,
+  "mitre": {
+   "tactic": "Impact",
+   "technique_id": "T1498",
+   "technique": "Network Denial of Service"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "742 connections from one source (threshold 300 in 60 s).",
+   "observations": [
+    {
+     "key": "connections",
+     "label": "Connections",
+     "observed": 742,
+     "threshold": 300,
+     "unit": "connections"
+    },
+    {
+     "key": "rate_per_s",
+     "label": "Rate",
+     "observed": 12.37,
+     "threshold": 5.0,
+     "unit": "per s"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 60,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: low",
+     "points": 25
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "d611e3ff-20a9-444a-938e-b8efd64c1ee4",
+    "4203e4ff-3e3e-4330-9ea6-c1b849526923",
+    "d3abcbd2-811a-44af-b6ea-8357615bb44e",
+    "69a0bc1f-c75e-4dab-b46e-bb086b4c2281",
+    "443e6140-d588-4b8d-8b17-0582c0ec85b1",
+    "e0b96d20-8b08-4d09-89e5-1a112bd69d2c",
+    "3ad6914d-1ed9-4468-b29b-7af1837a13be",
+    "870e9ad3-047f-4709-b4a9-0a60faefdbe0",
+    "830b30d2-8804-4038-8671-d2229a92733a",
+    "b4191e11-1cce-4096-a208-b1b4b3902a48",
+    "ab46968a-321d-4091-b05a-ebc3f42b7928",
+    "d63f5b95-fbf1-4025-bd05-5ac058b110e0",
+    "59f7e3f4-8444-4800-aa27-30ece3698d5b",
+    "da547b3a-121f-47dc-b018-33547a04f2bf",
+    "bc7d5b8a-f1b7-4dc5-9f8e-592fe3ef7a5c",
+    "0c2b20a0-63cc-4855-b1a7-65bbd67568b6",
+    "922df5db-38e4-4640-b8db-cf80c9d00d46",
+    "b1a310ad-5824-4994-85b0-3e4d768b3d72",
+    "6d3a300f-7976-4387-8680-09cedb4c5bf7",
+    "f8eaaf98-f364-4287-905b-98b305294000",
+    "6ac1d9f0-ede4-431a-aacb-895338686901",
+    "0d80fdee-45ef-4b83-876d-8bf226e267e8",
+    "ee2abb06-9d16-47d8-ac02-aa1d12ed1792",
+    "1e3c8508-255d-4a7b-acbe-d87c42cd450a",
+    "5e23ae9d-f5cd-4a05-badb-e861e134e6b2",
+    "35a98938-38e2-43e6-9bc6-1831591718ee",
+    "4cd6a8d7-cf18-47cf-ae22-3344b98a26ef",
+    "5dcfa2ad-29b8-4297-a0d3-66d1df111d39",
+    "8e3ee6ea-b003-449d-888d-dc5f5328cc45",
+    "721c37b2-d84e-487d-ba2c-930b1a2f7378",
+    "99c4c3bb-1fd7-4e5f-ab35-b357f5067bf5",
+    "3bd26c31-71ae-4343-a6b9-ed2e6d895ba7",
+    "c77af95a-8b11-4186-a129-e5840be7c358",
+    "daf58c53-6c80-418e-be23-e0fcc5af549d",
+    "e2b4fdf2-428e-4240-9633-4338b94ef735",
+    "c5b7bc4c-77ea-4e1e-913e-c7544e8c7023",
+    "69362f95-c07d-4e35-a375-ab1464f3830e",
+    "0874cc42-acd1-4122-84eb-43dd5227d679",
+    "f703e1cc-1da7-424b-9d21-c645681e7288",
+    "0a7f9168-2380-4177-80e6-8582197a648f",
+    "0394ef06-2617-4e55-afba-792b52448ccf",
+    "5db698c8-7658-4a44-8989-f6574dcbec36",
+    "e8d1c6cb-434e-46d5-96dd-e27c2d1a7149",
+    "037c5f65-21e9-4d3b-b7b1-14c9f83c69bf",
+    "00cf2313-ab18-4e33-b973-65dc7aada719",
+    "537b2f99-075f-4b37-88bf-7d4c5bb2bed2",
+    "6ed4e955-9e9a-42df-9729-eecd2ec16bc8",
+    "445435f5-a2a6-4312-906c-e7a59c470683",
+    "ef071336-8c24-4e2a-86c8-4aaec1eaf602",
+    "9b0b2194-90ba-4cb9-abdb-b72a2a4d35b5"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.connection_rate:identify-process",
+    "title": "Identify the process opening the connections",
+    "rationale": "Worm-like spreading and misconfigured software both look like this.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.connection_rate:rate-limit-source",
+    "title": "Rate-limit or isolate the source",
+    "rationale": "Contains spreading; may interrupt service.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "98f5a066-375e-4fca-8479-831b0b1de2aa",
+  "rule_id": "ares.port_scan.vertical",
+  "module": "ares",
+  "title": "Vertical port scan of 10.20.0.26 from 198.51.100.103",
+  "description": "198.51.100.103 probed 742 distinct ports on 10.20.0.26 within 900 s.",
+  "severity": "medium",
+  "risk_score": 60,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "198.51.100.103",
+  "dst_ip": "10.20.0.26",
+  "dst_port": null,
+  "first_seen": "2026-01-05T08:56:41.784Z",
+  "last_seen": "2026-01-05T08:56:49.850Z",
+  "created_at": "2026-12-29T09:43:39.867Z",
+  "event_count": 742,
+  "detection_latency_ms": 0.013,
+  "mitre": {
+   "tactic": "Discovery",
+   "technique_id": "T1046",
+   "technique": "Network Service Discovery"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "742 distinct ports probed on one host (threshold 15 in 900 s).",
+   "observations": [
+    {
+     "key": "distinct_ports",
+     "label": "Distinct destination ports",
+     "observed": 742,
+     "threshold": 15,
+     "unit": "ports"
+    },
+    {
+     "key": "probe_connections",
+     "label": "Probe-like connections in window",
+     "observed": 742,
+     "threshold": null,
+     "unit": "connections"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 900,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "d611e3ff-20a9-444a-938e-b8efd64c1ee4",
+    "4203e4ff-3e3e-4330-9ea6-c1b849526923",
+    "d3abcbd2-811a-44af-b6ea-8357615bb44e",
+    "69a0bc1f-c75e-4dab-b46e-bb086b4c2281",
+    "443e6140-d588-4b8d-8b17-0582c0ec85b1",
+    "e0b96d20-8b08-4d09-89e5-1a112bd69d2c",
+    "3ad6914d-1ed9-4468-b29b-7af1837a13be",
+    "870e9ad3-047f-4709-b4a9-0a60faefdbe0",
+    "830b30d2-8804-4038-8671-d2229a92733a",
+    "b4191e11-1cce-4096-a208-b1b4b3902a48",
+    "ab46968a-321d-4091-b05a-ebc3f42b7928",
+    "d63f5b95-fbf1-4025-bd05-5ac058b110e0",
+    "59f7e3f4-8444-4800-aa27-30ece3698d5b",
+    "da547b3a-121f-47dc-b018-33547a04f2bf",
+    "bc7d5b8a-f1b7-4dc5-9f8e-592fe3ef7a5c",
+    "0c2b20a0-63cc-4855-b1a7-65bbd67568b6",
+    "922df5db-38e4-4640-b8db-cf80c9d00d46",
+    "b1a310ad-5824-4994-85b0-3e4d768b3d72",
+    "6d3a300f-7976-4387-8680-09cedb4c5bf7",
+    "f8eaaf98-f364-4287-905b-98b305294000",
+    "6ac1d9f0-ede4-431a-aacb-895338686901",
+    "0d80fdee-45ef-4b83-876d-8bf226e267e8",
+    "ee2abb06-9d16-47d8-ac02-aa1d12ed1792",
+    "1e3c8508-255d-4a7b-acbe-d87c42cd450a",
+    "5e23ae9d-f5cd-4a05-badb-e861e134e6b2",
+    "35a98938-38e2-43e6-9bc6-1831591718ee",
+    "4cd6a8d7-cf18-47cf-ae22-3344b98a26ef",
+    "5dcfa2ad-29b8-4297-a0d3-66d1df111d39",
+    "8e3ee6ea-b003-449d-888d-dc5f5328cc45",
+    "721c37b2-d84e-487d-ba2c-930b1a2f7378",
+    "99c4c3bb-1fd7-4e5f-ab35-b357f5067bf5",
+    "3bd26c31-71ae-4343-a6b9-ed2e6d895ba7",
+    "c77af95a-8b11-4186-a129-e5840be7c358",
+    "daf58c53-6c80-418e-be23-e0fcc5af549d",
+    "e2b4fdf2-428e-4240-9633-4338b94ef735",
+    "c5b7bc4c-77ea-4e1e-913e-c7544e8c7023",
+    "69362f95-c07d-4e35-a375-ab1464f3830e",
+    "0874cc42-acd1-4122-84eb-43dd5227d679",
+    "f703e1cc-1da7-424b-9d21-c645681e7288",
+    "0a7f9168-2380-4177-80e6-8582197a648f",
+    "0394ef06-2617-4e55-afba-792b52448ccf",
+    "5db698c8-7658-4a44-8989-f6574dcbec36",
+    "e8d1c6cb-434e-46d5-96dd-e27c2d1a7149",
+    "037c5f65-21e9-4d3b-b7b1-14c9f83c69bf",
+    "00cf2313-ab18-4e33-b973-65dc7aada719",
+    "537b2f99-075f-4b37-88bf-7d4c5bb2bed2",
+    "6ed4e955-9e9a-42df-9729-eecd2ec16bc8",
+    "445435f5-a2a6-4312-906c-e7a59c470683",
+    "ef071336-8c24-4e2a-86c8-4aaec1eaf602",
+    "9b0b2194-90ba-4cb9-abdb-b72a2a4d35b5"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.port_scan.vertical:verify-exposure",
+    "title": "Check which probed services are exposed",
+    "rationale": "List open ports on the target and close anything that should not be reachable from the source's network.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.port_scan.vertical:block-source",
+    "title": "Block the scanning source at the perimeter",
+    "rationale": "Stops further reconnaissance; harmless unless the source is a legitimate scanner (then add it to the rule's allowlist).",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "a7a0f6cf-7e6b-4a5a-b322-b840c372c194",
+  "rule_id": "ares.data_exfiltration",
+  "module": "ares",
+  "title": "Large upload from 10.20.1.38 to 203.0.113.166",
+  "description": "10.20.1.38 sent 1280.0 MB to external host 203.0.113.166 within 1800 s and received 3.7 MB.",
+  "severity": "high",
+  "risk_score": 65,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "10.20.1.38",
+  "dst_ip": "203.0.113.166",
+  "dst_port": 443,
+  "first_seen": "2026-01-05T09:00:27.105Z",
+  "last_seen": "2026-01-05T09:22:02.702Z",
+  "created_at": "2026-12-29T09:43:39.933Z",
+  "event_count": 32,
+  "detection_latency_ms": 0.013,
+  "mitre": {
+   "tactic": "Exfiltration",
+   "technique_id": "T1048",
+   "technique": "Exfiltration Over Alternative Protocol"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "1280.0 MB out to one external host (threshold 200 MB in 1800 s, ratio at least 10).",
+   "observations": [
+    {
+     "key": "bytes_out_mb",
+     "label": "Sent",
+     "observed": 1280.0,
+     "threshold": 200,
+     "unit": "MB"
+    },
+    {
+     "key": "out_in_ratio",
+     "label": "Sent / received",
+     "observed": 350.3,
+     "threshold": 10,
+     "unit": null
+    },
+    {
+     "key": "flows",
+     "label": "Flows in window",
+     "observed": 32,
+     "threshold": null,
+     "unit": "flows"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 1800,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 5x the threshold or more",
+     "points": 10
+    }
+   ],
+   "sample_flow_ids": [
+    "82bf14f9-e026-4997-a3a3-f0ec6bccaadf",
+    "d1577acd-8a6a-4033-8e06-bd5d62265089",
+    "940408b4-0286-4bed-b9fb-5dc6160a73b6",
+    "269ba4db-b4dd-46bb-b5c5-52b99e591d10",
+    "4d2d01d5-becb-4b1b-9954-44a950a116e3",
+    "2ea8b66c-8619-4d4e-8c11-734b73564727",
+    "5037a3e5-17d4-4e55-ab3f-507a690490f3",
+    "1c6501d5-8c65-4515-82cb-9aa5eb0567d4",
+    "d8485e3f-a851-4541-8277-2c565f8c3c54",
+    "800c00c9-2219-4e90-9972-56c0683ea972",
+    "20a5ac08-84b0-49f2-b66b-7f303a48f7d3",
+    "cc7aef60-d02a-4b9a-9779-be419c4ee20d",
+    "05c91e81-eb6a-4ca6-be3b-dcafd86a80b8",
+    "bf543992-7a28-4ffa-819f-5ef3bb7dfa35",
+    "b05a9537-d6c8-4c83-9783-601f2c578fbf",
+    "004e1c16-834f-462d-bb25-9e952e0cfaf1",
+    "7e92f152-7c21-4a0b-928a-7af0f1b43277",
+    "674d48ef-ac8d-4d9b-a9f9-9ca2b58e3049",
+    "1c08c056-a152-4817-b894-c5560c67a37c",
+    "414619bf-391f-4f00-8c4b-cc35ddcd68b8",
+    "340dee64-b2b2-44e4-a5d0-8fce8190f698",
+    "06d74211-eab5-43f7-9852-e2bc8571b15a",
+    "fca6e8bb-3691-42b0-8848-cd4e66f41272",
+    "25c67049-fdc2-4063-9aa4-039fe7ce9449",
+    "5ef3ed78-e98b-4322-99d6-394997ead397",
+    "a9a4d696-1fe5-4ad2-a39e-5e0ab944c6d0",
+    "3ed80c27-af39-4855-9987-c21a371fba7d",
+    "85fdfe67-016f-4541-af13-64f7a2c3b55d",
+    "0e1181cf-8fb6-44c5-80fd-7343d68dd976",
+    "c489aa9a-2ab7-4886-8bda-feaaf03ede69",
+    "32567d6c-4d87-420c-b9a9-83c79061ec69",
+    "bac5b357-06f1-4b16-9ec8-593287b41f2b"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.data_exfiltration:confirm-transfer",
+    "title": "Confirm whether the transfer is authorised",
+    "rationale": "Backups and cloud sync are common causes; if authorised, allowlist the destination.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.data_exfiltration:block-destination",
+    "title": "Block the destination",
+    "rationale": "Stops a possible exfiltration in progress.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "e26c15a0-9208-4646-871e-752f1756e380",
+  "rule_id": "ares.port_scan.vertical",
+  "module": "ares",
+  "title": "Vertical port scan of 10.20.0.25 from 203.0.113.156",
+  "description": "203.0.113.156 probed 19 distinct ports on 10.20.0.25 within 900 s.",
+  "severity": "medium",
+  "risk_score": 45,
+  "confidence": 0.623,
+  "status": "open",
+  "src_ip": "203.0.113.156",
+  "dst_ip": "10.20.0.25",
+  "dst_port": null,
+  "first_seen": "2026-01-05T09:00:38.117Z",
+  "last_seen": "2026-01-05T09:33:44.524Z",
+  "created_at": "2026-12-29T09:43:39.947Z",
+  "event_count": 40,
+  "detection_latency_ms": 0.071,
+  "mitre": {
+   "tactic": "Discovery",
+   "technique_id": "T1046",
+   "technique": "Network Service Discovery"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "19 distinct ports probed on one host (threshold 15 in 900 s).",
+   "observations": [
+    {
+     "key": "distinct_ports",
+     "label": "Distinct destination ports",
+     "observed": 19,
+     "threshold": 15,
+     "unit": "ports"
+    },
+    {
+     "key": "probe_connections",
+     "label": "Probe-like connections in window",
+     "observed": 19,
+     "threshold": null,
+     "unit": "connections"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 900,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "5d635acc-3363-42d3-97a6-fccb7148d900",
+    "26bd44fd-9c8d-4dc2-b9df-bb32fba6828d",
+    "21b69403-b1d9-4a52-a28c-c510e59241d2",
+    "ada17a68-33ed-433d-889b-c64a97ffa529",
+    "01911641-34b5-4e49-b23a-9cfc070c25c2",
+    "be855116-43b0-4e94-a4c7-8d720d1513e8",
+    "cd5c9be5-a9a3-4905-b5d2-20038cfc87fd",
+    "7992959b-06db-4806-8b78-ef28cd2232a6",
+    "53f024a7-01d5-47eb-a8a5-fd0b3f0bb420",
+    "845da2f1-6684-4bb2-a652-23a616ccdc45",
+    "8427a32a-7c41-4774-bdd0-37a98244124e",
+    "8faaae2c-5619-4266-924b-df325485fc98",
+    "ff1d455c-2530-46d4-a62e-16c7e73281a0",
+    "51866ed4-56a2-4c68-9535-9afa3a6961bb",
+    "1d2413f9-8be4-4572-88d8-787cd7e1e40c",
+    "a06e39de-5c25-476f-90bf-f87832d25ddc",
+    "00063848-c4d7-4f2a-a599-3b5b8a13d389",
+    "e59ac8ac-80b7-4ddc-8490-89de6210c553",
+    "f84a5bbc-61e4-4ac8-88e9-89047bf83184",
+    "55f988f2-25d9-44c2-b5ff-d3a52c8a5052",
+    "6f948e61-e6b1-4579-a0d1-8acc25ac7b75",
+    "fb0769b4-9782-4607-85c8-097130d37ebb",
+    "56a68f8c-12d2-4b31-a319-e41dfa01b00d",
+    "df17b411-7403-441f-a80e-cc54b10ccb01",
+    "c0691069-f813-4fde-a9c2-d61f2dcc3c4f",
+    "f04e9fed-f5b8-4530-88ca-a48d5d13957d",
+    "aa7d38a6-bb04-4e84-9f88-b8b3866d550d",
+    "3f87c4ee-9fba-4a58-9e17-00207fac8034",
+    "9672968d-1904-476b-9c2f-75952ae7df49",
+    "01280deb-1101-4335-90c6-016cc539658f",
+    "d01da359-b73d-4d93-ad1d-5d11786d62f1",
+    "5459c2c4-7b66-47dc-bc8c-cfb1603ae252",
+    "e2e48a98-44f5-4911-acea-2ca1aefd13e5",
+    "059bda9a-8185-4634-bd81-f81f836fe065",
+    "a623e04e-d260-4204-b291-271cc05f12ad",
+    "020f80ae-5fcf-49ef-b1e6-0069603d2598",
+    "fcb8f2f5-8d40-49ce-9d1b-c23efc6a1819",
+    "7f7b0934-033e-4c31-89d0-2845067201f6",
+    "edf86bc5-c940-4c9f-af78-225dc6462b3c",
+    "466f2646-74f9-4464-a111-2eafea157980"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.port_scan.vertical:verify-exposure",
+    "title": "Check which probed services are exposed",
+    "rationale": "List open ports on the target and close anything that should not be reachable from the source's network.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.port_scan.vertical:block-source",
+    "title": "Block the scanning source at the perimeter",
+    "rationale": "Stops further reconnaissance; harmless unless the source is a legitimate scanner (then add it to the rule's allowlist).",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "43d12a98-26dc-4b3e-96a3-9736bb87857d",
+  "rule_id": "ares.connection_rate",
+  "module": "ares",
+  "title": "High connection rate from 10.20.1.14",
+  "description": "10.20.1.14 opened 769 connections within 60 s.",
+  "severity": "low",
+  "risk_score": 30,
+  "confidence": 0.737,
+  "status": "open",
+  "src_ip": "10.20.1.14",
+  "dst_ip": null,
+  "dst_port": null,
+  "first_seen": "2026-01-05T09:01:59.838Z",
+  "last_seen": "2026-01-05T13:59:57.130Z",
+  "created_at": "2026-12-29T09:43:39.903Z",
+  "event_count": 1900,
+  "detection_latency_ms": 0.03,
+  "mitre": {
+   "tactic": "Impact",
+   "technique_id": "T1498",
+   "technique": "Network Denial of Service"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "769 connections from one source (threshold 300 in 60 s).",
+   "observations": [
+    {
+     "key": "connections",
+     "label": "Connections",
+     "observed": 769,
+     "threshold": 300,
+     "unit": "connections"
+    },
+    {
+     "key": "rate_per_s",
+     "label": "Rate",
+     "observed": 12.82,
+     "threshold": 5.0,
+     "unit": "per s"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 60,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: low",
+     "points": 25
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "50c3d9b0-12cf-47ed-ba09-833941ce210e",
+    "3c2b69af-0b0b-4f80-b634-3deed0621d58",
+    "9818e320-38a2-4ebd-a9f2-9cf4e562992b",
+    "110fa5a5-4b1c-4954-a5c3-7d14e323f9a4",
+    "ea6004f0-c7be-4647-9107-5bccb4f3432d",
+    "63a910ff-707d-4bac-ae49-337746757e2e",
+    "b2296489-e19d-4b3b-bd71-4c6287941d60",
+    "f259f955-7169-4f81-bd2c-2e0d56cf7fea",
+    "5b135a03-3624-4cdf-b7df-3755e7de3386",
+    "18cc3b29-8323-4d32-a662-6f3da5989f4b",
+    "bc10dde3-052a-430c-8e9a-8f029872bcb5",
+    "17954ace-d9bd-4fc2-b201-778a2c0fc862",
+    "1d6ca5e6-aeb9-473f-8680-7e03fa838cdf",
+    "cdf7f0d1-f3ec-426c-84b1-aa82fd11faf3",
+    "6f725f5f-4cb4-453d-8915-eb03a68b7c37",
+    "0b489748-27f1-4662-ab72-c1132d218d14",
+    "491b1048-27c4-473f-ad96-09d2df95b173",
+    "f022727c-740b-47c1-a35a-7da839a15b59",
+    "7cf3f9a7-2932-427a-b668-3c1d1d68bda4",
+    "afa65ce7-dd04-4135-a2ec-334d9a21d913",
+    "0a1fb9d9-8fa7-4980-b8fd-c8a1d78bc5f9",
+    "89a65c12-3546-428d-80d7-23e17083def4",
+    "f791980b-02bb-41e0-877c-233a941e3671",
+    "29abd613-cded-4f33-a470-e164416dc523",
+    "b85f5cea-c35b-4862-bce2-caa34ff354ce",
+    "30ed86ff-f434-49e6-a80d-8d94e4db57db",
+    "e20090ec-a1ec-4109-9519-e301178c26ca",
+    "95967f34-46ae-47c8-83b5-bd21c5f04578",
+    "4d30d9a5-4f13-4b8f-a75a-e9b8d47a8661",
+    "218dbdbc-5383-4233-8dfd-46d311ae7399",
+    "2f25c28d-4dce-48d7-9218-af72e802f725",
+    "0a836bf4-bf4f-455d-be6a-235f27c1df6b",
+    "261bb741-4f90-4627-8b80-ac32659de2ec",
+    "486f1144-59d3-4726-90b1-da9de1da2622",
+    "76bcb4f1-ccb6-4a1f-a6a0-701e279ae666",
+    "f2e0ecb9-f895-4c27-b5fa-eb8423832513",
+    "3eaafa5a-3834-45df-81ac-7ce7c651ea0c",
+    "46b896c1-f836-456b-a17c-882778971f29",
+    "015ffca9-9569-4feb-a907-b118fb829cfa",
+    "067ca5a2-161b-440b-aa63-7bd1efdf96dd",
+    "8b60efd8-416b-45f1-bfe5-89fc76cbe5b2",
+    "9f620081-301e-46b9-bb39-fc984b754bca",
+    "3f266e43-ba44-44ac-b1c1-3342a922a6d7",
+    "f1185b0d-ad46-4215-82bf-4f93e756258f",
+    "0326225e-10e0-4131-a203-2024f78145b6",
+    "297d5449-5286-43ce-a557-ea082c330377",
+    "b79b5d14-9b09-45e9-a5bd-d0668ba451dd",
+    "0061c940-98da-4c48-8ecf-e075a7512542",
+    "4207cf74-d1f0-47b5-be58-6fa231c19942",
+    "5e41c4f1-c769-44f2-851f-0a23e9aba157"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.connection_rate:identify-process",
+    "title": "Identify the process opening the connections",
+    "rationale": "Worm-like spreading and misconfigured software both look like this.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.connection_rate:rate-limit-source",
+    "title": "Rate-limit or isolate the source",
+    "rationale": "Contains spreading; may interrupt service.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "f5813e04-884d-434a-ae6e-78a3aa3b7181",
+  "rule_id": "ares.port_scan.horizontal",
+  "module": "ares",
+  "title": "Horizontal sweep of port 80/tcp from 10.20.1.14",
+  "description": "10.20.1.14 probed port 80/tcp on 341 hosts within 120 s.",
+  "severity": "medium",
+  "risk_score": 55,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "10.20.1.14",
+  "dst_ip": null,
+  "dst_port": 80,
+  "first_seen": "2026-01-05T09:01:59.838Z",
+  "last_seen": "2026-01-05T09:03:30.273Z",
+  "created_at": "2026-12-29T09:43:39.899Z",
+  "event_count": 1114,
+  "detection_latency_ms": 0.02,
+  "mitre": {
+   "tactic": "Discovery",
+   "technique_id": "T1046",
+   "technique": "Network Service Discovery"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "341 hosts probed on one port (threshold 20 in 120 s).",
+   "observations": [
+    {
+     "key": "distinct_hosts",
+     "label": "Distinct destination hosts",
+     "observed": 341,
+     "threshold": 20,
+     "unit": "hosts"
+    },
+    {
+     "key": "port",
+     "label": "Port",
+     "observed": "80/tcp",
+     "threshold": null,
+     "unit": null
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 120,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    }
+   ],
+   "sample_flow_ids": [
+    "9e5071a1-8646-4715-9714-29b0dd6913de",
+    "9b153f60-e0f4-430f-8fa8-5f0992f8cfb2",
+    "94105910-058a-4254-929d-23ab48dad9ae",
+    "8f4d9cb2-7a37-4390-bf28-4a47f6653216",
+    "2d5be4c0-dcd2-45c9-b754-8c3f90d2e736",
+    "8200caae-78cb-4f63-ab1d-723a4d6a3f08",
+    "97603c57-d18d-4448-bedf-b684da4f158d",
+    "f808ad98-482e-4fc8-a40c-eda11d7001a6",
+    "8a68e2a0-18f8-40c1-b9c6-1342783e97f8",
+    "b4ad680f-2347-42fc-b4b9-ec05551726fb",
+    "b3a7a748-1b62-4669-8d2d-184fd6dfb194",
+    "2b0f99bb-29af-40f3-bbc6-ebdba064f90f",
+    "3e70a868-22e5-45dc-8f47-b34bb43f690c",
+    "fdac6c95-adb4-495a-b1bc-888eb2e7a16b",
+    "dd24776e-63b5-47fc-996c-d20561098205",
+    "b52b99e8-717e-4d61-ad1b-c62b2a336099",
+    "12639846-b3f7-4cf2-87e9-1026c8c387e1",
+    "23243c7e-bd39-4a38-9482-6f22abf024f0",
+    "1b33b84f-dacd-4f01-9d22-aa20e8f9d8b6",
+    "ae220fad-df9e-4bff-b75f-47bf5cd07b54",
+    "f8036e89-7fa7-4745-8fa1-0034098b1a14",
+    "9cbcf8ea-11ea-4572-aef9-3f4584f0af67",
+    "4b47fe58-5d7e-48c5-9ceb-0274e4ae1706",
+    "60e6cc61-7e28-4ba2-ba2d-a84f15d0aab6",
+    "9e081627-7cee-4e8e-85b1-388b6b84b1e1",
+    "602ab144-8a03-4c07-8180-ae0f438bb72d",
+    "7d96dedc-6191-4456-acdb-1db763918b1f",
+    "c2561d4c-a94b-4458-a616-1120a354c9b1",
+    "eddf9c44-86be-4403-a449-2275ead7ec05",
+    "1bdacc54-0f62-446b-9dc9-64468c6f1aee",
+    "7d95d1fb-93ad-4960-abe2-14d9a84eba64",
+    "1360c4ff-4bef-446c-b447-ded8f84e7d62",
+    "b7316545-ba5d-4074-8a59-cff935dc70d5",
+    "97a906bf-896a-42d8-b512-e9ef00e1a51e",
+    "8d9049ae-50dd-4b12-9338-3f3fb53f8702",
+    "307f1ff5-7da6-4c09-9d09-9f83a425b07d",
+    "3184ae44-d731-46d7-a5bf-05623b9d9a68",
+    "ce2582e4-bac8-4380-9086-f7f5e0f470f0",
+    "581cc721-6031-4ad1-bae9-3d702daa73c6",
+    "dc91c576-53c4-4495-88f9-2f676cdf16a8",
+    "aa192793-987f-4d1f-bf90-08eb715a862b",
+    "1f8b51e0-2efc-49b6-8309-9bfabe3a9e88",
+    "3348bc64-e645-4bc7-9ce9-c5a102336e43",
+    "6de657d6-8d33-4e00-9420-4d676f150d06",
+    "396de9a5-c0e4-4207-814c-b4cde6294cc8",
+    "db402a36-1483-4b29-8ecc-314ddf62522f",
+    "affef831-1fc3-4d79-8782-157354522ceb",
+    "755d2456-68dd-4f9e-9962-58ae5af8743f",
+    "3955e9e8-a6de-498d-975e-6ca1234d4734",
+    "c43617c6-6db3-4363-a5f4-598283b2398b"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.port_scan.horizontal:check-source-host",
+    "title": "Examine the sweeping host",
+    "rationale": "An internal source sweeping a port is often compromised or running unauthorised tooling.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.port_scan.horizontal:isolate-source",
+    "title": "Isolate the source host from the network",
+    "rationale": "Contains lateral movement while it is examined; interrupts its user.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "5562aa69-e90c-4aa2-9970-6e3af0e26ad8",
+  "rule_id": "ares.brute_force.flow",
+  "module": "ares",
+  "title": "Repeated short sessions to 10.20.0.12:3389 from 198.51.100.134",
+  "description": "59 short completed sessions from 198.51.100.134 to 10.20.0.12 port 3389 within 120 s, a password-guessing pattern.",
+  "severity": "medium",
+  "risk_score": 50,
+  "confidence": 0.857,
+  "status": "open",
+  "src_ip": "198.51.100.134",
+  "dst_ip": "10.20.0.12",
+  "dst_port": 3389,
+  "first_seen": "2026-01-05T09:29:16.980Z",
+  "last_seen": "2026-01-05T09:37:31.998Z",
+  "created_at": "2026-12-29T09:43:39.956Z",
+  "event_count": 244,
+  "detection_latency_ms": 0.012,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "59 short sessions to a login service (threshold 15 in 120 s).",
+   "observations": [
+    {
+     "key": "sessions",
+     "label": "Short sessions",
+     "observed": 59,
+     "threshold": 15,
+     "unit": "sessions"
+    },
+    {
+     "key": "max_session_bytes",
+     "label": "Max bytes per session",
+     "observed": 20000,
+     "threshold": null,
+     "unit": "bytes"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 120,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "ea3a753c-cfaa-4c53-a5b0-dbf9ac684971",
+    "3f65d57e-7a83-4831-b0f9-2fec03c7b51a",
+    "da87c870-267d-404d-932f-b47f869f438c",
+    "bd3defac-6fde-4f46-adb0-8fda50d64b1e",
+    "e93d68ba-4415-4d59-a1d6-6b186c352d3d",
+    "f115f8b9-5f76-48e0-9288-65449654e39e",
+    "355cd925-0f72-47a7-ba20-743c0bcd4a24",
+    "b716fad8-b1eb-42bb-ac57-57496744a546",
+    "ede3bb33-f96f-4ce6-b6c6-9eb780ffb2cd",
+    "34a44454-a678-4db6-9eeb-6c02d06acd92",
+    "f06b1fd8-df73-48a6-b38f-9a82bfb4c0ab",
+    "f8d5fed6-2a45-459b-a773-9e35ee5ddd04",
+    "9a2585ec-b85d-4e8e-bfa6-40acf6c99b30",
+    "83c0d841-89c0-4242-a56b-b34e697f781a",
+    "19b8cb23-6d26-4832-8eed-f33f552a5a31",
+    "2065f14e-f0fc-4ad4-8c7b-bf6ada8073ab",
+    "ad679c65-9636-462a-9e7e-24b2610dfd1b",
+    "d7ab5282-53fb-4c53-aa3a-fa50a0b9cec3",
+    "3c016bfe-13d1-4483-9bef-d08e4b275b4e",
+    "596dc7d6-f158-45d3-ac99-dbc3e978b14f",
+    "11ed2445-bf27-4c0d-ab41-c7e52c8785b7",
+    "4998bc6d-959f-4f26-aac2-2035e69c851e",
+    "7ddca42b-e74e-4961-b332-326f5d06d528",
+    "5227c4b3-610a-4244-a633-db3f31359b4c",
+    "e7478182-4d2a-4791-a4d0-6b46ed5a904d",
+    "03024a04-4e22-4d9d-b12d-57cf5ef49b11",
+    "c679bf6d-6f19-4f1b-9ee5-624a948f804b",
+    "36df8410-d27f-473f-b8ec-3bd11ecb0f45",
+    "bbe6d9bc-7682-4ca5-bd3a-109c5ba9c440",
+    "700ce213-4f7b-4aae-a8a8-982823fca443",
+    "f5dd7b4e-77b2-4570-aef3-d4b1346537b6",
+    "5cc140ec-c03a-450d-8229-808a00e19ffd",
+    "9708af34-7057-454e-a867-9ff5516fdd34",
+    "afd7387d-ffc3-4ca5-9574-1cf53e4deea2",
+    "8cd6181b-53d4-4122-84f8-b96aeb6ce3ba",
+    "ea1a48a2-0935-4e8c-b77f-094265407c03",
+    "5d4c808c-48ed-4c38-8553-f1220fecddc2",
+    "82364e50-d622-4228-b029-f6307e2ade11",
+    "5db3151a-2e0c-4606-a032-264abd3012e1",
+    "6fda1579-eb82-4a9b-b19d-563a65d5ebbf",
+    "4a34ed9d-1db3-4f23-90c6-599eeee4f147",
+    "1baa23a7-4b92-48cd-bec8-44688a6ef6d1",
+    "faa6c62f-8053-4112-8a28-200f8ccb53b2",
+    "6a6ce407-cdcf-429e-8417-9ac121d82fd6",
+    "a2c1ea3c-6c4d-4fc4-890a-896901d00aaf",
+    "ceeb578f-0cdd-47bd-a96a-422fd2e4b4b3",
+    "14fb6e68-ee57-46a4-bb2c-d38f0e73cbff",
+    "09e3c106-d218-4cc5-bbba-85f38430acd8",
+    "1697db5c-7d89-4bda-91bb-226146689227",
+    "7fadda91-9db9-47c3-9dad-bb77a5184288"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.flow:check-service-logs",
+    "title": "Read the service's own logs",
+    "rationale": "Confirm whether the sessions were failed logins.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.flow:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the attempts.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "1acda897-cf12-4f0e-9f4b-e31d8b12fa2c",
+  "rule_id": "ares.brute_force.auth",
+  "module": "ares",
+  "title": "SSH brute force against 10.20.0.10 from 198.51.100.247",
+  "description": "179 failed ssh logins from 198.51.100.247 to 10.20.0.10 within 300 s, for 10 account name(s).",
+  "severity": "high",
+  "risk_score": 75,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "198.51.100.247",
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T09:29:42.947Z",
+  "last_seen": "2026-01-05T09:39:36.711Z",
+  "created_at": "2026-12-29T09:43:39.957Z",
+  "event_count": 355,
+  "detection_latency_ms": 0.033,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "179 failed logins from one source (threshold 10 in 300 s).",
+   "observations": [
+    {
+     "key": "failures",
+     "label": "Failed logins",
+     "observed": 179,
+     "threshold": 10,
+     "unit": "failures"
+    },
+    {
+     "key": "usernames",
+     "label": "Distinct usernames",
+     "observed": 10,
+     "threshold": null,
+     "unit": "accounts"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 300,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "05cbc4c8-e9dc-45ff-bbfc-93c154d3b7ec",
+    "3674ecac-d3a9-40e0-8be1-8124fac0cea4",
+    "93fa7fd2-cd72-48e2-b6ee-e69ddafb754c",
+    "e13610af-7f71-47e1-839a-eb606b738f35",
+    "c5887ac4-9b4d-424e-abc3-176e73863989",
+    "f33e45ce-35b2-4c5f-a7d6-ef5bdb75b9ff",
+    "964bf248-f279-4394-bc43-d2ee3c002aa5",
+    "b01ea54c-859f-4e46-862b-d87271bd3fde",
+    "3da3a351-fbd6-4fd4-bb38-1b06a4c8306f",
+    "9f35cc4b-f7aa-418c-aef1-c1a225258f3c",
+    "d3a0ba18-1aa4-496c-b685-de890d111916",
+    "1be860eb-d10f-483e-99fd-f0bb13b5f2c6",
+    "c1cb7bb6-f56b-4f18-bfa4-a9af69e136f0",
+    "1346d44c-a04b-46fd-8b47-a26c0c18d3b7",
+    "c883a95f-f0cb-4513-93da-697a6dfcda17",
+    "6c279f2a-d771-485b-9414-ada44042bfc1",
+    "3115d82c-a4a7-4ccb-81a2-66554c94a2f2",
+    "d0a4ebb5-585e-413d-a341-1de9d11650b4",
+    "f77aa03e-e166-4211-977e-5fe9d7ecd68b",
+    "fc724150-bb25-4cd2-be4b-16e8c1ca04ca",
+    "ccbd7cf2-9c13-4098-9d61-778b71c75678",
+    "d09d4c6e-5607-42fc-83d4-d3c7c8cdb938",
+    "c551da5f-0abe-4eb4-85a1-4f5286bc7e24",
+    "435399c4-3d6b-4933-bdb9-a89594a2885e",
+    "f7e272db-4faa-4b0f-a15d-fa875ad45c28",
+    "2ab2b65f-0b69-4520-a47f-a2917f934b6f",
+    "68d44d8d-2f96-41f1-a6d6-27540598b0d8",
+    "abfccc30-c8fc-41ec-8df4-760905dca835",
+    "83ed606a-7c02-4249-971c-3c3d664d02e2",
+    "9b975a5e-49dd-419e-8ca4-213c8fab591a",
+    "25f9d9fb-169e-4947-8dc4-44cb00875cdb",
+    "7e12b623-158d-47d9-bcf4-ab7d1311b93b",
+    "38aa0c59-d93d-4344-8178-1a0fd62d80ae",
+    "6419180f-5751-488c-9b6b-489f3e678a87",
+    "98ecf53a-7067-4f5c-b1d2-f17943ebc6c4",
+    "02c3d455-d113-4dae-a164-f2f584d16ac3",
+    "888c93f3-0f40-48da-acac-4e9c3a64c8fe",
+    "f67451b9-8274-49ce-b36e-465466b54e6d",
+    "284314a1-f43a-4b6a-b967-4e02e5e17a10",
+    "9c11f674-8b3a-4574-8471-0571adb2202f",
+    "86fbce60-84ce-4eab-b09c-448cc5c2f1a9",
+    "3616ef81-cdfa-46ec-bde1-54700e75c9ca",
+    "ad6cab17-0d17-412c-bfcb-980277c67c72",
+    "bdb46082-7cea-4581-8dda-de7fa8e8623b",
+    "9baed1e6-deda-454f-970c-a94d619a171e",
+    "26baf384-8691-4bfd-85f5-d70e76743c2e",
+    "3e30b43d-7700-4855-a675-61d7ef09ca1d",
+    "75e8b58c-d7d1-4ec4-bd86-9cf01be19ba6",
+    "cd13700b-e671-4818-839a-7d6fa2b0e77b",
+    "91917952-bc85-4c27-8fba-c3bc1c3ad764"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.auth:review-accounts",
+    "title": "Review the targeted accounts",
+    "rationale": "Check for lockouts and any successful login from the same source.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.auth:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the guessing; check it is not a shared NAT address first.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.auth:enforce-mfa",
+    "title": "Require MFA or keys on the service",
+    "rationale": "Makes password guessing ineffective.",
+    "disruptive": false
+   }
+  ]
+ },
+ {
+  "id": "92af6b57-13e9-46ee-9030-98db512317ab",
+  "rule_id": "ares.port_scan.horizontal",
+  "module": "ares",
+  "title": "Horizontal sweep of port 5985/tcp from 10.20.1.37",
+  "description": "10.20.1.37 probed port 5985/tcp on 140 hosts within 120 s.",
+  "severity": "medium",
+  "risk_score": 50,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "10.20.1.37",
+  "dst_ip": null,
+  "dst_port": 5985,
+  "first_seen": "2026-01-05T09:29:44.219Z",
+  "last_seen": "2026-01-05T09:32:36.522Z",
+  "created_at": "2026-12-29T09:43:39.957Z",
+  "event_count": 201,
+  "detection_latency_ms": 0.013,
+  "mitre": {
+   "tactic": "Discovery",
+   "technique_id": "T1046",
+   "technique": "Network Service Discovery"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "140 hosts probed on one port (threshold 20 in 120 s).",
+   "observations": [
+    {
+     "key": "distinct_hosts",
+     "label": "Distinct destination hosts",
+     "observed": 140,
+     "threshold": 20,
+     "unit": "hosts"
+    },
+    {
+     "key": "port",
+     "label": "Port",
+     "observed": "5985/tcp",
+     "threshold": null,
+     "unit": null
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 120,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 5x the threshold or more",
+     "points": 10
+    }
+   ],
+   "sample_flow_ids": [
+    "176eb454-98b1-4d49-8f2e-a721309faf3e",
+    "c35315a4-6d89-4a8c-bd18-3ae998ec0b07",
+    "8eb4d1f3-84b5-4a99-aaac-b77b3d2308aa",
+    "d7cc4cf0-0701-49e1-a1d4-63b3c03bfdac",
+    "8e30a38b-2fb4-4ddd-b108-096e315d724f",
+    "cb3777de-0c5f-4913-ae3d-42a1b239946f",
+    "db0bfbe5-8722-4135-8e64-5652a9a4cd0b",
+    "c7dc2b23-f63d-4194-adc1-1824c283fc76",
+    "4482d37e-d638-44cc-89a9-e3d30eb38d5d",
+    "76f519ae-6609-4b90-bdba-ea825599a406",
+    "f75460a2-06a6-4767-b815-908e3cc65bdb",
+    "a0cfb7aa-1d50-4bab-a835-b2ce0accf69c",
+    "a07673c9-8d24-437e-9201-0cd013a084f8",
+    "c13a08db-a45a-40eb-a346-88c45e6ba3e8",
+    "6e1f60fb-f0fd-4d3c-a272-11749973826d",
+    "80efb81d-a2e7-4c30-b038-8b811e427824",
+    "63d71999-4c5a-4921-8400-3fb4a90a3bd3",
+    "16737fe6-cc25-4f74-ac39-cbb42368919d",
+    "fe7342d4-431f-45fa-b146-90694d13f508",
+    "b0d4a1fb-2051-4b1f-9c29-2e49890cae19",
+    "557f8b38-7d4e-40cd-97fd-9070e39cc6c8",
+    "2c43a4c9-9e95-4a1c-97c1-8191d463ed0c",
+    "820ee22b-54bc-41b3-87d5-f51df5b5184c",
+    "5749911f-9b6c-4ef9-b0e5-58aa5be4375c",
+    "27d3a479-c6a7-43cf-874e-66d45e2ea4a8",
+    "753b1643-fba0-4275-ac3c-ac4527039ed9",
+    "1adcfc1f-3206-4039-801f-3cd59a79739d",
+    "15fcdce9-a6b9-4e8d-9d65-5f3d55984111",
+    "2cd4cfa8-02b1-4b0c-ae0c-25703cd7d0ec",
+    "18fc1bec-ff75-4c5c-b3cb-26b6669e9687",
+    "3d85c737-716d-4021-a074-e6609c6dcba8",
+    "ce601ba2-76da-44d5-a7f3-04f299061ba0",
+    "815a234e-2d56-44d8-b7ea-e95d25b394ad",
+    "8c80a006-9a38-4058-8095-2c713df23c57",
+    "740c071c-2779-42b3-9854-d3b01563f374",
+    "4e7e297a-4ade-4173-a995-4ddf670b8977",
+    "13651f08-ef4e-4315-ba85-ace4205e67b2",
+    "edca2e5c-c9ac-4b10-a6ee-279a0d5084ba",
+    "1de13b09-e4c8-4032-8e32-abf6cfeb23f2",
+    "a591bd24-a8b9-4ebb-947c-db3b1bef6367",
+    "abe5a65b-d22a-4ac4-a08c-e87cacc269a1",
+    "e6fef399-9fea-44f6-8df6-b5b55bb0f9b4",
+    "9ed821c9-a0db-4061-bea7-bec7159dd63d",
+    "4132c3e1-e94f-40cd-b22e-e88e75055fef",
+    "62f542fb-e7f5-444a-8e84-023d7155b813",
+    "9ece2ef7-c5fd-44cb-89ac-603aa34b3d82",
+    "e9101d6e-6374-4276-a731-0744209d849e",
+    "25041a24-e820-4243-a1c5-1b67c1b40a12",
+    "fed62e5e-059a-432a-b8fe-d81cc7f8c5dd",
+    "88b5ce84-4e50-4645-bb87-d95b9281e563"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.port_scan.horizontal:check-source-host",
+    "title": "Examine the sweeping host",
+    "rationale": "An internal source sweeping a port is often compromised or running unauthorised tooling.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.port_scan.horizontal:isolate-source",
+    "title": "Isolate the source host from the network",
+    "rationale": "Contains lateral movement while it is examined; interrupts its user.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "d77b346f-55ee-4333-a7f5-f3bb5cd577f7",
+  "rule_id": "ares.connection_rate",
+  "module": "ares",
+  "title": "High connection rate from 203.0.113.187",
+  "description": "203.0.113.187 opened 1178 connections within 60 s.",
+  "severity": "low",
+  "risk_score": 30,
+  "confidence": 0.856,
+  "status": "open",
+  "src_ip": "203.0.113.187",
+  "dst_ip": null,
+  "dst_port": null,
+  "first_seen": "2026-01-05T10:26:46.228Z",
+  "last_seen": "2026-01-05T10:27:17.494Z",
+  "created_at": "2026-12-29T09:43:40.012Z",
+  "event_count": 1178,
+  "detection_latency_ms": 0.038,
+  "mitre": {
+   "tactic": "Impact",
+   "technique_id": "T1498",
+   "technique": "Network Denial of Service"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "1178 connections from one source (threshold 300 in 60 s).",
+   "observations": [
+    {
+     "key": "connections",
+     "label": "Connections",
+     "observed": 1178,
+     "threshold": 300,
+     "unit": "connections"
+    },
+    {
+     "key": "rate_per_s",
+     "label": "Rate",
+     "observed": 19.63,
+     "threshold": 5.0,
+     "unit": "per s"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 60,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: low",
+     "points": 25
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "3b93da99-9192-449f-a722-4f151e82a0c6",
+    "001a989d-87fc-4a61-bb86-113c841a5806",
+    "303e4f94-c814-4a36-a5ba-5bba52779bf9",
+    "e9b82bcb-1397-40d0-917c-808b2a82bfa6",
+    "be82c28d-cfc8-4ac2-92d4-2f870145debb",
+    "c01c19be-0bcf-485b-957b-d8c4317007e4",
+    "17f615ec-0aa8-4332-951e-ad80079a2c06",
+    "a9f33d01-250a-418c-9c0e-99b47f21d48d",
+    "ea8866a2-a9f0-479e-9c52-cedc3910fbaf",
+    "0a21326e-bd8c-415e-aaac-e89fe8473cc8",
+    "fbecf55b-5f9e-4433-ab50-1f6261265824",
+    "fd99a105-0821-4d5b-b9ff-cb62127d31e9",
+    "86710803-65f5-4c2c-9501-c5fd20155c6a",
+    "b84ff862-ae54-4160-97f0-9268ddc89c0a",
+    "299425c0-3ba7-4f28-b535-545e4aad2080",
+    "8186a613-1063-45b2-935b-a14d8fb3e236",
+    "b9342d8b-b9a3-4853-948b-84971e730cb9",
+    "74d52306-3036-403f-8f83-b3c4b0f02cab",
+    "8772ebb9-936d-401c-9a76-5b3cfd46690a",
+    "6e741aad-1fdc-49c9-922f-2b967cae523c",
+    "a3588a8b-1eff-4c26-807c-6cac493d2d55",
+    "da877525-2aa7-4694-8816-0075e5242614",
+    "5b9edb55-dfb8-4150-8ac3-baeab1711692",
+    "9fe4560e-c455-43fd-84b3-569d31c50c67",
+    "5e704254-2bae-4b59-8f6f-96c3df03c736",
+    "89eeb59e-1773-4c55-96b8-b328ae914c6a",
+    "bf2a7b3e-8443-4e09-8737-d5384f2cbfdc",
+    "833f018a-c2e6-4611-965e-5769e8ea01bc",
+    "f28d9fce-6e35-479b-94c8-c52f3bc928bf",
+    "6503a77d-0f14-4654-8390-fd7e5cf87d7c",
+    "fd982ef2-b2f0-4122-b43e-e2f2baf6d1f6",
+    "8a58dcd4-7459-4c12-a4dc-aacb148e9f90",
+    "058afea5-240e-44b0-80a2-6809efdf0a29",
+    "c13bcc3f-7f81-4f1e-bcaa-d9cee4123ebc",
+    "55f1603d-4b21-42d3-85ae-5a03cef4088a",
+    "68efccf6-321a-4205-b9c4-e4e8cba12500",
+    "b1d5aa45-ec71-4c54-a614-2e7a62f88e30",
+    "2184b0ca-9d8e-4a20-a678-917db4d78d27",
+    "5585aa90-c7d4-4830-a089-b8defff6c960",
+    "45b1be36-93e8-431d-ba9b-3ca15a10cf0c",
+    "d8140655-3fba-4136-bc37-121054778a07",
+    "4b1c7dd0-f60e-4b84-8d90-9b82b30858d4",
+    "a50985b3-485d-4481-933d-a343c8a7fa58",
+    "8ff9efc4-1684-444e-8d94-b0f4cbce2875",
+    "0c1e2911-df65-4cbe-8664-f2c3e3775373",
+    "1399a0a9-0245-44af-ada7-54ab60552d47",
+    "31c50e1d-5787-4bc7-a6c2-6efa1b48186a",
+    "e5a4d6f7-778e-4d59-83b5-0a62dec32ac0",
+    "ef248e0a-8d8f-4592-92ab-a676674e5ade",
+    "3144977c-a177-493b-b15e-968a7e17be4e"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.connection_rate:identify-process",
+    "title": "Identify the process opening the connections",
+    "rationale": "Worm-like spreading and misconfigured software both look like this.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.connection_rate:rate-limit-source",
+    "title": "Rate-limit or isolate the source",
+    "rationale": "Contains spreading; may interrupt service.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "818773ee-dbf5-468d-b56a-36fa1419bea8",
+  "rule_id": "ares.port_scan.vertical",
+  "module": "ares",
+  "title": "Vertical port scan of 10.20.0.10 from 203.0.113.187",
+  "description": "203.0.113.187 probed 1178 distinct ports on 10.20.0.10 within 900 s.",
+  "severity": "medium",
+  "risk_score": 60,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "203.0.113.187",
+  "dst_ip": "10.20.0.10",
+  "dst_port": null,
+  "first_seen": "2026-01-05T10:26:46.228Z",
+  "last_seen": "2026-01-05T10:27:17.494Z",
+  "created_at": "2026-12-29T09:43:40.006Z",
+  "event_count": 1178,
+  "detection_latency_ms": 0.011,
+  "mitre": {
+   "tactic": "Discovery",
+   "technique_id": "T1046",
+   "technique": "Network Service Discovery"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "1178 distinct ports probed on one host (threshold 15 in 900 s).",
+   "observations": [
+    {
+     "key": "distinct_ports",
+     "label": "Distinct destination ports",
+     "observed": 1178,
+     "threshold": 15,
+     "unit": "ports"
+    },
+    {
+     "key": "probe_connections",
+     "label": "Probe-like connections in window",
+     "observed": 1178,
+     "threshold": null,
+     "unit": "connections"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 900,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "3b93da99-9192-449f-a722-4f151e82a0c6",
+    "001a989d-87fc-4a61-bb86-113c841a5806",
+    "303e4f94-c814-4a36-a5ba-5bba52779bf9",
+    "e9b82bcb-1397-40d0-917c-808b2a82bfa6",
+    "be82c28d-cfc8-4ac2-92d4-2f870145debb",
+    "c01c19be-0bcf-485b-957b-d8c4317007e4",
+    "17f615ec-0aa8-4332-951e-ad80079a2c06",
+    "a9f33d01-250a-418c-9c0e-99b47f21d48d",
+    "ea8866a2-a9f0-479e-9c52-cedc3910fbaf",
+    "0a21326e-bd8c-415e-aaac-e89fe8473cc8",
+    "fbecf55b-5f9e-4433-ab50-1f6261265824",
+    "fd99a105-0821-4d5b-b9ff-cb62127d31e9",
+    "86710803-65f5-4c2c-9501-c5fd20155c6a",
+    "b84ff862-ae54-4160-97f0-9268ddc89c0a",
+    "299425c0-3ba7-4f28-b535-545e4aad2080",
+    "8186a613-1063-45b2-935b-a14d8fb3e236",
+    "b9342d8b-b9a3-4853-948b-84971e730cb9",
+    "74d52306-3036-403f-8f83-b3c4b0f02cab",
+    "8772ebb9-936d-401c-9a76-5b3cfd46690a",
+    "6e741aad-1fdc-49c9-922f-2b967cae523c",
+    "a3588a8b-1eff-4c26-807c-6cac493d2d55",
+    "da877525-2aa7-4694-8816-0075e5242614",
+    "5b9edb55-dfb8-4150-8ac3-baeab1711692",
+    "9fe4560e-c455-43fd-84b3-569d31c50c67",
+    "5e704254-2bae-4b59-8f6f-96c3df03c736",
+    "89eeb59e-1773-4c55-96b8-b328ae914c6a",
+    "bf2a7b3e-8443-4e09-8737-d5384f2cbfdc",
+    "833f018a-c2e6-4611-965e-5769e8ea01bc",
+    "f28d9fce-6e35-479b-94c8-c52f3bc928bf",
+    "6503a77d-0f14-4654-8390-fd7e5cf87d7c",
+    "fd982ef2-b2f0-4122-b43e-e2f2baf6d1f6",
+    "8a58dcd4-7459-4c12-a4dc-aacb148e9f90",
+    "058afea5-240e-44b0-80a2-6809efdf0a29",
+    "c13bcc3f-7f81-4f1e-bcaa-d9cee4123ebc",
+    "55f1603d-4b21-42d3-85ae-5a03cef4088a",
+    "68efccf6-321a-4205-b9c4-e4e8cba12500",
+    "b1d5aa45-ec71-4c54-a614-2e7a62f88e30",
+    "2184b0ca-9d8e-4a20-a678-917db4d78d27",
+    "5585aa90-c7d4-4830-a089-b8defff6c960",
+    "45b1be36-93e8-431d-ba9b-3ca15a10cf0c",
+    "d8140655-3fba-4136-bc37-121054778a07",
+    "4b1c7dd0-f60e-4b84-8d90-9b82b30858d4",
+    "a50985b3-485d-4481-933d-a343c8a7fa58",
+    "8ff9efc4-1684-444e-8d94-b0f4cbce2875",
+    "0c1e2911-df65-4cbe-8664-f2c3e3775373",
+    "1399a0a9-0245-44af-ada7-54ab60552d47",
+    "31c50e1d-5787-4bc7-a6c2-6efa1b48186a",
+    "e5a4d6f7-778e-4d59-83b5-0a62dec32ac0",
+    "ef248e0a-8d8f-4592-92ab-a676674e5ade",
+    "3144977c-a177-493b-b15e-968a7e17be4e"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.port_scan.vertical:verify-exposure",
+    "title": "Check which probed services are exposed",
+    "rationale": "List open ports on the target and close anything that should not be reachable from the source's network.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.port_scan.vertical:block-source",
+    "title": "Block the scanning source at the perimeter",
+    "rationale": "Stops further reconnaissance; harmless unless the source is a legitimate scanner (then add it to the rule's allowlist).",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "6b3ac66b-296f-409f-bcd9-86dd5ffcc61e",
+  "rule_id": "ares.connection_rate",
+  "module": "ares",
+  "title": "High connection rate from 10.20.1.12",
+  "description": "10.20.1.12 opened 1801 connections within 60 s.",
+  "severity": "low",
+  "risk_score": 35,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "10.20.1.12",
+  "dst_ip": null,
+  "dst_port": null,
+  "first_seen": "2026-01-05T10:35:25.472Z",
+  "last_seen": "2026-01-05T13:59:48.956Z",
+  "created_at": "2026-12-29T09:43:40.085Z",
+  "event_count": 2311,
+  "detection_latency_ms": 0.031,
+  "mitre": {
+   "tactic": "Impact",
+   "technique_id": "T1498",
+   "technique": "Network Denial of Service"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "1801 connections from one source (threshold 300 in 60 s).",
+   "observations": [
+    {
+     "key": "connections",
+     "label": "Connections",
+     "observed": 1801,
+     "threshold": 300,
+     "unit": "connections"
+    },
+    {
+     "key": "rate_per_s",
+     "label": "Rate",
+     "observed": 30.02,
+     "threshold": 5.0,
+     "unit": "per s"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 60,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: low",
+     "points": 25
+    },
+    {
+     "label": "Observed at 5x the threshold or more",
+     "points": 10
+    }
+   ],
+   "sample_flow_ids": [
+    "a2fab779-c4d5-4a97-b20e-1464b9f5214d",
+    "0b30cb65-100a-4001-96f8-1a4385114cd1",
+    "7a80c66e-7953-47cc-957e-360d9a744962",
+    "fe138746-bfca-452d-b6ca-3230d95c065f",
+    "410b99c9-902f-4c5e-bb03-218a9566fa18",
+    "3ab777c6-8cb3-4221-acbe-fa8696c37ea5",
+    "daf70882-4995-4d99-87e1-2605b92d9926",
+    "7e8a78aa-4c9f-469a-820c-f0b89b96ba2a",
+    "079ea3cd-f479-4557-adc6-205f56c75f7e",
+    "c8219d38-11e5-4e20-9ed3-3105a0a86ba2",
+    "81344838-757f-497f-8283-19ceb5ca7a50",
+    "35d324e9-5444-4d03-8fb3-197365d791d5",
+    "5c52bc09-40de-4a3a-b42d-a9c75e70f4ba",
+    "a2468dab-df4a-4e46-a118-ddd5194c9fa7",
+    "7c9edc6b-b344-4e62-ac76-820b81eda1ef",
+    "bda6d21a-2e28-4952-81dd-92ac43c3bfd0",
+    "72722eff-d42b-46b3-be12-aa1d3fc9393f",
+    "1ff3b8f0-3c8a-41cc-b906-1f6486fb0345",
+    "8a35cc5c-f40e-4b74-ac08-02aa27c560b9",
+    "b1bd7468-7758-4bc1-92e9-74c2c559278a",
+    "a0855bcb-e922-4352-b5f4-b925f45f1a20",
+    "f080515d-664f-4a08-aff8-98c0763b138e",
+    "e38cdcfe-fe28-4e50-96b8-6c3f5534a079",
+    "488b1179-ce27-4a8c-9249-33d8856b013a",
+    "39fbe038-a1e7-4134-9a94-56ef014af799",
+    "12271474-7dec-46b5-b51b-733b28f7f37a",
+    "b6489102-1a32-4fe2-981a-cbcd41055e4e",
+    "2defeca3-6db1-4adb-a18d-8da5a7d35516",
+    "374b3ef6-e010-44e0-aa7c-72a5f97cd5df",
+    "840d6c05-c131-499e-935d-43a7e3c266ee",
+    "ba856a52-8e91-4aa0-8a79-e8fc3d54e408",
+    "62a54e31-873a-4bc0-8ed4-49aeddebd396",
+    "18c40cef-1486-4e6a-8606-a53a4990ec01",
+    "586c51c2-47ad-4ba8-be1e-44495ade3ee9",
+    "d4d55112-66c3-4c76-810a-30f095e854a7",
+    "b5024d79-7fef-498f-89fe-37840a8b9467",
+    "397a7335-f3a4-4c57-b7c5-40b07d325d17",
+    "0577bf4b-a808-4ef5-b555-9667aa3e0bda",
+    "275c1b72-94d7-4d0b-9b4d-bb7a261069b5",
+    "68bbe29d-6653-48c8-9588-e679991f4234",
+    "40bd7569-51a9-441f-afe6-b1a642f9e320",
+    "430de96c-38e0-43da-9db7-594967a51506",
+    "6f8dc5f6-ffe7-4f29-84bc-2651f9986376",
+    "2a8f2884-09a4-4080-8a63-a8b10418a42e",
+    "d9b8bc82-8be5-4785-865d-71df642eeffc",
+    "c77c3468-9bc0-49f6-8e87-2b514d60737f",
+    "3d00bb8c-da67-4c21-a7f2-b3683f020c96",
+    "df55b205-e6a2-4e32-8d49-ae86eac736a5",
+    "cabfd517-344d-483c-b250-28bbc847cf2f",
+    "b7175ea9-17ea-45a6-a5f0-ba605cb412b7"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.connection_rate:identify-process",
+    "title": "Identify the process opening the connections",
+    "rationale": "Worm-like spreading and misconfigured software both look like this.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.connection_rate:rate-limit-source",
+    "title": "Rate-limit or isolate the source",
+    "rationale": "Contains spreading; may interrupt service.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "f3b0e42a-4280-4d8f-8b2b-7d7c0fb7e8eb",
+  "rule_id": "ares.port_scan.horizontal",
+  "module": "ares",
+  "title": "Horizontal sweep of port 8080/tcp from 10.20.1.12",
+  "description": "10.20.1.12 probed port 80/tcp on 509 hosts within 120 s.",
+  "severity": "medium",
+  "risk_score": 55,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "10.20.1.12",
+  "dst_ip": null,
+  "dst_port": 8080,
+  "first_seen": "2026-01-05T10:36:03.569Z",
+  "last_seen": "2026-01-05T10:36:41.718Z",
+  "created_at": "2026-12-29T09:43:40.081Z",
+  "event_count": 1761,
+  "detection_latency_ms": 0.014,
+  "mitre": {
+   "tactic": "Discovery",
+   "technique_id": "T1046",
+   "technique": "Network Service Discovery"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "509 hosts probed on one port (threshold 20 in 120 s).",
+   "observations": [
+    {
+     "key": "distinct_hosts",
+     "label": "Distinct destination hosts",
+     "observed": 509,
+     "threshold": 20,
+     "unit": "hosts"
+    },
+    {
+     "key": "port",
+     "label": "Port",
+     "observed": "80/tcp",
+     "threshold": null,
+     "unit": null
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 120,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    }
+   ],
+   "sample_flow_ids": [
+    "5b513c4b-539d-4cf9-a25a-052c9fa733fe",
+    "cad7ce75-2bfe-45c9-b000-14b4b959ef6c",
+    "fb03321d-8391-4c0a-bbf9-96abf5771136",
+    "f0c80648-c975-4923-9f27-e6a99774afcd",
+    "d2c5020f-a44c-47d9-9528-6bb05ee308f4",
+    "8a1a587e-8958-41c7-90ac-6310013c99a9",
+    "62c356dc-baa1-4a63-bd21-66461f2da70a",
+    "32b87021-b858-47e2-982b-0a09837574c1",
+    "91760d4d-6ee1-4c37-872c-83f60eef5888",
+    "c0b5bb2d-0b98-4ff1-bc4a-74618b7bd404",
+    "8d0cb770-7c6e-4907-a3be-4a80d4bbdc61",
+    "14aad6cc-17e9-45e9-a1dd-d3c8589e0e87",
+    "2192ddf5-c452-4342-adeb-f4efaa47737b",
+    "027b97ed-a692-4a41-95cf-023efc902508",
+    "b47a0d34-e4a4-4a15-b416-6a5c7065288b",
+    "929712fb-8d7f-4952-8a9e-4756bc503451",
+    "af070e64-a7e8-4df8-b76b-a99b5bea99fb",
+    "3ebb19d5-a2ad-4984-a4c5-a35ee168799c",
+    "556cc998-a097-4feb-9e32-32fd7d5472a3",
+    "c555340f-1c6e-4c9f-bc25-04f0275f9ae5",
+    "6d0418a7-b6fb-45b7-8f54-f0866a22c360",
+    "378e4f75-4356-41af-ba07-affd89c90f7c",
+    "8b770263-5eaf-4ff0-bbed-392d64c43213",
+    "c4d33f97-368b-4f36-8486-4abcf29fe392",
+    "4c8b739f-67d9-401a-8bed-63a69d297290",
+    "937981eb-dcda-4aa6-a950-9e63bed8bde0",
+    "570decc2-bd72-4715-8db5-fb445e22c50d",
+    "db87fa43-9ac9-43e5-9ec0-844d8c50d1d8",
+    "0cce7ea2-09d1-4660-811d-ebdfb0c24660",
+    "a804d74b-1b8a-4d6c-9c4e-4feb312c5da7",
+    "74559b13-61dd-4206-8c53-332e5f5c3f8b",
+    "e6dc9a27-a162-4e79-a3f6-31582480e655",
+    "c303754a-0584-46fb-a2ff-03860603fe45",
+    "8d713ac9-9e38-49db-94a2-ce962d036434",
+    "c9813991-74da-40f1-8889-20316635b7ea",
+    "5c1cfab6-fe48-484f-9dbe-b8b2c4672181",
+    "9cf317bf-67b3-4beb-81ea-c14443fd0272",
+    "2c2d70a2-160b-418b-9bb6-92380d83d85c",
+    "a3cc6e95-ac1f-4197-9f63-c5034922541b",
+    "d9b37cfb-7b3f-4f27-a0eb-1d52b61601b6",
+    "6768c325-f527-4bb5-9925-ecab7890a64a",
+    "e2a64145-2d00-4f63-9a2f-6f5172829823",
+    "289bfa61-6467-47e8-871e-bd4486eb3b37",
+    "499a1d1f-6edb-4bcf-b934-59121b454088",
+    "cf96ab40-40a9-468d-9c1f-80e3edd69056",
+    "99fe0c06-b186-4cd9-879e-6df19c4525fe",
+    "c82330ae-5e88-47c7-92f1-f8e16d11a703",
+    "3b3ecb80-ef89-4f55-a222-38b62a16b99c",
+    "2cd826b2-3958-4220-96c7-b3f95e4fe48f",
+    "f45da660-257f-42bb-84ad-eb1b60f67ea7"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.port_scan.horizontal:check-source-host",
+    "title": "Examine the sweeping host",
+    "rationale": "An internal source sweeping a port is often compromised or running unauthorised tooling.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.port_scan.horizontal:isolate-source",
+    "title": "Isolate the source host from the network",
+    "rationale": "Contains lateral movement while it is examined; interrupts its user.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "fe99e6fa-455f-4840-955b-304bc643b63d",
+  "rule_id": "ares.brute_force.auth",
+  "module": "ares",
+  "title": "Distributed SSH brute force against 10.20.0.10",
+  "description": "90 failed ssh logins from 30 sources against 10.20.0.10 within 1800 s.",
+  "severity": "high",
+  "risk_score": 65,
+  "confidence": 0.775,
+  "status": "open",
+  "src_ip": null,
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T10:42:19.482Z",
+  "last_seen": "2026-01-05T11:14:34.521Z",
+  "created_at": "2026-12-29T09:43:40.188Z",
+  "event_count": 130,
+  "detection_latency_ms": 0.023,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "30 sources, 90 failures against one target (thresholds 10 sources and 30 failures in 1800 s).",
+   "observations": [
+    {
+     "key": "sources",
+     "label": "Distinct sources",
+     "observed": 30,
+     "threshold": 10,
+     "unit": "sources"
+    },
+    {
+     "key": "failures",
+     "label": "Failed logins",
+     "observed": 90,
+     "threshold": 30,
+     "unit": "failures"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 1800,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    },
+    {
+     "label": "30 attacking sources",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "848d62e6-66fe-49ef-8273-4627f5e197ca",
+    "56cad768-58d4-4568-ade1-80226d4f49ee",
+    "4a9789e6-648b-4fe5-96b8-b3882bf553e2",
+    "d1eb87a1-acbf-4f77-933d-97a8cfd07ac6",
+    "1c60a7b3-9932-4696-98e7-f993d13f677f",
+    "20b5b6db-233a-4d45-b0b9-5bf89f4f6374",
+    "c2b25858-c578-4115-b185-2ca31867c537",
+    "5681bc72-a1af-4c70-9680-8a6a3acd209d",
+    "4d9da0d2-264e-44f5-85b6-754a9f5e5ce0",
+    "9552065d-e6b0-40a9-b647-7012b1e36ba4",
+    "baa7339b-a814-43f1-b753-2697f994886a",
+    "6fde7061-96aa-49ee-8a6d-75cb966c0a53",
+    "eba6990f-238e-48a5-8362-5897a4da5f48",
+    "732429b6-6395-45a8-907e-6b736941e2d4",
+    "37d391ed-1d38-437c-82e3-7c495b2391d7",
+    "6b3d2624-feae-457c-9f09-f69dc91c515f",
+    "fb0891b9-ae89-46de-a2b2-e3d3497169b9",
+    "69d4e7ce-618f-4c80-87c4-4f9d89e978b6",
+    "eba63525-4aec-4e9a-8a70-708e6092ee5e",
+    "4495d713-607e-4e49-bed9-35ea6c05f6b3",
+    "ea5fe699-d6b7-4ccd-beae-ec9965123e61",
+    "8f953a13-54c1-4d5c-99a9-e148f713b622",
+    "dd22aa7d-d9f8-464e-91af-b67bd4f37455",
+    "9e573d8a-76c7-42b1-bc16-b588abf16ff2",
+    "dd12c040-13db-4091-b55c-5649c34132c3",
+    "4ee2ef45-efe2-4151-b95f-96c7bac7995a",
+    "7ab8a3fb-103d-4661-a6f6-7a2f997bbfc5",
+    "c29892b1-0464-4de3-9c43-3dbfed7abfc8",
+    "41aab911-a5b8-4e0f-ab1d-4c0a05f72d72",
+    "8a54c2c6-4b2a-4839-977d-a3e81ee36e69",
+    "fdac268d-caf0-4c56-8a0a-1b62b16e42bd",
+    "41dc8900-43aa-4177-a3ce-5078d4349291",
+    "d3975c57-35dd-47d1-85b2-a18371b18b4b",
+    "126a857c-23c6-49ab-a75f-5e2eda3fc9d9",
+    "f3d0d4c7-46da-4ee2-8331-14ad5c46c323",
+    "43b9e334-115c-4f69-8b63-d3201851efb6",
+    "c2d0ebe8-cd64-4923-96e5-72b870793b65",
+    "6336ef96-5ace-4338-a146-03a518a77ab6",
+    "09833ea2-32d5-47c5-823a-37c0c1550f29",
+    "330da919-9c33-4e54-bb30-d4bca597c50b",
+    "93403866-6db3-4617-8b10-be301fb80691",
+    "a74390a3-55b9-44b9-a25f-5f5eb5f05e6f",
+    "77d3fd3a-aaa6-41ff-980a-79dcb601a58e",
+    "6bd01ed1-1706-415a-9e44-4395fa946aa4",
+    "2cf5ff68-4aa5-4d6c-b2cd-b2757c8659aa",
+    "66d082da-22b5-47ca-b045-f76d617ee5be",
+    "43b96d60-eb50-45b0-b948-8c23efa5e363",
+    "f2489569-7175-4f89-a303-05ad7ac322b1",
+    "748c7dcb-fa7d-49d6-9911-ddb14d171dec",
+    "cb6845c9-3e4a-43d3-b70e-b84e44fc7452"
+   ],
+   "sources": [
+    "203.0.113.204",
+    "192.0.2.144",
+    "192.0.2.157",
+    "192.0.2.177",
+    "192.0.2.179",
+    "192.0.2.196",
+    "192.0.2.221",
+    "192.0.2.24",
+    "192.0.2.247",
+    "192.0.2.253",
+    "192.0.2.31",
+    "192.0.2.36",
+    "192.0.2.43",
+    "192.0.2.57",
+    "192.0.2.60",
+    "192.0.2.61",
+    "192.0.2.69",
+    "192.0.2.70",
+    "192.0.2.89",
+    "192.0.2.111",
+    "192.0.2.131",
+    "192.0.2.147",
+    "192.0.2.222",
+    "192.0.2.35",
+    "192.0.2.66",
+    "192.0.2.76",
+    "192.0.2.78",
+    "192.0.2.176",
+    "192.0.2.2",
+    "192.0.2.73"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.auth:review-accounts",
+    "title": "Review the targeted accounts",
+    "rationale": "Check for lockouts and any successful login from the same source.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.auth:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the guessing; check it is not a shared NAT address first.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.auth:enforce-mfa",
+    "title": "Require MFA or keys on the service",
+    "rationale": "Makes password guessing ineffective.",
+    "disruptive": false
+   }
+  ]
+ },
+ {
+  "id": "3192c3d2-f017-4a8e-b554-78088a37e9a5",
+  "rule_id": "ares.port_scan.vertical",
+  "module": "ares",
+  "title": "Vertical port scan of 10.20.0.14 from 198.51.100.187",
+  "description": "198.51.100.187 probed 27 distinct ports on 10.20.0.14 within 900 s.",
+  "severity": "medium",
+  "risk_score": 45,
+  "confidence": 0.67,
+  "status": "open",
+  "src_ip": "198.51.100.187",
+  "dst_ip": "10.20.0.14",
+  "dst_port": null,
+  "first_seen": "2026-01-05T10:48:11.427Z",
+  "last_seen": "2026-01-05T11:32:07.729Z",
+  "created_at": "2026-12-29T09:43:40.193Z",
+  "event_count": 76,
+  "detection_latency_ms": 0.011,
+  "mitre": {
+   "tactic": "Discovery",
+   "technique_id": "T1046",
+   "technique": "Network Service Discovery"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "27 distinct ports probed on one host (threshold 15 in 900 s).",
+   "observations": [
+    {
+     "key": "distinct_ports",
+     "label": "Distinct destination ports",
+     "observed": 27,
+     "threshold": 15,
+     "unit": "ports"
+    },
+    {
+     "key": "probe_connections",
+     "label": "Probe-like connections in window",
+     "observed": 27,
+     "threshold": null,
+     "unit": "connections"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 900,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "ca567b12-9f8f-44a6-b497-0888ae6efd20",
+    "ca39a786-64d0-47a7-a50a-318f9699c271",
+    "35f539c1-9387-4c1e-afab-4e9a5ca4b8ce",
+    "5e59242d-4140-4ce5-986e-8ae707e7b391",
+    "10472eed-d17b-4752-8bcc-a1de816a1bba",
+    "11ee0ee5-f5bd-4276-9393-2b365b90409a",
+    "549a05b3-a9ea-4dc3-bc22-f4f66f08bb27",
+    "51888e53-397c-40c2-9374-dc5bdf923297",
+    "cbb39f2b-a1ad-4ad4-82f1-757e0f198386",
+    "548a862a-317a-4aca-b110-56b04b59552a",
+    "d598d6f2-367b-4f3d-9f57-903b40f1ff67",
+    "867a4f9f-13be-42e1-a005-72f0fa87e394",
+    "10fd17ea-f857-462a-b9d7-a755f60eca71",
+    "190c0550-27a3-49ef-b40a-8fbff7eba6e9",
+    "8aa57f57-f966-467c-ba6f-b2f1241d233e",
+    "e67478ec-e0b4-44a5-83b1-0548251a4da5",
+    "7116a953-c371-4bfe-b773-d42c915be5c7",
+    "baed51ab-f98d-4bae-a5be-f75069672ce8",
+    "1d0ec756-21dd-45e6-a513-ff745dee6af0",
+    "11aaa035-5496-412e-bd2b-ba335416ec77",
+    "9d8fa81d-bc5c-41d5-bc37-8de8fbc03c94",
+    "bea084f2-244b-407a-8aba-933a0ec503f8",
+    "c03a0596-fcca-449e-b7a4-75e5f85d7e22",
+    "d7189bd2-fe7a-4f3a-8ef4-219bb3afcab6",
+    "2d43235e-f0fb-4db3-b3b4-abeef54738ba",
+    "9c78d03f-9317-4d7d-8ba8-8130036d7542",
+    "b1a5f767-e6ed-48f2-90e7-ce2d2e86baad",
+    "929e9711-6cf6-4a67-9ffe-efe355e9fda7",
+    "5dc14a4c-394e-4232-9698-531bb5432dce",
+    "0d056e5b-c743-46a9-bdc9-5321d4f3cf41",
+    "066fd29c-8961-4bb3-8e7b-c2a34a7da7e8",
+    "bd709936-8d34-47e8-8038-b99f670ac45e",
+    "f899f295-d0ba-44f2-9c35-1b0c9b57f7b1",
+    "a7341c3a-8c9c-4a1a-913e-e44f388f73fb",
+    "b1d46763-0135-4f5e-bc5f-6efbf13cf355",
+    "5c6fece2-ea98-497d-84b2-c9e8c1a7df1c",
+    "68a596c6-cd46-410e-abd6-caafc88d9189",
+    "5753b1b5-ded7-493f-a5d6-e9ea77533acd",
+    "a7418934-637e-47f6-b3db-c7d46c52fb98",
+    "ecbb31b9-b34a-4e0e-a64c-da8ab8762e50",
+    "11473ed1-2aca-4fd2-8ebf-c07f65ddb624",
+    "6e670633-eb78-4c0b-9fa1-257d8ed71dd2",
+    "f42c8b38-fe23-4ec8-a03b-5e719739b00c",
+    "1c9a6353-fe81-4e3c-ab94-40880130ba50",
+    "42b56e74-1a77-4f5a-95fd-f28430c51202",
+    "47efc248-c066-47e3-8e18-71181fd793b9",
+    "033910b4-d708-468e-9b8d-aa1a0153e8a4",
+    "51730991-4ee8-4955-8003-f0fc3eef3652",
+    "20493c33-7a72-4b3f-a0d7-a7bbf34bd449",
+    "4f2f4461-b2db-4db1-857f-9ea0287df65f"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.port_scan.vertical:verify-exposure",
+    "title": "Check which probed services are exposed",
+    "rationale": "List open ports on the target and close anything that should not be reachable from the source's network.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.port_scan.vertical:block-source",
+    "title": "Block the scanning source at the perimeter",
+    "rationale": "Stops further reconnaissance; harmless unless the source is a legitimate scanner (then add it to the rule's allowlist).",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "2c722ddd-a1fb-4956-a06e-c866ba3cb646",
+  "rule_id": "ares.brute_force.flow",
+  "module": "ares",
+  "title": "Repeated short sessions to 10.20.0.12:3389 from 198.51.100.244",
+  "description": "213 short completed sessions from 198.51.100.244 to 10.20.0.12 port 3389 within 120 s, a password-guessing pattern.",
+  "severity": "medium",
+  "risk_score": 60,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "198.51.100.244",
+  "dst_ip": "10.20.0.12",
+  "dst_port": 3389,
+  "first_seen": "2026-01-05T10:56:05.863Z",
+  "last_seen": "2026-01-05T10:58:51.504Z",
+  "created_at": "2026-12-29T09:43:40.191Z",
+  "event_count": 294,
+  "detection_latency_ms": 0.012,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "213 short sessions to a login service (threshold 15 in 120 s).",
+   "observations": [
+    {
+     "key": "sessions",
+     "label": "Short sessions",
+     "observed": 213,
+     "threshold": 15,
+     "unit": "sessions"
+    },
+    {
+     "key": "max_session_bytes",
+     "label": "Max bytes per session",
+     "observed": 20000,
+     "threshold": null,
+     "unit": "bytes"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 120,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "7b45df1d-7fb0-4f97-99ff-38550c295b5e",
+    "82699d12-5c5b-4d52-a6a0-a49919b6c7b9",
+    "7d74ca13-ce59-4a78-acdb-f629d95ba9be",
+    "98e741fb-2ef0-4386-9f2a-2c4bfd770572",
+    "ea020c61-1ebb-4104-86b8-cad98797b072",
+    "a8a33db1-1644-4f7f-8e93-73ed8b29efbe",
+    "e059528b-adf8-4223-bf73-3f6b0b6fd853",
+    "547459d0-1cee-4684-8189-e27266e3dcb8",
+    "6906f875-13bc-4559-839f-006d84b06739",
+    "e8ddc424-fbc6-4904-9993-f75b2cf42b4f",
+    "91449025-7056-4e5e-93a0-b45b9e46586d",
+    "22e3c337-58db-44ba-8e81-7022ebb1adb3",
+    "1a25f307-9aa1-4f4a-898e-c2097b05b26c",
+    "b40a5a46-ff1d-4786-91c6-acf9341adc52",
+    "6226ca11-5493-4fa5-91c1-634f70ab5b0a",
+    "bbe0a7ad-7ff1-40e6-bf96-aa01e7a24afd",
+    "0c509ff0-b676-43bd-84a9-f7d89706eb66",
+    "b65eeba7-a19c-4df5-8775-44fafcf10ba2",
+    "a8ee9b19-d148-4361-9517-d24b1d3432f6",
+    "53f43761-5746-4590-a52b-5ea2fdbc36f6",
+    "a1eca6a5-4a4b-42e8-bd89-fe261156a187",
+    "93457208-a3ae-4e2e-abe8-8478b817c13e",
+    "0e72ee08-24a3-49b4-9e7e-6bc4d967b4c3",
+    "ac30f94d-a4a2-4f2e-a5d0-7f234ccaf1e4",
+    "d3a6f907-74c0-4b8c-a4ba-c15a93abd17e",
+    "dccc70eb-1a9c-47a3-9f25-648c3da1c6b3",
+    "f0389196-e91a-49a6-8b5f-02de1f32a243",
+    "9ac7730b-2a24-4c33-8230-46b9e9497d2c",
+    "62821751-c371-4f60-bcdf-e72a5d72e542",
+    "04b3be0d-b4e3-436c-acb2-0f508607d6dc",
+    "0d7f0445-2097-4e80-a4c0-476d31c43861",
+    "b1b334b8-fdbd-4067-a443-09f0b9999dfd",
+    "fa88a6e0-987d-44be-ba20-49bfa36cd2ee",
+    "f0061646-8d33-4418-9505-f7022c8e5fe4",
+    "d40c7afc-1454-4f3e-a4a7-29d56bd5852f",
+    "19632050-9f37-4712-9a21-d0d039dd5536",
+    "6f2d386e-c267-4d3f-b484-092b1a8b7ae9",
+    "25943b23-efbc-4850-affd-6b96b045f030",
+    "9e33e7b2-043d-4c60-a912-3c3ff3b3bacc",
+    "2b36ecf3-435b-447d-bcfd-f6819d320ec7",
+    "0f8ac930-c31c-486e-8ebe-71e03209a390",
+    "97aab496-c5e4-4369-a809-3600cbdba7d5",
+    "7463b660-0945-4fc0-9578-9ac6def88f2d",
+    "4de47b32-ee40-4e12-9930-7d912340f3be",
+    "f35873d0-8ead-47b1-b6ed-56b530b1e8ac",
+    "78ff1214-12f8-481d-bd57-667f78f3c0fe",
+    "744b27ce-8eac-4ade-a624-12d318f7bd80",
+    "e0f13975-4dc7-46f5-a8be-7555c870c9b4",
+    "af65973c-c7c7-4a74-8ba7-d754895039c4",
+    "78d66a5f-4511-426c-baa4-20d0841ab4c0"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.flow:check-service-logs",
+    "title": "Read the service's own logs",
+    "rationale": "Confirm whether the sessions were failed logins.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.flow:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the attempts.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "6bcf4aa9-7471-49cb-8930-692ee5b1bdf1",
+  "rule_id": "ares.data_exfiltration",
+  "module": "ares",
+  "title": "Large upload from 10.20.0.30 to 203.0.113.200",
+  "description": "10.20.0.30 sent 5703.7 MB to external host 203.0.113.200 within 1800 s and received 1.1 MB.",
+  "severity": "high",
+  "risk_score": 70,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "10.20.0.30",
+  "dst_ip": "203.0.113.200",
+  "dst_port": 443,
+  "first_seen": "2026-01-05T11:00:41.271Z",
+  "last_seen": "2026-01-05T11:36:38.191Z",
+  "created_at": "2026-12-29T09:43:40.198Z",
+  "event_count": 27,
+  "detection_latency_ms": 0.012,
+  "mitre": {
+   "tactic": "Exfiltration",
+   "technique_id": "T1048",
+   "technique": "Exfiltration Over Alternative Protocol"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "5703.7 MB out to one external host (threshold 200 MB in 1800 s, ratio at least 10).",
+   "observations": [
+    {
+     "key": "bytes_out_mb",
+     "label": "Sent",
+     "observed": 5703.7,
+     "threshold": 200,
+     "unit": "MB"
+    },
+    {
+     "key": "out_in_ratio",
+     "label": "Sent / received",
+     "observed": 5185.2,
+     "threshold": 10,
+     "unit": null
+    },
+    {
+     "key": "flows",
+     "label": "Flows in window",
+     "observed": 22,
+     "threshold": null,
+     "unit": "flows"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 1800,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    }
+   ],
+   "sample_flow_ids": [
+    "80b65177-9f18-4e35-84ed-f70dd9997333",
+    "cdb3eddf-2d76-4a71-a284-f5427616c59e",
+    "6c5dd4c3-fbb0-438f-b7cd-7f595d23e0d9",
+    "f8111cee-8da3-4aa5-958b-563db7664da9",
+    "0406f254-d224-47ad-8da6-8423958241df",
+    "7d687d9c-9da5-4b6e-9fc7-87fdaad2d362",
+    "c5411632-a51e-46a6-a173-749e4f0f731f",
+    "20d2a1b4-566c-4534-8709-7a4d718b801a",
+    "d13e6e3d-3fde-4568-9f8d-2fe6666eb2da",
+    "5a76f22f-9872-49b3-9654-616a558915a8",
+    "ed5fbaf7-0060-40c8-9a4b-0ce73d6988c1",
+    "4ae78d17-0ee3-493b-a623-b861186db7da",
+    "2eeafd14-111f-4345-ae9c-02743ab3d0ef",
+    "b84bfcc4-d102-4510-bbcf-704177348e3a",
+    "78fa34ae-a4e4-400f-9710-98973c8fbca1",
+    "d314c416-84ad-4de5-82df-09768d5634af",
+    "9fde307d-b3c5-4e8e-b3af-df8cd8df8dbf",
+    "dda406d9-9c06-413e-9f69-ac14e6413298",
+    "477bba98-b7ec-40d5-bb56-4e406e24ffd6",
+    "321a75ac-e922-4828-b394-c98d34116c85",
+    "b1dad7c7-7ac3-4db8-9f98-3b3ab367f92a",
+    "c46ea3ea-1635-49cb-a1c2-c497f04c5470",
+    "1d264a5d-85b4-4a35-aade-abcf081135d5",
+    "79ab600b-a678-4665-8273-7a4283a2a05f",
+    "053cffff-549e-495f-a6d9-7622780da02e",
+    "7d3c113b-f34a-4744-8cdf-5760dd8c4baf",
+    "9e2244c6-61ac-4e1b-a558-9a495b5d9b0a"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.data_exfiltration:confirm-transfer",
+    "title": "Confirm whether the transfer is authorised",
+    "rationale": "Backups and cloud sync are common causes; if authorised, allowlist the destination.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.data_exfiltration:block-destination",
+    "title": "Block the destination",
+    "rationale": "Stops a possible exfiltration in progress.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "70dbe1d9-02ed-4cc2-b80b-e2a8c1f4c5c8",
+  "rule_id": "ares.brute_force.auth",
+  "module": "ares",
+  "title": "SSH brute force against 10.20.0.10 from 203.0.113.204",
+  "description": "43 failed ssh logins from 203.0.113.204 to 10.20.0.10 within 300 s, for 1 account name(s).",
+  "severity": "high",
+  "risk_score": 65,
+  "confidence": 0.889,
+  "status": "open",
+  "src_ip": "203.0.113.204",
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T11:08:51.018Z",
+  "last_seen": "2026-01-05T11:13:05.049Z",
+  "created_at": "2026-12-29T09:43:40.201Z",
+  "event_count": 43,
+  "detection_latency_ms": 0.027,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "43 failed logins from one source (threshold 10 in 300 s).",
+   "observations": [
+    {
+     "key": "failures",
+     "label": "Failed logins",
+     "observed": 43,
+     "threshold": 10,
+     "unit": "failures"
+    },
+    {
+     "key": "usernames",
+     "label": "Distinct usernames",
+     "observed": 1,
+     "threshold": null,
+     "unit": "accounts"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 300,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "99b79012-143d-43f6-92e0-1ec00caaf0f2",
+    "371c6d27-2dcc-4dd3-816a-c8062d7b0f09",
+    "0c6e6ebb-c2c0-4f3c-b70c-c662918e6f71",
+    "fada05a3-86e5-4483-a8af-77a06ddc04ec",
+    "d58fd44b-cbd5-4645-8b3f-74b096fea909",
+    "a30713e1-7e48-4dc2-a4fd-ae989ba875de",
+    "b10f26ee-c94c-4988-b295-59ba5802afd0",
+    "283e2cea-c7d4-4c7b-8ae7-86385902cddb",
+    "3f996b85-aa34-4e0a-999b-43d56d4cb803",
+    "848d62e6-66fe-49ef-8273-4627f5e197ca",
+    "4a9789e6-648b-4fe5-96b8-b3882bf553e2",
+    "d1eb87a1-acbf-4f77-933d-97a8cfd07ac6",
+    "1c60a7b3-9932-4696-98e7-f993d13f677f",
+    "20b5b6db-233a-4d45-b0b9-5bf89f4f6374",
+    "c2b25858-c578-4115-b185-2ca31867c537",
+    "4d9da0d2-264e-44f5-85b6-754a9f5e5ce0",
+    "9552065d-e6b0-40a9-b647-7012b1e36ba4",
+    "baa7339b-a814-43f1-b753-2697f994886a",
+    "eba6990f-238e-48a5-8362-5897a4da5f48",
+    "732429b6-6395-45a8-907e-6b736941e2d4",
+    "37d391ed-1d38-437c-82e3-7c495b2391d7",
+    "fb0891b9-ae89-46de-a2b2-e3d3497169b9",
+    "69d4e7ce-618f-4c80-87c4-4f9d89e978b6",
+    "ea5fe699-d6b7-4ccd-beae-ec9965123e61",
+    "8f953a13-54c1-4d5c-99a9-e148f713b622",
+    "dd22aa7d-d9f8-464e-91af-b67bd4f37455",
+    "4ee2ef45-efe2-4151-b95f-96c7bac7995a",
+    "7ab8a3fb-103d-4661-a6f6-7a2f997bbfc5",
+    "41aab911-a5b8-4e0f-ab1d-4c0a05f72d72",
+    "8a54c2c6-4b2a-4839-977d-a3e81ee36e69",
+    "fdac268d-caf0-4c56-8a0a-1b62b16e42bd",
+    "41dc8900-43aa-4177-a3ce-5078d4349291",
+    "d3975c57-35dd-47d1-85b2-a18371b18b4b",
+    "126a857c-23c6-49ab-a75f-5e2eda3fc9d9",
+    "f3d0d4c7-46da-4ee2-8331-14ad5c46c323",
+    "43b9e334-115c-4f69-8b63-d3201851efb6",
+    "c2d0ebe8-cd64-4923-96e5-72b870793b65",
+    "6336ef96-5ace-4338-a146-03a518a77ab6",
+    "330da919-9c33-4e54-bb30-d4bca597c50b",
+    "93403866-6db3-4617-8b10-be301fb80691",
+    "a74390a3-55b9-44b9-a25f-5f5eb5f05e6f",
+    "6bd01ed1-1706-415a-9e44-4395fa946aa4",
+    "2cf5ff68-4aa5-4d6c-b2cd-b2757c8659aa"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.auth:review-accounts",
+    "title": "Review the targeted accounts",
+    "rationale": "Check for lockouts and any successful login from the same source.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.auth:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the guessing; check it is not a shared NAT address first.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.auth:enforce-mfa",
+    "title": "Require MFA or keys on the service",
+    "rationale": "Makes password guessing ineffective.",
+    "disruptive": false
+   }
+  ]
+ },
+ {
+  "id": "b890d53a-6cd6-47f2-af49-78372b474de2",
+  "rule_id": "ares.brute_force.auth",
+  "module": "ares",
+  "title": "Distributed SSH brute force against 10.20.0.10",
+  "description": "43 failed ssh logins from 13 sources against 10.20.0.10 within 1800 s.",
+  "severity": "high",
+  "risk_score": 55,
+  "confidence": 0.626,
+  "status": "open",
+  "src_ip": null,
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T11:10:21.743Z",
+  "last_seen": "2026-01-05T11:49:07.440Z",
+  "created_at": "2026-12-29T09:43:40.219Z",
+  "event_count": 127,
+  "detection_latency_ms": 0.037,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "13 sources, 43 failures against one target (thresholds 10 sources and 30 failures in 1800 s).",
+   "observations": [
+    {
+     "key": "sources",
+     "label": "Distinct sources",
+     "observed": 13,
+     "threshold": 10,
+     "unit": "sources"
+    },
+    {
+     "key": "failures",
+     "label": "Failed logins",
+     "observed": 43,
+     "threshold": 30,
+     "unit": "failures"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 1800,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "4b2ff76b-6d2f-4c97-8203-f3046d4f1658",
+    "4e0575e7-beab-442e-9722-49484f55b22f",
+    "217111a4-5a89-40ac-b29f-87215207d42f",
+    "3e26af6e-cddb-47c3-bcaa-c59d3456125b",
+    "60f4614d-9257-4026-9ad8-35519e5ce4c4",
+    "a606f525-658b-449a-a3e5-8de77885ce91",
+    "2becf69a-a8b6-4776-8daa-d331deca7f60",
+    "069c493b-eea3-479c-9ac1-08a8447ed63b",
+    "11cc4d7c-5d6d-426b-a405-a5d36cc70796",
+    "4c88372f-8ab1-49f8-bc6a-d17c12f7ecc2",
+    "d8d2a30d-c263-4b11-9365-2edba74832ae",
+    "4b69610b-17ff-4024-aaa6-d577151c087d",
+    "b8278c98-ea5a-4d52-8574-8bf8342c5683",
+    "340962da-7e48-427c-be79-9350c83f640b",
+    "95436895-2e14-41de-964f-c1b18ad83c75",
+    "61ca0396-bd9f-4b7c-96eb-d805c129283b",
+    "e96c1a47-a09f-4f3b-8096-d0faeab492d8",
+    "fc0cbd85-79ec-401e-bdc4-48970cc3bf52",
+    "539d88ec-143d-4cb2-850c-23e5ddfc3de1",
+    "bbad22ae-1a54-4a80-a12b-c6ad73a53b95",
+    "8a288cd2-e00f-4f60-9587-5e2e3111cfe2",
+    "4c0393fa-c766-43e8-831b-5261a6daf21c",
+    "94917b5c-e3ad-4ebe-ab6b-50d3363a07b6",
+    "fa855842-396a-4c45-8cd5-61cbe54cff95",
+    "0ea243af-075b-4d73-9380-ae29d40aefa1",
+    "296e471d-4fa1-4c51-a01c-f1936f977628",
+    "b666a38a-3b0d-4442-83c2-18725ef81780",
+    "9dfddd7e-0cb1-4f17-8614-e3f72217115d",
+    "daf4bf15-5b2a-4f51-a971-b083c5bb9532",
+    "fa7003d9-e939-45e2-aa08-fe608fd202ba",
+    "04e05990-c406-434a-b881-69fb6fac279f",
+    "9db78c59-f719-490c-bf12-3c9ee403eb18",
+    "daa24b56-ab87-4df9-a5dd-6e0cb2e2ae65",
+    "c0af7d5e-9858-4f44-bd96-714e91f3c506",
+    "f4e0e235-6ad8-4b8e-9223-70613b2fea84",
+    "634a4fb3-8bc1-4372-be85-92e39e1435ea",
+    "cd982e15-4f51-44e3-ad4e-1fffe6761250",
+    "93669201-9391-4946-b3f3-2bf1d12e9d27",
+    "a4778819-f399-4e47-ab58-1c697d41f751",
+    "8e279fef-4697-41f9-ad81-24a3021013ac",
+    "a6a2716c-3aab-4ef4-9e5c-d3134f81a4fe",
+    "1425a16d-7318-47ae-82f0-ebcdc80c7b33",
+    "fea863bf-bb75-4f94-bd3b-3d730d7d780a",
+    "c87a248e-6954-464c-a0ef-bc91c65e5fae",
+    "562844ce-3408-419f-aac5-a28100d91d59",
+    "fd7f1b66-e34a-490f-a6fa-e156fca4620b",
+    "649435b4-8778-4300-87b5-d7474bbb930f",
+    "2d1e4dff-fbcf-4bac-85ad-3caebe9efbd9",
+    "a4f167aa-b30f-4b69-845d-1e258658816b",
+    "b49c658d-d718-4ddb-82d0-2b06dc853b5d"
+   ],
+   "sources": [
+    "203.0.113.204",
+    "192.0.2.176",
+    "192.0.2.2",
+    "192.0.2.73",
+    "192.0.2.111",
+    "192.0.2.131",
+    "192.0.2.147",
+    "192.0.2.222",
+    "192.0.2.35",
+    "192.0.2.66",
+    "192.0.2.76",
+    "192.0.2.78",
+    "203.0.113.230"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.auth:review-accounts",
+    "title": "Review the targeted accounts",
+    "rationale": "Check for lockouts and any successful login from the same source.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.auth:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the guessing; check it is not a shared NAT address first.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.auth:enforce-mfa",
+    "title": "Require MFA or keys on the service",
+    "rationale": "Makes password guessing ineffective.",
+    "disruptive": false
+   }
+  ]
+ },
+ {
+  "id": "c14a8f3d-5827-4673-b518-da877196a568",
+  "rule_id": "ares.brute_force.success",
+  "module": "ares",
+  "title": "Successful SSH login to 10.20.0.10 after brute force from 203.0.113.204",
+  "description": "203.0.113.204 logged in to 10.20.0.10 as alice 18 s after crossing the brute-force threshold. The account may be compromised.",
+  "severity": "critical",
+  "risk_score": 80,
+  "confidence": 0.9,
+  "status": "open",
+  "src_ip": "203.0.113.204",
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T11:13:23.324Z",
+  "last_seen": "2026-01-05T11:13:23.324Z",
+  "created_at": "2026-12-29T09:43:40.204Z",
+  "event_count": 1,
+  "detection_latency_ms": 0.013,
+  "mitre": {
+   "tactic": "Initial Access",
+   "technique_id": "T1078",
+   "technique": "Valid Accounts"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "A login succeeded from a source that had just crossed the brute-force threshold.",
+   "observations": [
+    {
+     "key": "failures_before",
+     "label": "Failures from this source in the window",
+     "observed": 43,
+     "threshold": 10,
+     "unit": "failures"
+    },
+    {
+     "key": "seconds_after_threshold",
+     "label": "Time since the threshold was crossed",
+     "observed": 18.3,
+     "threshold": 3600,
+     "unit": "s"
+    },
+    {
+     "key": "username",
+     "label": "Account",
+     "observed": "alice",
+     "threshold": null,
+     "unit": null
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: critical",
+     "points": 70
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "880c3d4e-4b1d-46b7-adc4-874b8cf65954"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.success:reset-credentials",
+    "title": "Reset the account's password and sessions",
+    "rationale": "The login followed a brute force and may be the attacker's.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.success:review-session",
+    "title": "Review what the session did",
+    "rationale": "Check commands, file access and new connections from the target after the login.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.success:isolate-target",
+    "title": "Isolate the target host",
+    "rationale": "Contains a possible intrusion; interrupts its service.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "8f705baf-b7f2-4a9b-b713-e67477f5924d",
+  "rule_id": "ares.suspicious_port",
+  "module": "ares",
+  "title": "Connection to suspicious port 31337 on 198.51.100.136 from 10.20.1.14",
+  "description": "10.20.1.14 has an established connection to 198.51.100.136 on port 31337, a port associated with backdoors or botnet command channels.",
+  "severity": "high",
+  "risk_score": 60,
+  "confidence": 0.84,
+  "status": "open",
+  "src_ip": "10.20.1.14",
+  "dst_ip": "198.51.100.136",
+  "dst_port": 31337,
+  "first_seen": "2026-01-05T11:17:54.869Z",
+  "last_seen": "2026-01-05T11:34:38.675Z",
+  "created_at": "2026-12-29T09:43:40.207Z",
+  "event_count": 15,
+  "detection_latency_ms": 0.25,
+  "mitre": {
+   "tactic": "Command and Control",
+   "technique_id": "T1571",
+   "technique": "Non-Standard Port"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "Established connection to port 31337.",
+   "observations": [
+    {
+     "key": "port",
+     "label": "Destination port",
+     "observed": 31337,
+     "threshold": null,
+     "unit": null
+    },
+    {
+     "key": "connections",
+     "label": "Connections in the last 10 minutes",
+     "observed": 9,
+     "threshold": 1,
+     "unit": "connections"
+    },
+    {
+     "key": "bytes_in",
+     "label": "Bytes received",
+     "observed": 256,
+     "threshold": null,
+     "unit": "bytes"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "5b89bf6c-5834-496c-9045-854159ccb01e",
+    "547cd734-ddbf-424b-98f5-c5a35296a890",
+    "004eabc4-0411-4a9f-89b8-37807c17bd47",
+    "855d702b-e31b-4a5b-9200-a49103609eb9",
+    "e10821c3-ac8a-4bb7-a79d-8a08a249845f",
+    "6dbb0c56-778e-49b8-97c2-36ad18f765e1",
+    "eb92a988-ab77-47dc-8d47-567ce2fc3a29",
+    "0d0f0846-6d7a-4769-89b8-683b5216b82b",
+    "7dd7d8d7-9803-4365-8d0b-f68cb61d4a4d",
+    "9dabc4c0-2bfd-4b83-a64a-54ea24e917b4",
+    "b860db7e-2879-46c4-9174-819cd2b756f0",
+    "6ef73971-e4d9-4da4-a2b6-a06c3d97495b",
+    "48037f95-4132-4448-b6c5-252a32c55302",
+    "3dd9ddcb-ace9-4845-97a0-16b84ddfccde",
+    "8634063f-d6c0-4b22-8797-ba07f35494b8"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.suspicious_port:inspect-host",
+    "title": "Inspect the source host for a backdoor or bot",
+    "rationale": "Look for unknown processes holding the connection.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.suspicious_port:block-destination",
+    "title": "Block the destination address and port",
+    "rationale": "Cuts a possible command channel.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "adfd9fcd-5aae-48ea-8c16-7c46d81bc823",
+  "rule_id": "ares.port_scan.horizontal",
+  "module": "ares",
+  "title": "Horizontal sweep of port 3389/tcp from 10.20.1.30",
+  "description": "10.20.1.30 probed port 3389/tcp on 86 hosts within 120 s.",
+  "severity": "medium",
+  "risk_score": 45,
+  "confidence": 0.889,
+  "status": "open",
+  "src_ip": "10.20.1.30",
+  "dst_ip": null,
+  "dst_port": 3389,
+  "first_seen": "2026-01-05T11:30:48.614Z",
+  "last_seen": "2026-01-05T11:32:00.565Z",
+  "created_at": "2026-12-29T09:43:40.215Z",
+  "event_count": 86,
+  "detection_latency_ms": 0.012,
+  "mitre": {
+   "tactic": "Discovery",
+   "technique_id": "T1046",
+   "technique": "Network Service Discovery"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "86 hosts probed on one port (threshold 20 in 120 s).",
+   "observations": [
+    {
+     "key": "distinct_hosts",
+     "label": "Distinct destination hosts",
+     "observed": 86,
+     "threshold": 20,
+     "unit": "hosts"
+    },
+    {
+     "key": "port",
+     "label": "Port",
+     "observed": "3389/tcp",
+     "threshold": null,
+     "unit": null
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 120,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "657565f6-d608-44f4-93dc-fb007e90b369",
+    "79aa0f37-c56d-4b89-94e2-61be3bcf1b76",
+    "ae3f4841-08a5-4e81-8f70-4686181cb971",
+    "80a5dec7-5718-4344-b226-229116ca0b0e",
+    "e83e78d3-0838-4c2b-b8f0-e28db40144c2",
+    "fe895f51-ba63-40f6-8f9a-22f788601f13",
+    "f86fd188-3761-4fc7-aecc-757f4d62bb60",
+    "4d3bfa2d-bcf6-4a9c-a929-edd48c9d0863",
+    "c4327c7a-5918-49a2-b9a7-5df314f486c5",
+    "635ef8f8-5d1d-42e5-9752-62396a5dbfbb",
+    "c2dd7ac1-fa17-457f-b79f-b7e807f8c517",
+    "21251631-e4f9-4733-a6da-e1fa4a34347b",
+    "ce2e4021-a4a6-4786-9409-badad20a2a96",
+    "1b3c04a2-c402-4510-8a37-4ba2c63c102b",
+    "ce046630-543a-4cf5-9a59-655bba5f5891",
+    "d2a921bc-f0da-4457-ac9a-61874f773b39",
+    "cac7cc1e-8e7c-4316-8c0d-94dcda2c4f65",
+    "cddbe16a-d216-484c-8e1b-09ada431e6b1",
+    "4735a03f-7bb2-4b65-8413-9d6dd03038d3",
+    "5300d198-f23c-4bd8-818f-bd3b07a65dd6",
+    "b921a8df-a4fb-422f-a9c3-b23aeeb194ba",
+    "3eec9473-8dfa-46bd-b9ef-053f26d13c53",
+    "42bbdd21-f64b-42f4-9047-957a221c4340",
+    "6ed71cfd-6052-463c-a9f1-f4a1796da075",
+    "5f783d02-5048-4c45-aa4c-10ae79820487",
+    "7bf8abd9-9f76-4283-a2fa-10290f9004c1",
+    "de883f56-5b87-4aea-892c-fd2e4edd948d",
+    "dcc13754-4a55-4a62-a23f-8d91ff6492ba",
+    "81a73c7e-df4f-4b2b-bd54-744b447ab2ef",
+    "ad5dc8a9-025b-4b3b-907d-926b9d0fdf6c",
+    "52dabd9b-13e6-4198-b9bf-0221298b45f5",
+    "a81d3618-a3af-4cea-917a-3c22814db4ab",
+    "4a0a9c2e-73e6-4498-a0b6-ab9c648a079d",
+    "fda60396-1ec0-4248-8102-1b1b45c9440e",
+    "bb1c959e-d45c-42f9-b9e8-ed7e51cab1e4",
+    "67302ab6-4498-4b81-90bd-f4135eb0a164",
+    "40fa4245-922a-407a-b172-3793e1f9b5f7",
+    "ef3929a1-6880-47cc-9223-f54968fd6aa7",
+    "be045d9e-4167-4948-8a75-95dd1021cb43",
+    "50c35f4f-1fca-4c78-b883-a01b8a03c542",
+    "4c9f5796-66c6-49eb-abe2-ce8b451b8743",
+    "30f5bf82-5c7e-4e87-9fa4-3fe6c6282eb3",
+    "e00eda37-8bae-4bb1-832c-31af970f399f",
+    "5d0ad6cb-3d3b-47a6-a58d-5b1b6462401d",
+    "0e22cbfd-74ab-4a67-8c3c-8be0a434cc50",
+    "2fca5b3a-748a-41e2-bddd-acb756ffc13c",
+    "eb12e8ec-f963-40c8-99f4-02bba7a99b41",
+    "5c62f2cb-e4a3-42ce-ba31-4b012bd6d1a0",
+    "f39dc671-e005-425f-b924-527a9b8ba08d",
+    "969dd746-ca03-417b-be22-c3c1c24e96c7"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.port_scan.horizontal:check-source-host",
+    "title": "Examine the sweeping host",
+    "rationale": "An internal source sweeping a port is often compromised or running unauthorised tooling.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.port_scan.horizontal:isolate-source",
+    "title": "Isolate the source host from the network",
+    "rationale": "Contains lateral movement while it is examined; interrupts its user.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "6d088230-5764-4f56-91e5-477b86b1df03",
+  "rule_id": "ares.data_exfiltration",
+  "module": "ares",
+  "title": "Large upload from 10.20.1.26 to 203.0.113.212",
+  "description": "10.20.1.26 sent 3384.0 MB to external host 203.0.113.212 within 1800 s and received 2.0 MB.",
+  "severity": "high",
+  "risk_score": 70,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "10.20.1.26",
+  "dst_ip": "203.0.113.212",
+  "dst_port": 443,
+  "first_seen": "2026-01-05T11:32:44.594Z",
+  "last_seen": "2026-01-05T11:47:22.420Z",
+  "created_at": "2026-12-29T09:43:40.217Z",
+  "event_count": 19,
+  "detection_latency_ms": 0.01,
+  "mitre": {
+   "tactic": "Exfiltration",
+   "technique_id": "T1048",
+   "technique": "Exfiltration Over Alternative Protocol"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "3384.0 MB out to one external host (threshold 200 MB in 1800 s, ratio at least 10).",
+   "observations": [
+    {
+     "key": "bytes_out_mb",
+     "label": "Sent",
+     "observed": 3384.0,
+     "threshold": 200,
+     "unit": "MB"
+    },
+    {
+     "key": "out_in_ratio",
+     "label": "Sent / received",
+     "observed": 1657.2,
+     "threshold": 10,
+     "unit": null
+    },
+    {
+     "key": "flows",
+     "label": "Flows in window",
+     "observed": 19,
+     "threshold": null,
+     "unit": "flows"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 1800,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    }
+   ],
+   "sample_flow_ids": [
+    "542a99c9-1292-40d2-a6e7-fca3dc500dd2",
+    "0970dc58-7a6a-4e45-8022-779cad11a95b",
+    "7e285698-846a-483b-be51-7c6a5dfb13ff",
+    "9cfcfd4d-a981-4e6e-b5a8-8b70eee0c1b4",
+    "2655500d-93d5-4291-bb2d-455a8efb45e5",
+    "b7130fe6-673d-48bd-8758-b7be0d183a3a",
+    "dadfa36b-668b-44bb-b059-fb885a5377ca",
+    "ef2eaad3-87da-42af-9deb-4a024aa438c1",
+    "c1a8c40a-284e-45d6-aea1-6880333cfad2",
+    "4ddc48bb-09da-465d-907c-d7004a52f699",
+    "d702c237-d5c4-4c50-a733-e1df2f470f15",
+    "9772afbd-667f-48ec-a26d-649eba738be2",
+    "efd74c2a-e0c1-41ad-847b-ea1d356a1cc3",
+    "696281de-049e-4c31-b083-908f117d8229",
+    "ae999829-427b-4a46-88dc-603ce0b6d05f",
+    "2a1e7b27-8931-4f99-b4b0-67853b609efd",
+    "f36009c6-5ea1-478f-8b05-d30e46001957",
+    "8a818d10-9022-4709-9933-263baae21d34",
+    "da46cf04-684b-48a0-ab81-3da0a303a296"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.data_exfiltration:confirm-transfer",
+    "title": "Confirm whether the transfer is authorised",
+    "rationale": "Backups and cloud sync are common causes; if authorised, allowlist the destination.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.data_exfiltration:block-destination",
+    "title": "Block the destination",
+    "rationale": "Stops a possible exfiltration in progress.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "52c7bca2-52f0-4c40-9959-a97a6ff4700d",
+  "rule_id": "ares.brute_force.auth",
+  "module": "ares",
+  "title": "SSH brute force against 10.20.0.10 from 203.0.113.230",
+  "description": "59 failed ssh logins from 203.0.113.230 to 10.20.0.10 within 300 s, for 10 account name(s).",
+  "severity": "high",
+  "risk_score": 70,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "203.0.113.230",
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T11:40:20.842Z",
+  "last_seen": "2026-01-05T11:47:09.744Z",
+  "created_at": "2026-12-29T09:43:40.219Z",
+  "event_count": 81,
+  "detection_latency_ms": 0.021,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "59 failed logins from one source (threshold 10 in 300 s).",
+   "observations": [
+    {
+     "key": "failures",
+     "label": "Failed logins",
+     "observed": 59,
+     "threshold": 10,
+     "unit": "failures"
+    },
+    {
+     "key": "usernames",
+     "label": "Distinct usernames",
+     "observed": 10,
+     "threshold": null,
+     "unit": "accounts"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 300,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 5x the threshold or more",
+     "points": 10
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "10c41b16-e772-42ff-a378-ef28d31d17b5",
+    "6c96f05a-9ddb-4546-bb2b-556239b883e8",
+    "a4f097db-7c30-40bd-9941-8139fdda08f6",
+    "2f8017c3-3c1a-4899-b2ca-ea248b9ea405",
+    "4b2ff76b-6d2f-4c97-8203-f3046d4f1658",
+    "4e0575e7-beab-442e-9722-49484f55b22f",
+    "217111a4-5a89-40ac-b29f-87215207d42f",
+    "3e26af6e-cddb-47c3-bcaa-c59d3456125b",
+    "60f4614d-9257-4026-9ad8-35519e5ce4c4",
+    "a606f525-658b-449a-a3e5-8de77885ce91",
+    "2becf69a-a8b6-4776-8daa-d331deca7f60",
+    "069c493b-eea3-479c-9ac1-08a8447ed63b",
+    "11cc4d7c-5d6d-426b-a405-a5d36cc70796",
+    "4c88372f-8ab1-49f8-bc6a-d17c12f7ecc2",
+    "d8d2a30d-c263-4b11-9365-2edba74832ae",
+    "4b69610b-17ff-4024-aaa6-d577151c087d",
+    "b8278c98-ea5a-4d52-8574-8bf8342c5683",
+    "340962da-7e48-427c-be79-9350c83f640b",
+    "95436895-2e14-41de-964f-c1b18ad83c75",
+    "61ca0396-bd9f-4b7c-96eb-d805c129283b",
+    "e96c1a47-a09f-4f3b-8096-d0faeab492d8",
+    "fc0cbd85-79ec-401e-bdc4-48970cc3bf52",
+    "539d88ec-143d-4cb2-850c-23e5ddfc3de1",
+    "bbad22ae-1a54-4a80-a12b-c6ad73a53b95",
+    "8a288cd2-e00f-4f60-9587-5e2e3111cfe2",
+    "4c0393fa-c766-43e8-831b-5261a6daf21c",
+    "94917b5c-e3ad-4ebe-ab6b-50d3363a07b6",
+    "fa855842-396a-4c45-8cd5-61cbe54cff95",
+    "0ea243af-075b-4d73-9380-ae29d40aefa1",
+    "296e471d-4fa1-4c51-a01c-f1936f977628",
+    "b666a38a-3b0d-4442-83c2-18725ef81780",
+    "9dfddd7e-0cb1-4f17-8614-e3f72217115d",
+    "daf4bf15-5b2a-4f51-a971-b083c5bb9532",
+    "fa7003d9-e939-45e2-aa08-fe608fd202ba",
+    "04e05990-c406-434a-b881-69fb6fac279f",
+    "9db78c59-f719-490c-bf12-3c9ee403eb18",
+    "daa24b56-ab87-4df9-a5dd-6e0cb2e2ae65",
+    "c0af7d5e-9858-4f44-bd96-714e91f3c506",
+    "f4e0e235-6ad8-4b8e-9223-70613b2fea84",
+    "634a4fb3-8bc1-4372-be85-92e39e1435ea",
+    "cd982e15-4f51-44e3-ad4e-1fffe6761250",
+    "93669201-9391-4946-b3f3-2bf1d12e9d27",
+    "a4778819-f399-4e47-ab58-1c697d41f751",
+    "8e279fef-4697-41f9-ad81-24a3021013ac",
+    "a6a2716c-3aab-4ef4-9e5c-d3134f81a4fe",
+    "1425a16d-7318-47ae-82f0-ebcdc80c7b33",
+    "fea863bf-bb75-4f94-bd3b-3d730d7d780a",
+    "c87a248e-6954-464c-a0ef-bc91c65e5fae",
+    "562844ce-3408-419f-aac5-a28100d91d59",
+    "fd7f1b66-e34a-490f-a6fa-e156fca4620b"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.auth:review-accounts",
+    "title": "Review the targeted accounts",
+    "rationale": "Check for lockouts and any successful login from the same source.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.auth:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the guessing; check it is not a shared NAT address first.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.auth:enforce-mfa",
+    "title": "Require MFA or keys on the service",
+    "rationale": "Makes password guessing ineffective.",
+    "disruptive": false
+   }
+  ]
+ },
+ {
+  "id": "ca5169df-84b0-44aa-b9d4-66ccdcf8d654",
+  "rule_id": "ares.port_scan.vertical",
+  "module": "ares",
+  "title": "Vertical port scan of 10.20.0.25 from 198.51.100.211",
+  "description": "198.51.100.211 probed 35 distinct ports on 10.20.0.25 within 900 s.",
+  "severity": "medium",
+  "risk_score": 50,
+  "confidence": 0.717,
+  "status": "open",
+  "src_ip": "198.51.100.211",
+  "dst_ip": "10.20.0.25",
+  "dst_port": null,
+  "first_seen": "2026-01-05T12:13:21.121Z",
+  "last_seen": "2026-01-05T12:32:03.053Z",
+  "created_at": "2026-12-29T09:43:40.229Z",
+  "event_count": 44,
+  "detection_latency_ms": 0.011,
+  "mitre": {
+   "tactic": "Discovery",
+   "technique_id": "T1046",
+   "technique": "Network Service Discovery"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "35 distinct ports probed on one host (threshold 15 in 900 s).",
+   "observations": [
+    {
+     "key": "distinct_ports",
+     "label": "Distinct destination ports",
+     "observed": 35,
+     "threshold": 15,
+     "unit": "ports"
+    },
+    {
+     "key": "probe_connections",
+     "label": "Probe-like connections in window",
+     "observed": 35,
+     "threshold": null,
+     "unit": "connections"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 900,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "f413a77f-c7b9-463a-a918-f4319569494f",
+    "8b1d8f9c-a724-403d-b6f4-364b3e52ee1f",
+    "770737d4-11b7-48b3-ab9e-c01dbd77b272",
+    "b0872da0-66c5-4ac3-9354-9798a3d81769",
+    "868f2aad-e5af-405d-ad14-c40ad2b70017",
+    "9c56bec9-06cc-4ba0-945e-0243f81d447e",
+    "a16b3825-d1cd-48d5-957a-91ebe9244cf6",
+    "8a0b2c0e-f413-458d-b72b-211418be4f02",
+    "3bb0b056-cc7e-494c-9b86-c667a7b112a9",
+    "e4810160-e613-4f67-a01d-ee8d453a49df",
+    "f597ff62-77be-42ae-b020-bc06908dce63",
+    "bf36d4c6-4465-427a-a358-828fe4337d56",
+    "46f8a547-528a-439c-9dca-64c7fc483433",
+    "3dc25fda-9542-4501-8667-46c5b5aa0511",
+    "da3aea46-a8d2-4ab0-9993-0d28670e44ce",
+    "6985f878-32f8-4577-88c0-c66d138685fe",
+    "d505238d-0502-414c-bffb-055d3314ac44",
+    "1a0d2d5e-2c80-4957-a00c-7119f4938aa9",
+    "e7b78352-ae0c-4384-a5a5-4d230a286887",
+    "d85ab9a9-bcaa-4222-8b7d-f21d0a7c9c7d",
+    "1955a8b2-bae4-4c96-aa5e-9fee195b553e",
+    "bb4170a9-0419-4152-830a-ba0d306d9b4f",
+    "58d663ae-6d54-4947-92a2-0381a0804576",
+    "335d75a8-b1cd-494c-9698-c23b6281d4ff",
+    "78b6759a-27b7-4a76-857b-72cc8f326419",
+    "9d426240-13d4-43cb-8dce-4e7459838328",
+    "1b117064-8e90-49ae-8b06-b3ba7a9da954",
+    "ed76686a-a8c1-4be1-af42-7ea6c2354637",
+    "b9f4930e-b9c7-4160-a74b-01105d7c7a0b",
+    "66c376e8-2015-4d90-986b-a9ade6e2190f",
+    "44490c99-0a3b-4cca-af57-240dc9c40e21",
+    "8d50e350-399f-4e8e-8c1a-27d513e8219c",
+    "bdff5bfc-bb65-44da-93ce-fee7ffc9dcc9",
+    "b0031079-90fd-4100-bb0f-b66788502c71",
+    "18dc8cb0-a829-483c-bd5d-a4486c294b7e",
+    "e9d2379f-da1a-479c-8bbb-96c9e8a1e3ce",
+    "46302564-2e3f-4d64-9c33-24c163528802",
+    "fb621773-96f8-44d1-8c5b-8c8aa3de421b",
+    "72358e0a-358b-48fc-8ffc-cb88dff382c1",
+    "3a39a2ec-11ec-49ff-9e35-eef2b4e262bc",
+    "2bdcc25d-5f5b-4996-a632-0681667b4e02",
+    "7612b619-78bf-4a6a-8e0c-3f92fcf5eb23",
+    "22bf3d3f-2556-4c1d-9c49-11e7336d3ef7",
+    "89993688-940f-40db-9b49-77e33c46c248"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.port_scan.vertical:verify-exposure",
+    "title": "Check which probed services are exposed",
+    "rationale": "List open ports on the target and close anything that should not be reachable from the source's network.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.port_scan.vertical:block-source",
+    "title": "Block the scanning source at the perimeter",
+    "rationale": "Stops further reconnaissance; harmless unless the source is a legitimate scanner (then add it to the rule's allowlist).",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "182afb39-a820-416e-bc14-129baaea3cab",
+  "rule_id": "ares.data_exfiltration",
+  "module": "ares",
+  "title": "Large upload from 10.20.1.28 to 198.51.100.238",
+  "description": "10.20.1.28 sent 2874.0 MB to external host 198.51.100.238 within 1800 s and received 2.7 MB.",
+  "severity": "high",
+  "risk_score": 70,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "10.20.1.28",
+  "dst_ip": "198.51.100.238",
+  "dst_port": 443,
+  "first_seen": "2026-01-05T12:20:19.075Z",
+  "last_seen": "2026-01-05T12:41:20.571Z",
+  "created_at": "2026-12-29T09:43:40.229Z",
+  "event_count": 25,
+  "detection_latency_ms": 0.009,
+  "mitre": {
+   "tactic": "Exfiltration",
+   "technique_id": "T1048",
+   "technique": "Exfiltration Over Alternative Protocol"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "2874.0 MB out to one external host (threshold 200 MB in 1800 s, ratio at least 10).",
+   "observations": [
+    {
+     "key": "bytes_out_mb",
+     "label": "Sent",
+     "observed": 2874.0,
+     "threshold": 200,
+     "unit": "MB"
+    },
+    {
+     "key": "out_in_ratio",
+     "label": "Sent / received",
+     "observed": 1049.1,
+     "threshold": 10,
+     "unit": null
+    },
+    {
+     "key": "flows",
+     "label": "Flows in window",
+     "observed": 25,
+     "threshold": null,
+     "unit": "flows"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 1800,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    }
+   ],
+   "sample_flow_ids": [
+    "975bdee7-9751-4a96-8417-7ef31746ca12",
+    "f8dec581-4850-4f2e-b619-4dae98eef62a",
+    "6080c5c7-5d71-4fd1-9769-c961579f812a",
+    "84d76936-4b24-4c9d-b00c-af39309bbb7c",
+    "1a933a85-09ce-491c-99f0-a2d7847d975d",
+    "4c97bec5-1dfc-4863-92e0-758ca0509a13",
+    "970196b9-74c4-4a14-a428-04018a3200a8",
+    "4c699630-c195-4907-8254-b52739088886",
+    "f932d4f4-8af5-4ab4-944e-43e49a005b95",
+    "c5f9ba31-702c-4c56-92f2-612074f1dbfa",
+    "5b9f5bab-09fe-4bbf-9bda-bd34d80585ea",
+    "3323b811-103c-4e07-bb51-9abdab97a6ed",
+    "7e1b4d83-f9ce-4f7a-8db9-98b68822f76c",
+    "753f2f24-01cd-49cd-bd8b-0f78c3237091",
+    "d29f2c59-283f-415c-8fa8-887070fcb307",
+    "f10da854-f22f-41dc-83f9-5a3438ae02de",
+    "31880927-f20b-4c74-879c-3d26c4bd7da0",
+    "674a3e31-4a95-4107-be24-7b583b36cb7b",
+    "39616d3a-5ffb-4d17-bae4-71fc69971452",
+    "549708d4-2d13-4eba-8bf7-3eebbaab57ab",
+    "225cbb50-2982-47df-8bfc-6bc67ad497b3",
+    "6ed8e9e4-ee69-43fa-aa86-95c52b3f4965",
+    "9dfebaa3-9345-4344-a62f-4736d6077afa",
+    "ae0c3673-0eaf-4370-8a3a-90239108911e",
+    "aca4b3e6-29ac-4def-a25e-e35a7ea1421f"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.data_exfiltration:confirm-transfer",
+    "title": "Confirm whether the transfer is authorised",
+    "rationale": "Backups and cloud sync are common causes; if authorised, allowlist the destination.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.data_exfiltration:block-destination",
+    "title": "Block the destination",
+    "rationale": "Stops a possible exfiltration in progress.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "9c018e5e-8665-4c29-8999-48f4af287f3c",
+  "rule_id": "ares.brute_force.flow",
+  "module": "ares",
+  "title": "Repeated short sessions to 10.20.0.12:3389 from 203.0.113.232",
+  "description": "45 short completed sessions from 203.0.113.232 to 10.20.0.12 port 3389 within 120 s, a password-guessing pattern.",
+  "severity": "medium",
+  "risk_score": 50,
+  "confidence": 0.775,
+  "status": "open",
+  "src_ip": "203.0.113.232",
+  "dst_ip": "10.20.0.12",
+  "dst_port": 3389,
+  "first_seen": "2026-01-05T12:24:43.008Z",
+  "last_seen": "2026-01-05T12:32:55.445Z",
+  "created_at": "2026-12-29T09:43:40.231Z",
+  "event_count": 182,
+  "detection_latency_ms": 0.01,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "45 short sessions to a login service (threshold 15 in 120 s).",
+   "observations": [
+    {
+     "key": "sessions",
+     "label": "Short sessions",
+     "observed": 45,
+     "threshold": 15,
+     "unit": "sessions"
+    },
+    {
+     "key": "max_session_bytes",
+     "label": "Max bytes per session",
+     "observed": 20000,
+     "threshold": null,
+     "unit": "bytes"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 120,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "8a090072-0035-4582-b8c0-1ef7fce5cd5a",
+    "f3960334-1c6c-4b72-8f1a-5bbc3b1b2a12",
+    "bc81b216-e58f-424b-aae0-6afd9e68d44c",
+    "a42f1461-303b-42ee-b6ad-ea5aad8fe526",
+    "dcef795f-f282-4ec9-8448-6785c5ad7147",
+    "a81d5390-7c0d-4c3b-8f57-eb9776736c77",
+    "cd2e9878-3af0-4f17-82b7-717850b43f5b",
+    "e02ac599-d8b2-4544-a35c-fc411ea0c9e8",
+    "4938ecc1-14e7-491c-ae65-9d166bcdc092",
+    "56f92cc3-cb4b-4bcc-8077-dd55cafb4243",
+    "89e14cff-a6e3-4945-98b5-19f9ddce69f4",
+    "aeab3d36-82c6-4855-bc95-32b52672fe7f",
+    "eaead587-17af-4d28-b5be-a693dbe21a5d",
+    "8b5350fc-aa2b-485e-9c6a-70d13b59405c",
+    "77f75da7-d02b-49c6-a4d7-70c0df1976b4",
+    "9c218f3c-31be-495f-ba74-c4f083d4a5a0",
+    "aa34af6e-1a2f-4230-9f08-8a6611e787f4",
+    "15c272ab-3b4c-45a0-a2ea-1ff5337cea63",
+    "9d7e3bec-e0d8-4e46-aac8-3d6424a933b0",
+    "2582482f-0617-4295-89f6-f86f35a33d04",
+    "29136eb4-aa8f-405d-8420-3830b9fca5f0",
+    "e2d2569c-bdee-492c-a2e2-2853e0080f8e",
+    "e750cb09-ad2d-419d-afee-9d6272309c86",
+    "88687876-af10-4d1d-9e1e-5e943be47a39",
+    "535e7a29-7dd5-42ec-813a-13a183126bf3",
+    "133f7205-2c4b-461b-8635-ad1ad777b604",
+    "a03122fc-3d69-48ca-aa78-1173071c1e6a",
+    "3cd28e35-83c7-4cb5-ba0e-d675fd71db75",
+    "49133eb5-fed1-4904-b1bb-c3146fc68ea2",
+    "11d337d9-aecd-4d2b-8cd9-6447149b5581",
+    "90122a28-402f-4836-bca8-459f7bd28c20",
+    "71ee341b-2ccd-4fc8-8543-68c8caa1b8da",
+    "5c6d6417-a531-4fcc-9b1f-7cbc5286588a",
+    "78da386d-a186-4476-8924-48ed2a1628b8",
+    "fe62be98-2759-47aa-a22c-b881fe32bfc6",
+    "a24a9943-8913-4023-b521-6a2a50245f8c",
+    "e7fcf3cc-69d5-413e-8e86-48fac55afe64",
+    "9a89e36d-8c13-47c6-b5b9-5bb5a2b2e32a",
+    "0231f1d2-655e-41e7-a68c-b2b01075b6c8",
+    "7b225ae1-f519-47b9-baa2-3cbf45817fed",
+    "df8c9cf5-bc8e-432d-b169-c8ecf74a6800",
+    "028bd0d2-84c8-47f3-90a5-2ebcbb4d55d3",
+    "a7ae75da-20eb-4a82-a3f5-9ba9df0f9133",
+    "dc397329-fe76-4a1c-b4c0-2f6ad708551e",
+    "05263eb4-349b-41eb-a7b2-3d39040641ee",
+    "443a0c12-5b03-4e08-a7e3-12bb69f90c5a",
+    "8dc5b956-3e6f-4072-911b-838758d77e9b",
+    "68d76dc4-2dfc-4eb4-a3ff-4bfddbac3b33",
+    "71cc9fc0-7df8-46e0-be0b-515228c483c6",
+    "614872aa-9884-4483-b0ad-a0a348c7abb9"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.flow:check-service-logs",
+    "title": "Read the service's own logs",
+    "rationale": "Confirm whether the sessions were failed logins.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.flow:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the attempts.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "ebec21a7-95d3-4011-bab3-d7cf919d5cee",
+  "rule_id": "ares.brute_force.auth",
+  "module": "ares",
+  "title": "Distributed SSH brute force against 10.20.0.10",
+  "description": "203 failed ssh logins from 30 sources against 10.20.0.10 within 1800 s.",
+  "severity": "high",
+  "risk_score": 65,
+  "confidence": 0.775,
+  "status": "open",
+  "src_ip": null,
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T12:27:32.483Z",
+  "last_seen": "2026-01-05T12:59:13.378Z",
+  "created_at": "2026-12-29T09:43:40.235Z",
+  "event_count": 270,
+  "detection_latency_ms": 0.024,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "30 sources, 203 failures against one target (thresholds 10 sources and 30 failures in 1800 s).",
+   "observations": [
+    {
+     "key": "sources",
+     "label": "Distinct sources",
+     "observed": 30,
+     "threshold": 10,
+     "unit": "sources"
+    },
+    {
+     "key": "failures",
+     "label": "Failed logins",
+     "observed": 203,
+     "threshold": 30,
+     "unit": "failures"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 1800,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    },
+    {
+     "label": "30 attacking sources",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "edd2743a-e127-4ae2-8650-9b2e564fd779",
+    "2e6f04f7-becc-4121-acba-dff751365011",
+    "43db85f1-3cfe-439a-a8de-c67d0244b5fd",
+    "7811686f-2374-462a-abe4-c0669c24ccad",
+    "a70028e4-1e04-4281-b934-68dd7a2c05e6",
+    "d41069f6-9d3d-4431-838c-7dbc1f88a93e",
+    "2502de58-b073-4a54-ae47-7c537cc1f404",
+    "78a63ab8-7dbd-4cd8-ba1e-83d608ba3d0b",
+    "31b84f2b-90ad-4781-84ac-a70122dceb3b",
+    "f5da819b-85de-475a-a3ef-69e8fd43fb53",
+    "8a4bb892-576d-458a-af61-980a2f6d50f2",
+    "bdf81e14-fa2c-437f-9515-fdd76c79dade",
+    "3d3041cd-5280-449b-bb00-07bc6461a248",
+    "621bd0a7-c237-449e-adec-fecdc2018e08",
+    "079ac0bc-f73f-4fa9-b8bb-79da9573af1b",
+    "5082a752-3d19-4500-a521-0b720b61d8ed",
+    "bc0cc1ec-58da-478f-9a21-8a381f11e10f",
+    "2fe103df-44f3-41c5-aa22-533ab9aefa9a",
+    "8aba5bfc-f765-48d9-a499-52f851ef908b",
+    "14102da4-7f6f-4bda-8e22-976c1180aefa",
+    "90dd8288-cbfe-42ba-80a1-4b4f0ec86b55",
+    "4b4027ea-53da-406a-9f28-aa020b42644a",
+    "4505835d-fa36-4bbb-a9b5-eead989d0b87",
+    "5a9f8987-77a0-4a79-8342-1dfca9c5b442",
+    "c519a51a-bc29-47fc-a287-94ccef4592ff",
+    "762fdae0-d5aa-4b63-bb12-b16a5c75c2d0",
+    "31c581df-28f4-4717-89ee-bb89792b74bd",
+    "971b02ce-f9f4-48ea-9178-992ae45402d9",
+    "2d0b920b-4f32-48a2-a629-ac6fd2bd1e1c",
+    "50f205de-68dd-4f2a-bd28-87fe6a249ff6",
+    "3ae334b1-5d5b-407e-89a7-9904bed505ca",
+    "393c4d35-fb60-4cd0-bbfe-b75473c63a62",
+    "b4225a9a-bb20-474f-89d4-16ac6d4c3aae",
+    "e30577bf-66a7-437d-a0a2-1199b93f8f27",
+    "81d2923a-d0cd-44c7-a67a-b416788ec3c8",
+    "1011cbd9-0056-469a-ab11-18936eeaf468",
+    "f6112057-7bf4-4e58-b6dc-5ffe724dcc3d",
+    "98f9d36d-1d2e-4386-81f9-ace6a4157fa0",
+    "e9e5a3da-f33b-4906-9a90-2ac886d42d2c",
+    "f430cfff-fa34-4a49-a7e6-4ddb8ee5b8ca",
+    "9fd40673-cb23-4678-839d-89bf56de00b6",
+    "539a33e4-d1ee-4d3f-bab2-a447b213f213",
+    "16953eef-ee57-455a-8712-941c13c59f37",
+    "88da703f-a993-47da-944f-9405fa7d8f88",
+    "e763d7ad-6c77-46c0-b972-7ef0e44d994d",
+    "90d91849-b442-41be-b3d8-f4977b759024",
+    "5674ccc3-367f-4154-83c3-ca6a26cdbd3f",
+    "46352a4d-f1c9-420a-8fc4-f2c66d0fc3e8",
+    "5c9e9e8c-58c2-4745-9be3-753b193405be",
+    "32705be7-0876-4f1e-83ee-bfb3334d77fb"
+   ],
+   "sources": [
+    "198.51.100.169",
+    "10.20.1.23",
+    "192.0.2.110",
+    "192.0.2.134",
+    "192.0.2.137",
+    "192.0.2.150",
+    "192.0.2.192",
+    "192.0.2.198",
+    "192.0.2.206",
+    "192.0.2.215",
+    "192.0.2.87",
+    "192.0.2.94",
+    "192.0.2.96",
+    "192.0.2.100",
+    "192.0.2.107",
+    "192.0.2.132",
+    "192.0.2.151",
+    "192.0.2.16",
+    "192.0.2.169",
+    "192.0.2.178",
+    "192.0.2.209",
+    "192.0.2.23",
+    "192.0.2.24",
+    "192.0.2.3",
+    "192.0.2.53",
+    "192.0.2.89",
+    "192.0.2.141",
+    "192.0.2.185",
+    "192.0.2.30",
+    "203.0.113.227"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.auth:review-accounts",
+    "title": "Review the targeted accounts",
+    "rationale": "Check for lockouts and any successful login from the same source.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.auth:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the guessing; check it is not a shared NAT address first.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.auth:enforce-mfa",
+    "title": "Require MFA or keys on the service",
+    "rationale": "Makes password guessing ineffective.",
+    "disruptive": false
+   }
+  ]
+ },
+ {
+  "id": "c5b1008e-0ffc-43fa-bb7e-c915a476fb5d",
+  "rule_id": "ares.data_exfiltration",
+  "module": "ares",
+  "title": "Large upload from 10.20.0.30 to 203.0.113.200",
+  "description": "10.20.0.30 sent 12818.2 MB to external host 203.0.113.200 within 1800 s and received 2.4 MB.",
+  "severity": "high",
+  "risk_score": 70,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "10.20.0.30",
+  "dst_ip": "203.0.113.200",
+  "dst_port": 443,
+  "first_seen": "2026-01-05T12:31:38.335Z",
+  "last_seen": "2026-01-05T13:06:16.628Z",
+  "created_at": "2026-12-29T09:43:40.234Z",
+  "event_count": 55,
+  "detection_latency_ms": 0.01,
+  "mitre": {
+   "tactic": "Exfiltration",
+   "technique_id": "T1048",
+   "technique": "Exfiltration Over Alternative Protocol"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "12818.2 MB out to one external host (threshold 200 MB in 1800 s, ratio at least 10).",
+   "observations": [
+    {
+     "key": "bytes_out_mb",
+     "label": "Sent",
+     "observed": 12818.2,
+     "threshold": 200,
+     "unit": "MB"
+    },
+    {
+     "key": "out_in_ratio",
+     "label": "Sent / received",
+     "observed": 5454.5,
+     "threshold": 10,
+     "unit": null
+    },
+    {
+     "key": "flows",
+     "label": "Flows in window",
+     "observed": 47,
+     "threshold": null,
+     "unit": "flows"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 1800,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    }
+   ],
+   "sample_flow_ids": [
+    "fda24c3c-16b3-494d-8668-e0921d8974b9",
+    "07a9dcb8-1c3e-4105-8f7b-02fc52be7007",
+    "d35cd97f-573e-4786-8a87-005ec9c23e2d",
+    "49ad12da-7ebe-4ca6-927d-965c32d9527b",
+    "596a5788-babf-4424-885b-c88d5890e42d",
+    "ec672a8a-798b-4240-9761-a61f2041e1e2",
+    "1351b7ab-733a-43d4-a103-05262baaef22",
+    "b74f6d0c-23da-4d33-b7bb-163776aa3539",
+    "f57f93b9-cb35-479f-b9ae-bc8a90aaffe5",
+    "6bd615ee-bc99-4acf-b4a1-d12f1f11353e",
+    "fc00ccc5-032c-4542-8f01-9bfc22d419da",
+    "114a2a92-1c6f-4479-b8aa-fdf91bd406a6",
+    "704c008a-12a1-4b30-ac3a-4aeddbea33bc",
+    "10beb6c7-c1a3-4969-b0de-abda8c2bf120",
+    "2a6ebca5-524c-4d1f-95e8-00e88368f477",
+    "8ba233dc-6e9a-4120-9e5c-8a1e028d916e",
+    "53df1392-450d-4242-8e42-f759f85359df",
+    "53560e1f-49be-4160-915d-56e0c14bf070",
+    "adc32ca5-a02a-43f6-a45f-6d11b3445de0",
+    "f583b360-790b-4262-9d4e-c283622ae380",
+    "e78c11a7-7254-4325-9396-4086ff98ab05",
+    "3d8d3a8f-2dd1-4423-bb59-ee1768402145",
+    "4fb488ef-9445-4e6f-b0f2-50e3a7f896a8",
+    "a2405350-e007-4662-af47-73fb8a2e1f3c",
+    "0971c1b0-5803-43b9-a76b-6b82b1fa114f",
+    "e3dc468a-606d-459c-88d0-c9ebd1b464b9",
+    "7c47ef7e-18bb-49c1-bdf9-f62d9c4917aa",
+    "8857b7c5-f82a-4c40-9c85-6bc33d399e28",
+    "9dc9d0f6-7a33-4283-a56d-5ed6ddca182c",
+    "cf68ffaf-260c-4a84-901d-7f1f3dc781ed",
+    "79d42ade-3d89-4c94-83ea-71babaab4d8b",
+    "175c59a2-4f72-4297-8a3c-33211779294d",
+    "8a0d5d28-10e0-4236-8d15-5eae513b5f90",
+    "d2e16f9c-642c-44ba-b4f3-e599079fe3ee",
+    "36133d3b-c410-4c11-b595-a2fbb2a9d42d",
+    "5dc5791a-a53d-459b-9f55-bb63ec363d81",
+    "40ebf21d-84a0-488d-a517-f2af2159eb58",
+    "2f05c0f8-7aa0-4079-9710-0692bd0a089d",
+    "950723d8-aabc-4f9f-808f-f3e7ab973728",
+    "3429a68e-2343-4847-a469-7a9fb116ed55",
+    "8d929765-1924-4af5-a7f7-aa42b8ae8eda",
+    "b6ba9e85-127e-4440-8de4-7436a187053d",
+    "c1a4542e-63c6-4f3b-b60b-cdc5b3e1c239",
+    "e28c8866-62a2-4a9a-9d2f-37676a39b582",
+    "5cdb9b74-1a4d-4028-a02e-1729cf99479f",
+    "52573cea-6c3a-4f7f-b7e0-60307b739175",
+    "045e2e12-5659-45b8-8b9e-b5372a89e0ec",
+    "647de95e-37b3-448b-abf9-b03a67e77632",
+    "792543cb-6623-465b-8e4d-b12d0e972dac",
+    "3f487f41-aec0-4eea-bfbe-841dc498ba79"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.data_exfiltration:confirm-transfer",
+    "title": "Confirm whether the transfer is authorised",
+    "rationale": "Backups and cloud sync are common causes; if authorised, allowlist the destination.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.data_exfiltration:block-destination",
+    "title": "Block the destination",
+    "rationale": "Stops a possible exfiltration in progress.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "e8921349-fe40-4c28-81e9-63a48eafd747",
+  "rule_id": "ares.brute_force.auth",
+  "module": "ares",
+  "title": "SSH brute force against 10.20.0.10 from 198.51.100.169",
+  "description": "69 failed ssh logins from 198.51.100.169 to 10.20.0.10 within 300 s, for 10 account name(s).",
+  "severity": "high",
+  "risk_score": 70,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "198.51.100.169",
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T12:32:58.402Z",
+  "last_seen": "2026-01-05T12:42:53.026Z",
+  "created_at": "2026-12-29T09:43:40.235Z",
+  "event_count": 136,
+  "detection_latency_ms": 0.01,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "69 failed logins from one source (threshold 10 in 300 s).",
+   "observations": [
+    {
+     "key": "failures",
+     "label": "Failed logins",
+     "observed": 69,
+     "threshold": 10,
+     "unit": "failures"
+    },
+    {
+     "key": "usernames",
+     "label": "Distinct usernames",
+     "observed": 10,
+     "threshold": null,
+     "unit": "accounts"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 300,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 5x the threshold or more",
+     "points": 10
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "da907a80-4f49-4d60-8c5d-b665994170cf",
+    "b8c9838d-3439-4da7-9495-d9ba09799dca",
+    "ed5d1bee-e60e-4358-a3f9-e08f0cb3e1b9",
+    "0257d3cf-0b6d-4723-a863-151bcf9124b9",
+    "a0e54362-71ce-4e85-85e2-9addfdd25900",
+    "59857070-f5df-4b76-b595-7eb9256d8792",
+    "0f4e80d6-4f23-4448-b2a3-92a6726e6607",
+    "f3782a0f-1fa1-4646-9fe4-a0d58eca0796",
+    "d1ec1989-7215-4f7b-a116-b366a96d836f",
+    "484a477b-c802-4ee4-aa03-4c6b8e8e339b",
+    "d78ee463-273b-49a2-8b7a-549d50c7efd0",
+    "75f22e20-65a5-4f62-a674-f1739dc61a69",
+    "86623293-ec4d-4b5b-84eb-96d4ff9fbd1c",
+    "18ad8b42-4961-442f-8b3a-4342c4b9750a",
+    "06d08dc7-d709-47f8-8cb5-f342d3f19288",
+    "ab4462c4-4725-4113-9048-07e113aecee0",
+    "0b7a109d-b3c5-4de3-ac9f-ef5dc932afc5",
+    "29f5ee7f-ecc1-4360-b1b3-7fa3af1f5ad2",
+    "0845f88f-d911-4dd0-a94a-9c58feae0d17",
+    "c2229261-3e44-431b-9d85-ca1379c81cc1",
+    "c083bb16-cf49-4feb-b63c-e2373df93da6",
+    "0bef66c6-407d-4132-abf3-8e70aa603a4b",
+    "07b985b5-86af-40c7-8c56-f4c9cb368711",
+    "d5fe86c6-fd1c-4534-94c2-03c5c3fdd83b",
+    "36cd80ba-b23a-4070-bc08-5ce70b37bc30",
+    "820ccc09-4a6a-438b-bf60-6173aa752f42",
+    "b9b19222-209d-4147-9043-5a86f4b9c5aa",
+    "199e3c65-75c3-4b8c-825f-2d1030436f90",
+    "351d5f30-0ccf-4fc9-9225-5c86cae86b09",
+    "00e4469f-0790-4c47-b898-648ecc7f9f81",
+    "c44f8058-80d6-4730-9dbb-21a08ed2c88f",
+    "592a9c12-2172-4d27-8acb-06b1deb77199",
+    "295db025-8461-4bd6-b574-1302129b531c",
+    "ed3d19f9-e4bf-450c-bb5d-656b9d640de6",
+    "f12f93bf-474f-4ae8-8f85-b814b1a4ac83",
+    "35c60940-5213-4b18-a371-a9f9b9aeea82",
+    "edf4ffdf-8766-4d9e-a24c-b94a796e98ee",
+    "b8f79fbf-f5d6-4e9d-8c26-09cd4022d854",
+    "7efc0a1c-7cd6-4fc4-9d51-0c77cf0a3b63",
+    "a14d90a9-f04f-432e-bdef-1ea437d543dd",
+    "bb98c1a6-117f-4826-93c0-6ab750ce1de3",
+    "f9ade5f4-85c4-4b4c-b2d9-2314963aa2e9",
+    "ca537e88-1579-471d-8388-9ae0e15175cc",
+    "e53fca47-43a6-4515-9539-50c6073b77e7",
+    "5a6b2760-4355-4b49-b259-c32c64ce33d3",
+    "6b33202e-966d-489e-8b52-31c7a38991b0",
+    "b971ef1c-1f50-415a-9a5c-0ae7c772b854",
+    "d7cdf2b3-8bd9-46b1-a54c-3a6e304c8b0e",
+    "479d8523-beb1-4aba-8202-72deae4e39b0",
+    "ab09449c-c810-4b1f-a1e2-fb24ce28a6b6"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.auth:review-accounts",
+    "title": "Review the targeted accounts",
+    "rationale": "Check for lockouts and any successful login from the same source.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.auth:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the guessing; check it is not a shared NAT address first.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.auth:enforce-mfa",
+    "title": "Require MFA or keys on the service",
+    "rationale": "Makes password guessing ineffective.",
+    "disruptive": false
+   }
+  ]
+ },
+ {
+  "id": "4129f680-504e-454c-b4b5-d241a9148ead",
+  "rule_id": "ares.port_scan.horizontal",
+  "module": "ares",
+  "title": "Horizontal sweep of port 445/tcp from 10.20.1.17",
+  "description": "10.20.1.17 probed port 445/tcp on 90 hosts within 120 s.",
+  "severity": "medium",
+  "risk_score": 45,
+  "confidence": 0.906,
+  "status": "open",
+  "src_ip": "10.20.1.17",
+  "dst_ip": null,
+  "dst_port": 445,
+  "first_seen": "2026-01-05T12:40:55.417Z",
+  "last_seen": "2026-01-05T12:42:40.434Z",
+  "created_at": "2026-12-29T09:43:40.243Z",
+  "event_count": 90,
+  "detection_latency_ms": 0.015,
+  "mitre": {
+   "tactic": "Discovery",
+   "technique_id": "T1046",
+   "technique": "Network Service Discovery"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "90 hosts probed on one port (threshold 20 in 120 s).",
+   "observations": [
+    {
+     "key": "distinct_hosts",
+     "label": "Distinct destination hosts",
+     "observed": 90,
+     "threshold": 20,
+     "unit": "hosts"
+    },
+    {
+     "key": "port",
+     "label": "Port",
+     "observed": "445/tcp",
+     "threshold": null,
+     "unit": null
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 120,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "898e6488-e675-447d-91ae-b3cfe701db0d",
+    "1f727779-0653-4ea4-a272-75d2b7fc29ab",
+    "4bf3d67e-f3d5-465e-9c84-59f3da5262bd",
+    "7a5fce3d-4d96-4172-a945-d0a5e4fc2cab",
+    "019a8965-ea6e-4e1f-a612-783f0d589525",
+    "bc5f42ad-18ce-4f9d-85cd-497b228e330d",
+    "a71b55fa-4adb-44cd-ad49-b5f055929647",
+    "5302ae1c-47e9-41d6-898c-d95d0078d57b",
+    "18bba357-9923-46df-9ab4-c31227a21ec8",
+    "235f7c27-8c98-4f55-afc1-efffa8289bd4",
+    "275139da-a9ee-4e1a-bc78-0331b43327eb",
+    "56892874-1631-4857-a02e-1bb121c4823c",
+    "3e491cc0-821e-4e0e-aed9-71f714c39f34",
+    "7cdc6749-43bc-4716-982e-29e3bdaf1b8d",
+    "5034b15f-b7cf-419b-bd7c-e2a60474c67a",
+    "17c2842b-7e97-4e24-875a-446faf827a41",
+    "b0390e18-3050-43f5-b83b-5a2a710d1e93",
+    "2c0e863b-2d59-4f0e-a80d-25e3df36f81c",
+    "775896bc-5388-43a7-a607-5deb7dba2cd7",
+    "dfda9e7e-e4fe-47f1-afa1-60d2e322de89",
+    "8b750a56-a2af-43c4-b9ef-f7266e76ea53",
+    "b2d5ec92-5982-4350-a3bd-f72c76a19eac",
+    "4a890bcf-41c9-4c3a-9f32-d3cafeaa99fe",
+    "86bdc24b-f2db-4bdc-803d-cff3f99f16f3",
+    "09f1b274-fd46-4212-94c5-4614cc6ad9df",
+    "b3b7cec8-629d-4ff6-be46-df373c8c9f99",
+    "8780de51-0f80-4dd6-be48-9805033a9882",
+    "d459b192-84f4-46fd-ab61-3086841e7a5e",
+    "559ec1b5-384d-42c1-adac-c462eb24706f",
+    "9080ab75-2c72-47a8-abda-e28c275afdb9",
+    "800f58ae-099e-4e83-8c45-461bb0438fb9",
+    "a264aa37-12ba-4a5b-85b4-9ffbe8460d9f",
+    "976a4539-20c3-4248-8a6e-5b4d91733038",
+    "09d99ef4-bd15-48e7-b3df-2d1bb9dd9b7d",
+    "5a6b5b68-32d7-4d82-88bf-a9fe4ca42ffe",
+    "1fe07018-5a9c-4afa-8799-65d8353bc704",
+    "cff06750-4c95-44b7-87f1-dada6ba01b8c",
+    "f7b1c3a4-5a35-4f46-a51d-6f464d7fdae3",
+    "bb3596c5-78d1-4f11-8115-30f7cec58dcd",
+    "625e2caf-83cc-4007-8a34-e7f000cafa12",
+    "f3cda67e-a055-4d32-a60b-3204d1d11e00",
+    "f50d20d4-4f0d-4d55-ae97-e40cf08c2f6b",
+    "a1554a6e-560a-4763-a063-2a1278f1daec",
+    "2b27c87e-3836-4397-bca0-b5660e950be8",
+    "b6379e98-a6b2-42ad-a375-a994842165a8",
+    "62f37c78-0cc5-4765-934c-5f7e93190d29",
+    "cd33d24e-bb9b-4eda-8bdb-523b63c2293f",
+    "54ae6ad9-b522-4671-9fa7-9119db5844ae",
+    "b0624431-c589-42fb-aa32-81177a3ab342",
+    "27479e03-8368-4a5d-ae6c-b0a74fee0ccc"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.port_scan.horizontal:check-source-host",
+    "title": "Examine the sweeping host",
+    "rationale": "An internal source sweeping a port is often compromised or running unauthorised tooling.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.port_scan.horizontal:isolate-source",
+    "title": "Isolate the source host from the network",
+    "rationale": "Contains lateral movement while it is examined; interrupts its user.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "2c103ff4-cb53-47d8-8499-6ad9d630eab9",
+  "rule_id": "ares.connection_rate",
+  "module": "ares",
+  "title": "High connection rate from 10.20.1.10",
+  "description": "10.20.1.10 opened 1257 connections within 60 s.",
+  "severity": "low",
+  "risk_score": 30,
+  "confidence": 0.879,
+  "status": "open",
+  "src_ip": "10.20.1.10",
+  "dst_ip": null,
+  "dst_port": null,
+  "first_seen": "2026-01-05T12:48:41.576Z",
+  "last_seen": "2026-01-05T13:59:48.607Z",
+  "created_at": "2026-12-29T09:43:40.252Z",
+  "event_count": 1396,
+  "detection_latency_ms": 0.032,
+  "mitre": {
+   "tactic": "Impact",
+   "technique_id": "T1498",
+   "technique": "Network Denial of Service"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "1257 connections from one source (threshold 300 in 60 s).",
+   "observations": [
+    {
+     "key": "connections",
+     "label": "Connections",
+     "observed": 1257,
+     "threshold": 300,
+     "unit": "connections"
+    },
+    {
+     "key": "rate_per_s",
+     "label": "Rate",
+     "observed": 20.95,
+     "threshold": 5.0,
+     "unit": "per s"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 60,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: low",
+     "points": 25
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "8ee99c52-dd14-4301-9f12-5a3cc3e0bc19",
+    "c6dd71cf-34ef-4bb4-ad64-5339396f99a1",
+    "f4685ca7-917a-4fda-a807-e7a7ce5bbc91",
+    "b9d5c5c0-7a2c-4b9b-839f-8caa8b67a980",
+    "bdaeb705-74d2-4696-8e99-9e0731137220",
+    "3ab6176b-a4b1-491f-8acc-900ee9bd258b",
+    "505870b8-ce20-4a3f-b746-f7e33fa6c866",
+    "78b49825-da43-490b-bc71-6a02f8044d68",
+    "e603f91b-4ba8-420e-8dc9-00b7cfc50763",
+    "790708bf-f211-429b-8c78-a129de9a78b2",
+    "c84fd630-6e44-4956-adf2-b9ae9bc9585b",
+    "8caf4b95-fc69-46c8-be1c-a75fd79ad519",
+    "3e20cf66-3a58-4387-8b1d-97cfe5918357",
+    "d5070b04-3327-4873-9865-a6b496e1710e",
+    "f7bea7a4-1221-49bb-b00b-ae718fb7b958",
+    "6ac3218e-b841-479d-878d-a34a81a8c8d9",
+    "d4ad3502-3b73-428a-848e-a871f2de127d",
+    "066c4e5f-86b3-41cc-950d-f187b25b004e",
+    "021dcc84-4434-47c9-9c3c-cd6ff6a2fb45",
+    "a239ff33-9e96-49c8-a78a-ed63e62fdb16",
+    "4b25f3e5-7f70-479e-a177-18ed8525a844",
+    "d8e4df6f-971c-4985-84b4-50545a4592e6",
+    "465d4df5-079a-4eaa-bee0-71f478de7941",
+    "f768dbcf-2f9a-4c35-94c2-44d9a121d2ba",
+    "678a0e13-f83c-4b53-aff0-5259f0812913",
+    "00bad431-7d29-4ed7-9818-a6cd0ca4d5e8",
+    "67cf4713-635b-4e50-affe-971e306246f9",
+    "441fdce2-dc94-458d-9244-f98aaf9377b8",
+    "8b57ad5e-1ae5-404d-bcbe-7a69f7e27645",
+    "5023acd2-0b0d-45cd-b1a3-9061d1294ab7",
+    "b52d3beb-df58-4cb0-bf51-df8420ee9f21",
+    "82352a55-7cd2-447e-be1b-22a9b8290268",
+    "3be4ae04-8b30-4496-86b7-076ad70518e7",
+    "991b2d0a-50e1-4a0a-a2da-19fd36286af1",
+    "a2fb7289-d2a9-4888-a188-7801dbb1e036",
+    "8221e481-8277-43d2-8b60-e4ffeaf912f7",
+    "d3dc2f81-4dc4-43e9-a457-bd06a04e8d78",
+    "a2a37d7f-67f5-4753-9e49-7849e4802755",
+    "e565a986-8009-4ec7-8584-9718ae25db21",
+    "5dfaba12-c844-4755-935e-3df5a65abd1a",
+    "6eddf7e3-aeb8-4931-8c52-511d4bca0da5",
+    "ffff7655-cc0a-435c-ad32-b06497442725",
+    "72ad40e8-cf25-4b3b-8ec3-f355172d3d08",
+    "7a44c629-e546-482a-b650-291db6a30a57",
+    "8e726606-57b2-469b-a723-3a8d2e1b607f",
+    "d4ace915-d6ba-4e7f-b04f-9714f9ea6e86",
+    "666b730c-9de1-4686-bfbf-c09406e7159d",
+    "ee3c8085-cc29-413a-9d93-50be1ae4c688",
+    "f18848ff-36ef-43a5-9ed0-ea8019bab006",
+    "9e33e409-34e2-4001-8e8b-6cfdb93ebac8"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.connection_rate:identify-process",
+    "title": "Identify the process opening the connections",
+    "rationale": "Worm-like spreading and misconfigured software both look like this.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.connection_rate:rate-limit-source",
+    "title": "Rate-limit or isolate the source",
+    "rationale": "Contains spreading; may interrupt service.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "f54667db-102a-46c6-84a6-58762c5d40d7",
+  "rule_id": "ares.port_scan.horizontal",
+  "module": "ares",
+  "title": "Horizontal sweep of port 445/tcp from 10.20.1.10",
+  "description": "10.20.1.10 probed port 445/tcp on 376 hosts within 120 s.",
+  "severity": "medium",
+  "risk_score": 55,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "10.20.1.10",
+  "dst_ip": null,
+  "dst_port": 445,
+  "first_seen": "2026-01-05T12:49:06.114Z",
+  "last_seen": "2026-01-05T12:50:04.021Z",
+  "created_at": "2026-12-29T09:43:40.248Z",
+  "event_count": 1218,
+  "detection_latency_ms": 0.011,
+  "mitre": {
+   "tactic": "Discovery",
+   "technique_id": "T1046",
+   "technique": "Network Service Discovery"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "376 hosts probed on one port (threshold 20 in 120 s).",
+   "observations": [
+    {
+     "key": "distinct_hosts",
+     "label": "Distinct destination hosts",
+     "observed": 376,
+     "threshold": 20,
+     "unit": "hosts"
+    },
+    {
+     "key": "port",
+     "label": "Port",
+     "observed": "445/tcp",
+     "threshold": null,
+     "unit": null
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 120,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    }
+   ],
+   "sample_flow_ids": [
+    "2fd4515e-c6c1-4ae3-b6f0-2d96e438f8d1",
+    "29e492ef-f86d-4b00-8705-45e38f8d286a",
+    "3556e369-c34c-474a-928d-35a4ca9efa94",
+    "94a9a6a4-ff07-4220-b8d3-6042b26f1421",
+    "41dabdb8-07b7-4866-b7ea-110afaa5897d",
+    "42f93dc3-0ba3-4689-9ab6-295fe5e24802",
+    "beb37688-5777-40dd-a9c7-03701d501608",
+    "cf13acd5-a733-4c3f-a80f-ee5182693f56",
+    "3f19f26c-0599-490d-b675-96e1c28bab33",
+    "f194b867-1983-4ffe-8a00-9555ca9be9e0",
+    "d3f8e561-9eeb-4675-b67c-07ff6e33d4b6",
+    "b5cb42b0-87d1-4eca-b7fb-a5e6905b2b94",
+    "e75442bc-d7ea-4a6c-bf32-308d5c171e90",
+    "4261a5ae-f658-4b7a-84c0-c5b90bc943db",
+    "3ece0f67-a691-4a95-a10c-d24a1779cb85",
+    "147caf3d-42ac-478c-adf7-c901b5e80cd1",
+    "6423679e-702a-4c96-b288-f4709346a599",
+    "92bae99f-b28d-41a1-b859-371903a5dff4",
+    "a0480fe3-3a0d-4baf-9c3a-7c87f38eb32c",
+    "26bab03c-615e-4d60-a8cd-a65c573f61fb",
+    "1e5912c8-6e88-4d7a-9b17-49a2918c210c",
+    "63368351-900e-4a88-b0a0-93230b90ee6c",
+    "ca1869fe-5576-4854-a333-c075c14975b6",
+    "b847e35b-7b23-4540-9908-b78bc79f0593",
+    "5cfb76a5-b310-4d4f-aae0-5e41667148ce",
+    "ee5e8746-e84e-44dc-be06-bdf02e055b4a",
+    "45163d3f-a317-44a6-ac13-9b5e55326083",
+    "3adad446-a1fb-4542-ae5a-e313a7cbccf9",
+    "81c1d6ee-0d94-4c86-8ce8-0118ef8afed5",
+    "8c9651ce-db86-4d0c-91e0-32ebe391e10a",
+    "65f9a859-cf21-400b-8cf4-1ec16be2affc",
+    "0f822782-bc39-4aff-9c04-2bccd9146f84",
+    "f2b7b550-11f0-4564-88aa-d24e637b5dfa",
+    "d40165aa-1b99-458f-a968-87aa1af4c1aa",
+    "be6d8e9a-5557-48ba-813c-c721b2061990",
+    "466d84fb-d261-478f-bc97-828264cd678b",
+    "aca0c7cd-d048-4194-90fb-23b6a46da940",
+    "257c7ff5-2324-4c4f-b40c-a13679b39656",
+    "bfe4985b-0044-4ee5-bf93-27356cad5490",
+    "e957e757-5d51-4b91-97fe-f73b2eeeba58",
+    "c5bb21e8-464d-4926-9b9a-9195a40e68f6",
+    "b330e4be-e73f-4ae9-a3de-05661c8ae27f",
+    "3b6fc533-0de7-4d0a-a843-7bc695105017",
+    "c555c5d7-8ee6-4347-9bab-fbd80ce31769",
+    "c3e3e088-31f7-45e6-9781-62df31462fc7",
+    "8ac54185-82fc-4939-a1ae-062048acfc36",
+    "1632a3c3-2027-4367-bdde-1e9e8fc4a85e",
+    "a18287e5-3f34-4010-a485-200ff3e02b75",
+    "3d4ad7a7-213d-4412-9cac-64b2473298c4",
+    "1556f802-6d41-484b-8de4-88ef62296c95"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.port_scan.horizontal:check-source-host",
+    "title": "Examine the sweeping host",
+    "rationale": "An internal source sweeping a port is often compromised or running unauthorised tooling.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.port_scan.horizontal:isolate-source",
+    "title": "Isolate the source host from the network",
+    "rationale": "Contains lateral movement while it is examined; interrupts its user.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "c677679a-f368-43ee-8d51-1c9de2afbf22",
+  "rule_id": "ares.brute_force.auth",
+  "module": "ares",
+  "title": "SSH brute force against 10.20.0.10 from 203.0.113.227",
+  "description": "49 failed ssh logins from 203.0.113.227 to 10.20.0.10 within 300 s, for 1 account name(s).",
+  "severity": "high",
+  "risk_score": 65,
+  "confidence": 0.941,
+  "status": "open",
+  "src_ip": "203.0.113.227",
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T12:52:10.529Z",
+  "last_seen": "2026-01-05T12:53:20.538Z",
+  "created_at": "2026-12-29T09:43:40.304Z",
+  "event_count": 49,
+  "detection_latency_ms": 0.028,
+  "mitre": {
+   "tactic": "Credential Access",
+   "technique_id": "T1110",
+   "technique": "Brute Force"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "49 failed logins from one source (threshold 10 in 300 s).",
+   "observations": [
+    {
+     "key": "failures",
+     "label": "Failed logins",
+     "observed": 49,
+     "threshold": 10,
+     "unit": "failures"
+    },
+    {
+     "key": "usernames",
+     "label": "Distinct usernames",
+     "observed": 1,
+     "threshold": null,
+     "unit": "accounts"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 300,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "dc81f051-d1f7-406e-b3cc-b0a2d17b8ad4",
+    "c2847171-6583-4767-b585-30e91641390d",
+    "9c7b82f7-14f5-442d-9552-8fa496d9cdbb",
+    "9d49787b-238d-44fd-83de-439b897e98a8",
+    "6d6c5dfa-f27a-4259-9aca-4d163369e1d6",
+    "079a1bf8-9184-447f-a684-bd69d1140a28",
+    "221324ee-426c-4d73-90b2-ae7c7d6e92ae",
+    "dee66e26-eaf6-46dd-8f06-63b4ed218c63",
+    "764fc02e-51af-477d-9667-1358af181d41",
+    "51b63806-9a00-4bb4-b07b-f49a4bf421c3",
+    "91a392c8-14ce-494b-9636-bbdd563f5a23",
+    "473b6d54-29b3-41a9-8f3b-a62749702c94",
+    "fa315295-7fb6-442b-b276-c04019dbb0f6",
+    "b355cc8b-d70a-425c-9bcf-e29f9b5c6595",
+    "3e85e73e-5153-48df-97bf-b24b0509aca6",
+    "bedfbdbd-711f-4a5c-938a-b15d83a96731",
+    "edd2743a-e127-4ae2-8650-9b2e564fd779",
+    "2e6f04f7-becc-4121-acba-dff751365011",
+    "43db85f1-3cfe-439a-a8de-c67d0244b5fd",
+    "7811686f-2374-462a-abe4-c0669c24ccad",
+    "a70028e4-1e04-4281-b934-68dd7a2c05e6",
+    "d41069f6-9d3d-4431-838c-7dbc1f88a93e",
+    "2502de58-b073-4a54-ae47-7c537cc1f404",
+    "31b84f2b-90ad-4781-84ac-a70122dceb3b",
+    "f5da819b-85de-475a-a3ef-69e8fd43fb53",
+    "8a4bb892-576d-458a-af61-980a2f6d50f2",
+    "bdf81e14-fa2c-437f-9515-fdd76c79dade",
+    "3d3041cd-5280-449b-bb00-07bc6461a248",
+    "621bd0a7-c237-449e-adec-fecdc2018e08",
+    "079ac0bc-f73f-4fa9-b8bb-79da9573af1b",
+    "5082a752-3d19-4500-a521-0b720b61d8ed",
+    "bc0cc1ec-58da-478f-9a21-8a381f11e10f",
+    "8aba5bfc-f765-48d9-a499-52f851ef908b",
+    "14102da4-7f6f-4bda-8e22-976c1180aefa",
+    "90dd8288-cbfe-42ba-80a1-4b4f0ec86b55",
+    "4b4027ea-53da-406a-9f28-aa020b42644a",
+    "4505835d-fa36-4bbb-a9b5-eead989d0b87",
+    "5a9f8987-77a0-4a79-8342-1dfca9c5b442",
+    "c519a51a-bc29-47fc-a287-94ccef4592ff",
+    "762fdae0-d5aa-4b63-bb12-b16a5c75c2d0",
+    "31c581df-28f4-4717-89ee-bb89792b74bd",
+    "971b02ce-f9f4-48ea-9178-992ae45402d9",
+    "2d0b920b-4f32-48a2-a629-ac6fd2bd1e1c",
+    "50f205de-68dd-4f2a-bd28-87fe6a249ff6",
+    "3ae334b1-5d5b-407e-89a7-9904bed505ca",
+    "393c4d35-fb60-4cd0-bbfe-b75473c63a62",
+    "b4225a9a-bb20-474f-89d4-16ac6d4c3aae",
+    "e30577bf-66a7-437d-a0a2-1199b93f8f27",
+    "81d2923a-d0cd-44c7-a67a-b416788ec3c8"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.auth:review-accounts",
+    "title": "Review the targeted accounts",
+    "rationale": "Check for lockouts and any successful login from the same source.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.auth:block-source",
+    "title": "Block the source address",
+    "rationale": "Stops the guessing; check it is not a shared NAT address first.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.auth:enforce-mfa",
+    "title": "Require MFA or keys on the service",
+    "rationale": "Makes password guessing ineffective.",
+    "disruptive": false
+   }
+  ]
+ },
+ {
+  "id": "ad23ae91-0bdd-4989-acd9-071055dd5402",
+  "rule_id": "ares.brute_force.success",
+  "module": "ares",
+  "title": "Successful SSH login to 10.20.0.10 after brute force from 203.0.113.227",
+  "description": "203.0.113.227 logged in to 10.20.0.10 as alice 3 s after crossing the brute-force threshold. The account may be compromised.",
+  "severity": "critical",
+  "risk_score": 80,
+  "confidence": 0.9,
+  "status": "open",
+  "src_ip": "203.0.113.227",
+  "dst_ip": "10.20.0.10",
+  "dst_port": 22,
+  "first_seen": "2026-01-05T12:53:36.187Z",
+  "last_seen": "2026-01-05T12:53:36.187Z",
+  "created_at": "2026-12-29T09:43:40.306Z",
+  "event_count": 1,
+  "detection_latency_ms": 0.009,
+  "mitre": {
+   "tactic": "Initial Access",
+   "technique_id": "T1078",
+   "technique": "Valid Accounts"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "A login succeeded from a source that had just crossed the brute-force threshold.",
+   "observations": [
+    {
+     "key": "failures_before",
+     "label": "Failures from this source in the window",
+     "observed": 49,
+     "threshold": 10,
+     "unit": "failures"
+    },
+    {
+     "key": "seconds_after_threshold",
+     "label": "Time since the threshold was crossed",
+     "observed": 3.2,
+     "threshold": 3600,
+     "unit": "s"
+    },
+    {
+     "key": "username",
+     "label": "Account",
+     "observed": "alice",
+     "threshold": null,
+     "unit": null
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: critical",
+     "points": 70
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [],
+   "sample_auth_event_ids": [
+    "70fc4e50-b42a-48ae-b113-57d6c33be40a"
+   ]
+  },
+  "recommendations": [
+   {
+    "id": "ares.brute_force.success:reset-credentials",
+    "title": "Reset the account's password and sessions",
+    "rationale": "The login followed a brute force and may be the attacker's.",
+    "disruptive": true
+   },
+   {
+    "id": "ares.brute_force.success:review-session",
+    "title": "Review what the session did",
+    "rationale": "Check commands, file access and new connections from the target after the login.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.brute_force.success:isolate-target",
+    "title": "Isolate the target host",
+    "rationale": "Contains a possible intrusion; interrupts its service.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "066790e0-9b7b-4954-8e29-0edb5c7d3510",
+  "rule_id": "ares.connection_rate",
+  "module": "ares",
+  "title": "High connection rate from 203.0.113.197",
+  "description": "203.0.113.197 opened 1129 connections within 60 s.",
+  "severity": "low",
+  "risk_score": 30,
+  "confidence": 0.842,
+  "status": "open",
+  "src_ip": "203.0.113.197",
+  "dst_ip": null,
+  "dst_port": null,
+  "first_seen": "2026-01-05T13:08:23.368Z",
+  "last_seen": "2026-01-05T13:08:36.360Z",
+  "created_at": "2026-12-29T09:43:40.322Z",
+  "event_count": 1129,
+  "detection_latency_ms": 0.038,
+  "mitre": {
+   "tactic": "Impact",
+   "technique_id": "T1498",
+   "technique": "Network Denial of Service"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "1129 connections from one source (threshold 300 in 60 s).",
+   "observations": [
+    {
+     "key": "connections",
+     "label": "Connections",
+     "observed": 1129,
+     "threshold": 300,
+     "unit": "connections"
+    },
+    {
+     "key": "rate_per_s",
+     "label": "Rate",
+     "observed": 18.82,
+     "threshold": 5.0,
+     "unit": "per s"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 60,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: low",
+     "points": 25
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "9b97cd99-d740-4515-bb28-67a3cd279c10",
+    "383f8caf-8d81-45a3-890a-2f59a587098e",
+    "82bc6626-e453-4c0d-af56-5fab10b73a35",
+    "00587344-f740-426e-8091-b2fb0bbc2eae",
+    "e1d2f308-e82a-400d-a7a7-46e8ae6930d9",
+    "6da535ed-54e8-4783-819c-8c6353c2ebae",
+    "39dd5f9e-841f-4ab0-8436-ca091d61e2b8",
+    "f5a570fc-fc73-49f5-9be8-8897aaa2f2cd",
+    "5351e2d4-df50-4bf4-8530-2ca5087bdf2b",
+    "168e972e-7be3-4c2e-b73e-916d22694f50",
+    "b14083e7-708b-43ff-bbde-1f7015755cd9",
+    "d80d3bda-ca57-4399-998c-5acc9c2a60b7",
+    "71697a28-9209-44cb-b697-de313e17e3ad",
+    "25a790f6-c730-421f-afd5-d9e2977fc29a",
+    "61a42691-9bc6-408b-b173-a79a473bf188",
+    "50636f69-a9aa-4f00-bd91-6c8f8f48aa2e",
+    "8286f4e8-d3d8-49de-ad7c-9f7e2e0023d7",
+    "29359e6d-f10b-4b61-a198-efd08f788ac3",
+    "38f1d94a-07a2-450d-9cb9-931fc7c33b8e",
+    "430c2e11-a867-41e8-af73-654d016a9093",
+    "ba299ea8-fe75-461e-a301-09c3313f7cb3",
+    "09292a3d-04c0-4fa9-b6a1-f5e381624f5b",
+    "51426850-0787-45c8-8e6b-d9b002f9b62f",
+    "e9b559e6-834e-4641-9097-0142c59cda9d",
+    "b47db2b3-fb8a-4cf6-804d-271bc270867f",
+    "a9af42c9-8f76-42b4-9148-57eb982b8552",
+    "0863b9e6-ae5f-4ed5-b0ea-7ebddfda26fd",
+    "6ad0c39e-b662-4504-8517-36f65f9671ec",
+    "d054cc51-02f0-4025-a90e-71256f8c1e6f",
+    "e5efa06d-71b0-4f7f-a369-90d7dd5757c7",
+    "734f189e-d7eb-4c9d-b8b4-b4e457ca7ec6",
+    "a1be7ab2-81e5-4117-9ac2-181c0192dfe9",
+    "2e661999-a47e-4032-b539-a6b17964fed5",
+    "bb8b55c9-8013-4efe-b3cd-b05b7272edfe",
+    "e03d77bc-9bcb-4520-9133-8df306287a43",
+    "0a00498f-b2ba-459e-90fa-1d76110814a6",
+    "e4017af7-39fb-4137-a045-03514b0f84d2",
+    "e837f0d5-e491-46f7-8058-4aca4d02f6cd",
+    "053c38e2-e58a-4aae-9d67-20da5e4f4086",
+    "23e3d3ec-7e72-42ad-b8c4-d601849d55dc",
+    "d9c41684-94e6-4fc7-bbf4-0066efa967a9",
+    "2d0d289d-2dac-4dae-b782-97beeca53657",
+    "0e181161-d613-48df-bb60-8617be47d633",
+    "b13c260e-b9a1-42cc-9756-f0bfc3e71b73",
+    "f2530802-312a-4e3f-a7ab-07c3f68feace",
+    "72f7cf52-9c10-4ca6-9e6c-93d4c8a6fb95",
+    "a8fc940b-210c-47c2-b346-997afdf6aa0b",
+    "58d64741-5718-4191-b4b5-ee1c268af9a2",
+    "458a4cd9-9147-4ffe-ab37-ebc527824388",
+    "dcc240af-8473-40be-ad55-190cf4402a43"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.connection_rate:identify-process",
+    "title": "Identify the process opening the connections",
+    "rationale": "Worm-like spreading and misconfigured software both look like this.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.connection_rate:rate-limit-source",
+    "title": "Rate-limit or isolate the source",
+    "rationale": "Contains spreading; may interrupt service.",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "1294bb25-f375-4ca5-b71e-ce6c11bf3727",
+  "rule_id": "ares.port_scan.vertical",
+  "module": "ares",
+  "title": "Vertical port scan of 10.20.0.20 from 203.0.113.197",
+  "description": "203.0.113.197 probed 1129 distinct ports on 10.20.0.20 within 900 s.",
+  "severity": "medium",
+  "risk_score": 60,
+  "confidence": 0.95,
+  "status": "open",
+  "src_ip": "203.0.113.197",
+  "dst_ip": "10.20.0.20",
+  "dst_port": null,
+  "first_seen": "2026-01-05T13:08:23.368Z",
+  "last_seen": "2026-01-05T13:08:36.360Z",
+  "created_at": "2026-12-29T09:43:40.315Z",
+  "event_count": 1129,
+  "detection_latency_ms": 0.011,
+  "mitre": {
+   "tactic": "Discovery",
+   "technique_id": "T1046",
+   "technique": "Network Service Discovery"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "1129 distinct ports probed on one host (threshold 15 in 900 s).",
+   "observations": [
+    {
+     "key": "distinct_ports",
+     "label": "Distinct destination ports",
+     "observed": 1129,
+     "threshold": 15,
+     "unit": "ports"
+    },
+    {
+     "key": "probe_connections",
+     "label": "Probe-like connections in window",
+     "observed": 1129,
+     "threshold": null,
+     "unit": "connections"
+    },
+    {
+     "key": "window_s",
+     "label": "Window",
+     "observed": 900,
+     "threshold": null,
+     "unit": "s"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: medium",
+     "points": 40
+    },
+    {
+     "label": "Observed at 10x the threshold or more",
+     "points": 15
+    },
+    {
+     "label": "External source, internal target",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "9b97cd99-d740-4515-bb28-67a3cd279c10",
+    "383f8caf-8d81-45a3-890a-2f59a587098e",
+    "82bc6626-e453-4c0d-af56-5fab10b73a35",
+    "00587344-f740-426e-8091-b2fb0bbc2eae",
+    "e1d2f308-e82a-400d-a7a7-46e8ae6930d9",
+    "6da535ed-54e8-4783-819c-8c6353c2ebae",
+    "39dd5f9e-841f-4ab0-8436-ca091d61e2b8",
+    "f5a570fc-fc73-49f5-9be8-8897aaa2f2cd",
+    "5351e2d4-df50-4bf4-8530-2ca5087bdf2b",
+    "168e972e-7be3-4c2e-b73e-916d22694f50",
+    "b14083e7-708b-43ff-bbde-1f7015755cd9",
+    "d80d3bda-ca57-4399-998c-5acc9c2a60b7",
+    "71697a28-9209-44cb-b697-de313e17e3ad",
+    "25a790f6-c730-421f-afd5-d9e2977fc29a",
+    "61a42691-9bc6-408b-b173-a79a473bf188",
+    "50636f69-a9aa-4f00-bd91-6c8f8f48aa2e",
+    "8286f4e8-d3d8-49de-ad7c-9f7e2e0023d7",
+    "29359e6d-f10b-4b61-a198-efd08f788ac3",
+    "38f1d94a-07a2-450d-9cb9-931fc7c33b8e",
+    "430c2e11-a867-41e8-af73-654d016a9093",
+    "ba299ea8-fe75-461e-a301-09c3313f7cb3",
+    "09292a3d-04c0-4fa9-b6a1-f5e381624f5b",
+    "51426850-0787-45c8-8e6b-d9b002f9b62f",
+    "e9b559e6-834e-4641-9097-0142c59cda9d",
+    "b47db2b3-fb8a-4cf6-804d-271bc270867f",
+    "a9af42c9-8f76-42b4-9148-57eb982b8552",
+    "0863b9e6-ae5f-4ed5-b0ea-7ebddfda26fd",
+    "6ad0c39e-b662-4504-8517-36f65f9671ec",
+    "d054cc51-02f0-4025-a90e-71256f8c1e6f",
+    "e5efa06d-71b0-4f7f-a369-90d7dd5757c7",
+    "734f189e-d7eb-4c9d-b8b4-b4e457ca7ec6",
+    "a1be7ab2-81e5-4117-9ac2-181c0192dfe9",
+    "2e661999-a47e-4032-b539-a6b17964fed5",
+    "bb8b55c9-8013-4efe-b3cd-b05b7272edfe",
+    "e03d77bc-9bcb-4520-9133-8df306287a43",
+    "0a00498f-b2ba-459e-90fa-1d76110814a6",
+    "e4017af7-39fb-4137-a045-03514b0f84d2",
+    "e837f0d5-e491-46f7-8058-4aca4d02f6cd",
+    "053c38e2-e58a-4aae-9d67-20da5e4f4086",
+    "23e3d3ec-7e72-42ad-b8c4-d601849d55dc",
+    "d9c41684-94e6-4fc7-bbf4-0066efa967a9",
+    "2d0d289d-2dac-4dae-b782-97beeca53657",
+    "0e181161-d613-48df-bb60-8617be47d633",
+    "b13c260e-b9a1-42cc-9756-f0bfc3e71b73",
+    "f2530802-312a-4e3f-a7ab-07c3f68feace",
+    "72f7cf52-9c10-4ca6-9e6c-93d4c8a6fb95",
+    "a8fc940b-210c-47c2-b346-997afdf6aa0b",
+    "58d64741-5718-4191-b4b5-ee1c268af9a2",
+    "458a4cd9-9147-4ffe-ab37-ebc527824388",
+    "dcc240af-8473-40be-ad55-190cf4402a43"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.port_scan.vertical:verify-exposure",
+    "title": "Check which probed services are exposed",
+    "rationale": "List open ports on the target and close anything that should not be reachable from the source's network.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.port_scan.vertical:block-source",
+    "title": "Block the scanning source at the perimeter",
+    "rationale": "Stops further reconnaissance; harmless unless the source is a legitimate scanner (then add it to the rule's allowlist).",
+    "disruptive": true
+   }
+  ]
+ },
+ {
+  "id": "c989b351-b171-444f-8474-3842dd785bd8",
+  "rule_id": "ares.suspicious_port",
+  "module": "ares",
+  "title": "Connection to suspicious port 4444 on 198.51.100.147 from 10.20.1.19",
+  "description": "10.20.1.19 has an established connection to 198.51.100.147 on port 4444, a port associated with backdoors or botnet command channels.",
+  "severity": "high",
+  "risk_score": 60,
+  "confidence": 0.787,
+  "status": "open",
+  "src_ip": "10.20.1.19",
+  "dst_ip": "198.51.100.147",
+  "dst_port": 4444,
+  "first_seen": "2026-01-05T13:08:29.347Z",
+  "last_seen": "2026-01-05T13:49:10.939Z",
+  "created_at": "2026-12-29T09:43:40.333Z",
+  "event_count": 23,
+  "detection_latency_ms": 0.022,
+  "mitre": {
+   "tactic": "Command and Control",
+   "technique_id": "T1571",
+   "technique": "Non-Standard Port"
+  },
+  "incident_id": null,
+  "origin": "live",
+  "run_id": null,
+  "evidence": {
+   "summary": "Established connection to port 4444.",
+   "observations": [
+    {
+     "key": "port",
+     "label": "Destination port",
+     "observed": 4444,
+     "threshold": null,
+     "unit": null
+    },
+    {
+     "key": "connections",
+     "label": "Connections in the last 10 minutes",
+     "observed": 6,
+     "threshold": 1,
+     "unit": "connections"
+    },
+    {
+     "key": "bytes_in",
+     "label": "Bytes received",
+     "observed": 334,
+     "threshold": null,
+     "unit": "bytes"
+    }
+   ],
+   "risk_factors": [
+    {
+     "label": "Rule severity: high",
+     "points": 55
+    },
+    {
+     "label": "Observed at 2x the threshold or more",
+     "points": 5
+    }
+   ],
+   "sample_flow_ids": [
+    "42a08e6b-69e0-42a8-80cc-5b487c69d78f",
+    "420229c5-29ec-448e-90da-05441bcbd84f",
+    "59a79c96-09cf-46f0-b6d6-76a7cf6936fd",
+    "f6c8a38d-f8ad-4d5f-b427-f19e0b4649a5",
+    "62c8e6b5-445c-46f7-9a0f-aba44db9de84",
+    "47040ac3-472c-4379-8b01-9f076c3c9b35",
+    "6445bcbb-4e48-4799-8439-a61a462d87f3",
+    "a93c3b37-efa1-4487-9a10-a9e192372051",
+    "639ec0ce-c8ea-4801-bb54-958d8c6e2628",
+    "4a605ee6-24b8-4bcb-a7a1-49301a4223d0",
+    "78e48123-dc27-40cf-a69a-5e1a56257da4",
+    "a73cb06c-64c6-48d0-ae54-2960e27f56a4",
+    "d1cc94f7-ff63-4853-ae52-3bc6f8245d98",
+    "ad7cd2cf-9cc4-466d-b53f-6f801b38901a",
+    "828c5513-e324-459c-9edb-b1467ec577a3",
+    "f3abbdb3-59ff-4293-b072-121b2b97b836",
+    "822125d4-be07-4f15-a643-b72160f68d21",
+    "abc9b038-61fc-4262-985c-cd398af2e8ac",
+    "8d9d3ab9-9f9f-42ba-93d9-856d8aa9f841",
+    "921b68ca-8285-4c4b-aca4-05bdd1f1838b",
+    "4c0f6eb8-55e3-4922-bed7-3e0fb084bb54",
+    "b9dbddd9-42de-46ae-abb6-02925b7e9d5d",
+    "eaa05d9f-2b09-46bc-b6f0-503864e68176"
+   ],
+   "sample_auth_event_ids": []
+  },
+  "recommendations": [
+   {
+    "id": "ares.suspicious_port:inspect-host",
+    "title": "Inspect the source host for a backdoor or bot",
+    "rationale": "Look for unknown processes holding the connection.",
+    "disruptive": false
+   },
+   {
+    "id": "ares.suspicious_port:block-destination",
+    "title": "Block the destination address and port",
+    "rationale": "Cuts a possible command channel.",
+    "disruptive": true
+   }
+  ]
+ }
+]
