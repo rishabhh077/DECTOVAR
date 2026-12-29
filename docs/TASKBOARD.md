@@ -16,8 +16,8 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M8 | WebSocket hub | P1 | M3 | done; ARMIN's own tests follow in A4 | Slow client cannot stall ingest | `core/` |
 | M9 | Overview, network, analytics endpoints | P1 | M4 | review | Totals reconcile with the lists | `ghost/` `oracle/` |
 | M10 | Reports: PDF, CSV, JSON | P1 | M6 | done | Opens, states its origins, CSV is injection-safe | `oracle/` |
-| M11 | CIPHER feeds and enrichment | P2 | M4 | review (4b4fcf2): DROP + Feodo feeds, `sync-intel`, live `cipher.indicator_match`, intel API; AbuseIPDB keyed and off; 7 tests, no network | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
-| M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | code ready, blocked on dataset (3b4b432): official site 503, Retry-After 24h; recheck 2026-12-30. `/analysis/model` is not_trained with reason and train_command; 5 tests on synthetic fixtures (no metric written) | One command reproduces the metrics file | `phantom/` |
+| M11 | CIPHER feeds and enrichment | P2 | M4 | done: 119 tests; one live download per feed parsed by MIKASA, a sync into a database not run by LEVI | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
+| M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | code done; evaluation blocked, the official UNSW-NB15 site is down (503) | One command reproduces the metrics file | `phantom/` |
 | M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | todo | pcap to alerts, end to end, without root | `sensor/` |
 | M14 | Dockerfiles for both apps, Compose (files only) | P2 | M1 E1 | todo | Files written and reviewed, marked **untested**. Nothing else depends on them | root |
 | M16 | Native setup: npm, venv and local PostgreSQL, without Docker | P1 | M1 | done: followed literally from a fresh clone on macOS at b9bcffb, journey passes; Linux untested | Documented commands go from a clean clone to a running API; the database is set by `DATABASE_URL` alone | `backend/` `.env.example` |
@@ -35,7 +35,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | E6 | Network Activity with topology | P1 | E2 M9 | done; frame rate at 60 nodes not measured yet (A8) | 60 nodes stays smooth; has a table alternative | `/network`; graph and table views |
 | E7 | Incident list and investigation, alert evidence | P1 | E2 M6 | done, except D17 and D18 | Evidence shows observed against threshold | |
 | E8 | Incident Response with approval | P1 | E2 M6 | todo | Says plainly that DECTOVAR executes nothing | |
-| E9 | Reports and Analytics | P1 | E2 M9 M10 | review | Generate and download | |
+| E9 | Reports and Analytics | P1 | E2 M9 M10 | done, except D19 | Generate and download | |
 | E10 | Landing page | P1 | E1 | doing | Previews are the real UI, no invented customers or numbers | |
 | E11 | Threat Intelligence | P2 | E2 M11 | todo | `unavailable` and `no_match` look different | |
 | E12 | AI Analysis | P2 | E2 M12 | todo | Shows evaluation limits; handles `not_trained` | |
@@ -64,7 +64,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 |---|---|---|
 | L1 | Architecture, contract, board, delegation | done |
 | L2 | Integration checkpoint 1: login, run a scenario, alert on screen | done: API by script, screen by EREN's E5 captures |
-| L3 | Integration checkpoint 2: full journey | doing: all ten steps pass over the API and the web proxy; steps 1–9 pass by clicking through the browser at 34efe04; step 10 waits for E9 |
+| L3 | Integration checkpoint 2: full journey | doing: all ten steps pass by clicking through the browser at c51fac6 (LEVI, EREN's database); waits for ARMIN's A6 from a clean database |
 | L4 | README, setup guide, demo script, limitations | todo |
 | L5 | Final review and acceptance | todo |
 | L6 | `docs/DOCKER.md`: separate deployment and testing guide, written after all other work is finished | todo |
@@ -89,8 +89,9 @@ ARMIN adds rows. The owner fixes, ARMIN retests and closes.
 | D11 | medium | MIKASA | A summary report cuts high and critical alerts at 50 and incidents at 25 without saying so. Repro: 210 such alerts in the window, 50 listed, no total next to the list | done (LEVI retest on 3d67587: 50 of 210 stated in content and CSV) |
 | D12 | medium | EREN | `/live` at 1440 px: the flow stream table is wider than its panel, so the origin stamp in the last column is cut off to a sliver. The stamp must be visible without scrolling sideways | open |
 | D13 | medium | EREN | The top bar is see-through while scrolling: on `/live` the run panel's text shows through behind "Demo account" and the account menu, and both become hard to read | open |
-| D14 | low | EREN | `topology.tsx:250` hides the React Flow attribution; its authors ask that only paying subscribers do that, and the console says so. Show it | open |
+| D14 | low | EREN | `topology.tsx:250` hides the React Flow attribution; its authors ask that only paying subscribers do that, and the console says so. Show it | done (shown on /network, checked by LEVI on c51fac6) |
 | D15 | medium | EREN | Shell text in `ink-4` has a contrast of 3.37:1 against the 4.5:1 minimum, 11 nodes on `/command` (ARMIN, `qa/e2e/test_login_shell.py`; first reported as D14) | done (ARMIN retest on web f913998: `qa/e2e` 15/15, shell axe clean at 360/768/1280 px) |
 | D16 | low | EREN | The account button's accessible name does not contain its visible initials (ARMIN; first reported as D15) | done (ARMIN retest on web f913998: `qa/e2e` 15/15, shell axe clean at 360/768/1280 px) |
 | D17 | medium | EREN | The incident and alert lists default to the last 7 days, so older open work is hidden. The contract gives these lists no default window for that reason. Add "All time" and make it the default | open |
 | D18 | low | EREN | Alert evidence says a feature's contribution is "how much it pushed the anomaly score". Contract v1.7: it is the feature's share of the distance from normal traffic, not the model's reasoning | open |
+| D19 | medium | EREN | Toasts are see-through and stack up over the page: after three downloads they cover the "Create report" button on `/reports` for several seconds, and the text behind shows through | open |
