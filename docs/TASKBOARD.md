@@ -11,7 +11,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M3 | Auth, roles, CSRF header, rate limit, audit log, WS tickets | P1 | M1 | done | Contract section passes ARMIN's tests | `core/` |
 | M4 | Ingest pipeline and persistence | P1 | M1 | done | 1000-event batch accepted; bad rows are reported individually | `ghost/` |
 | M5 | ARES rule engine, pure and event-time | P1 | – | done | Unit tests on both sides of every threshold, and out-of-order events | `ares/` |
-| M6 | Orchestrator: dedupe, risk score, correlation, incidents | P1 | M4 M5 | review | `multi_stage` gives one incident, not many | `orchestrator/` `titan/` |
+| M6 | Orchestrator: dedupe, risk score, correlation, incidents | P1 | M4 M5 | done | `multi_stage` gives one incident, not many | `orchestrator/` `titan/` |
 | M7 | Simulation and replay run engine | P1 | M4 | done | Same seed gives same alerts at 1x and 20x | `runs/` |
 | M8 | WebSocket hub | P1 | M3 | todo | Slow client cannot stall ingest | `core/` |
 | M9 | Overview, network, analytics endpoints | P1 | M4 | todo | Totals reconcile with the lists | `ghost/` `oracle/` |
@@ -63,8 +63,8 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | ID | Task | Status |
 |---|---|---|
 | L1 | Architecture, contract, board, delegation | done |
-| L2 | Integration checkpoint 1: login, run a scenario, alert on screen | doing: passes over the API at 9c9e86b (steps 1–8 of `scripts/checkpoint.py`); the screen part waits for E5 |
-| L3 | Integration checkpoint 2: full journey | todo |
+| L2 | Integration checkpoint 1: login, run a scenario, alert on screen | done: API by script, screen by EREN's E5 captures |
+| L3 | Integration checkpoint 2: full journey | doing: steps 1–9 pass over the API at 5763906; step 10 waits for M10, screens for E7–E9 |
 | L4 | README, setup guide, demo script, limitations | todo |
 | L5 | Final review and acceptance | todo |
 | L6 | `docs/DOCKER.md`: separate deployment and testing guide, written after all other work is finished | todo |

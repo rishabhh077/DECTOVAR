@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.4
+# DECTOVAR interface contract v1.5
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -216,6 +216,10 @@ interface ResponseAction { id: string; incident_id: string; incident_ref: string
 | POST | `/actions/{id}/complete` | `{note?}`; only from `approved`. Records that a human did it. DECTOVAR executes nothing |
 | GET | `/users/assignable` | `{items: UserRef[]}` |
 
+**Correlation.** Alerts link when they share an entity (the source, or the internal target) with gaps of up to 30 minutes, within one run or across
+live sensors. An unlinked alert opens an incident when it is high or critical, or when two alerts of different rules, both medium or higher, share an
+entity. Titles are generated until an analyst renames the incident.
+
 ## Threat intelligence (CIPHER)
 
 ```ts
@@ -338,6 +342,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.5 (2026-12-29): how correlation opens and links incidents.
 - v1.4 (2026-12-29): overview definitions, posture shown per origin, optional `comparison` on observations.
 - v1.3 (2026-12-29): allowlist direction, the meaning of the two latencies, optional `evidence.sources`, repeatable incident filters, unknown ingest fields.
 - v1.2 (2026-12-29): refresh race returns 409 instead of ending the session; status codes and return types that MIKASA chose in M2 confirmed;
