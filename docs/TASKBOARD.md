@@ -15,7 +15,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M7 | Simulation and replay run engine | P1 | M4 | done | Same seed gives same alerts at 1x and 20x | `runs/` |
 | M8 | WebSocket hub | P1 | M3 | todo | Slow client cannot stall ingest | `core/` |
 | M9 | Overview, network, analytics endpoints | P1 | M4 | todo | Totals reconcile with the lists | `ghost/` `oracle/` |
-| M10 | Reports: PDF, CSV, JSON | P1 | M6 | todo | Opens, states its origins, CSV is injection-safe | `oracle/` |
+| M10 | Reports: PDF, CSV, JSON | P1 | M6 | review | Opens, states its origins, CSV is injection-safe | `oracle/` |
 | M11 | CIPHER feeds and enrichment | P2 | M4 | todo | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
 | M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | todo | One command reproduces the metrics file | `phantom/` |
 | M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | todo | pcap to alerts, end to end, without root | `sensor/` |
