@@ -18,7 +18,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M10 | Reports: PDF, CSV, JSON | P1 | M6 | done | Opens, states its origins, CSV is injection-safe | `oracle/` |
 | M11 | CIPHER feeds and enrichment | P2 | M4 | done: 119 tests; one live download per feed parsed by MIKASA, a sync into a database not run by LEVI | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
 | M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | code done; evaluation blocked, the official UNSW-NB15 site is down (503) | One command reproduces the metrics file | `phantom/` |
-| M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | doing: labelling fixed; D21 open; live capture and real Zeek output untested | pcap to alerts, end to end, without root | `sensor/` |
+| M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | done; live capture and real Zeek output **untested** | pcap to alerts, end to end, without root | `sensor/` |
 | M14 | Dockerfiles for both apps, Compose (files only) | P2 | M1 E1 | doing: files written, reviewed by reading only, **untested**; D22 open | Files written and reviewed, marked **untested**. Nothing else depends on them | root |
 | M16 | Native setup: npm, venv and local PostgreSQL, without Docker | P1 | M1 | done: followed literally from a fresh clone on macOS at b9bcffb, journey passes; Linux untested | Documented commands go from a clean clone to a running API; the database is set by `DATABASE_URL` alone | `backend/` `.env.example` |
 | M15 | Throughput and latency benchmark | P2 | M6 | done: MIKASA measured 6,405 events/s, p50 270 ms, p95 316 ms under load on a busy M2 laptop; LEVI repeats it on a quiet machine before publishing | Script writes the results file | `bench/` |
@@ -52,7 +52,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | A4 | WebSocket tests | P1 | M8 | todo | Ticket reuse, origin, order, slow client | `qa/api` |
 | A5 | Detection evaluation: P, R, F1, FPR, FNR, latency | P1 | A2 M6 | doing | Script writes the JSON that the API serves | `qa/eval` |
 | A11 | Detection limits: recall against attack intensity (scan rate, guess rate, sources, volume), at and below each threshold | P2 | A5 | done | A curve or table per rule that shows where misses begin. Thresholds are not tuned from it | `qa/eval` |
-| A6 | Browser test of the ten-step journey | P1 | E4–E9 | doing | Passes from a clean database | `qa/e2e` |
+| A6 | Browser test of the ten-step journey | P1 | E4–E9 | done: ten steps, 5 of 5 runs from a reset database, about 41 s each (web d2ef232, API 33d7986); the approval path is still to be added | Passes from a clean database | `qa/e2e` |
 | A7 | Security assessment | P2 | M3 | todo | Written findings with reproduction | `docs/qa/` |
 | A8 | Responsive, accessibility, browser checks | P2 | E14 | todo | 360, 768, 1280, 1920 | `qa/e2e` |
 | A9 | Clean-clone startup check of the README, native services only | P2 | L4 | todo | Followed literally | |
@@ -64,7 +64,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 |---|---|---|
 | L1 | Architecture, contract, board, delegation | done |
 | L2 | Integration checkpoint 1: login, run a scenario, alert on screen | done: API by script, screen by EREN's E5 captures |
-| L3 | Integration checkpoint 2: full journey | doing: all ten steps pass by clicking through the browser at c51fac6 (LEVI, EREN's database); waits for ARMIN's A6 from a clean database |
+| L3 | Integration checkpoint 2: full journey | done: over the API, by hand in the browser (LEVI, c51fac6), and by ARMIN's test from a clean database, 5 of 5 (web d2ef232, API 33d7986) |
 | L4 | README, setup guide, demo script, limitations | doing: README and demo guide first version in, final pass after the last pages |
 | L5 | Final review and acceptance | todo |
 | L6 | `docs/DOCKER.md`: separate deployment and testing guide, written after all other work is finished | todo |
@@ -96,5 +96,5 @@ ARMIN adds rows. The owner fixes, ARMIN retests and closes.
 | D18 | low | EREN | Alert evidence says a feature's contribution is "how much it pushed the anomaly score". Contract v1.7: it is the feature's share of the distance from normal traffic, not the model's reasoning | done (LEVI read the new text in d2ef232; not seen on screen, there is no trained model) |
 | D19 | medium | EREN | Toasts are see-through and stack up over the page: after three downloads they cover the "Create report" button on `/reports` for several seconds, and the text behind shows through | done (LEVI retest in Brave on d2ef232) |
 | D20 | high | MIKASA | Importing a pcap file or a Zeek log stores its events and alerts as `origin: live`, and `--rebase` moves their times to now, so an old recording appears as a live attack. `tests/test_sensor.py:190` expects `live`. Contract v1.8 defines recordings as `replay` | done (LEVI retest on a clean copy of HEAD: a 2024 capture with --rebase is replay in alerts, flows and report; live posture stays 0; deleting it leaves the rest) |
-| D21 | high | MIKASA | `python -m dectovar.sensor pcap file.pcap` reads 0 flows from a valid Ethernet capture and exits 0. `flows.py` opens the file before scapy's layers are imported, so every packet stays raw ("unknown LL type [1]"). The tests import the layers themselves, which hides it. Repro: `--dry-run pcap` in a fresh process on any Ethernet pcap; importing `scapy.layers.l2` and `inet` first gives 60 flows | open (LEVI reproduced) |
+| D21 | high | MIKASA | `python -m dectovar.sensor pcap file.pcap` reads 0 flows from a valid Ethernet capture and exits 0. `flows.py` opens the file before scapy's layers are imported, so every packet stays raw ("unknown LL type [1]"). The tests import the layers themselves, which hides it. Repro: `--dry-run pcap` in a fresh process on any Ethernet pcap; importing `scapy.layers.l2` and `inet` first gives 60 flows | done (LEVI retest on 9d53052: the real command reads Ethernet, raw IP, loopback and pcapng files; a file with no IP traffic is an error) |
 | D22 | medium | MIKASA | Docker files, found by reading: (1) `frontend.Dockerfile` copies `/app/public`; `frontend/public` is an empty folder that git does not track, so the build fails from a fresh clone; (2) `NEXT_PUBLIC_WS_URL` is set only at build time, but `src/proxy.ts` also reads it when running, so the page's security policy would allow `ws://127.0.0.1:8000` while the browser uses `ws://localhost:8000`; (3) `TRUSTED_PROXIES` trusts the whole subnet, including the gateway that host traffic comes through, so a client on port 8000 could forge its address | open (LEVI, not run: no Docker) |

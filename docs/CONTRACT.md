@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.9
+# DECTOVAR interface contract v1.10
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -269,8 +269,8 @@ Every number in `Evaluation` is read from a file written by the evaluation scrip
 | GET | `/overview?window=` | `Overview` |
 | GET | `/analytics/trends?window=` | `{series: {ts, info, low, medium, high, critical}[]}` alert counts |
 | GET | `/analytics/detections?window=` | `{rules: {rule_id, name, alerts, resolved, false_positives, false_positive_rate: number | null, median_latency_ms: number | null}[]}`. The rate is over triaged alerts and null when none are triaged |
-| GET | `/analytics/evaluation` | `{rules: Evaluation | null, model: Evaluation | null, throughput: {events_per_second, p50_latency_ms, p95_latency_ms, hardware, measured_at} | null}` |
-| – | *evaluation files* | `RULE_EVALUATION_PATH` (default `qa/eval/results/rules.json`) and `MODEL_EVALUATION_PATH`. Missing or invalid file → null and a log line |
+| GET | `/analytics/evaluation` | `{rules: Evaluation | null, model: Evaluation | null, throughput: {events_per_second, p50_latency_ms, p95_latency_ms, hardware, measured_at} | null, detection_limits: DetectionLimits | null}` |
+| – | *evaluation files* | `RULE_EVALUATION_PATH` (default `qa/eval/results/rules.json`), `DETECTION_LIMITS_PATH` (default `qa/limits/results/limits.json`) and `MODEL_EVALUATION_PATH`. Missing or invalid file → null and a log line |
 | GET / POST | `/reports` | POST `{kind: "summary" | "incident", title?, window?, incident_id?, origin?}` → `Report` |
 | GET | `/reports/{id}` | `Report & {content: object}` |
 | GET | `/reports/{id}/download?format=pdf\|csv\|json` | file. CSV cells are escaped against formula injection |
@@ -283,6 +283,10 @@ interface Overview {
   top_incidents: Incident[]; recent_alerts: Alert[];
   modules: { module: Module; state: "operational" | "degraded" | "idle"; detail: string }[];
   origins: Record<Origin, number>;      // events by origin, so the UI can say what the page is made of
+}
+interface DetectionLimits {              // qa/limits/results/limits.json, served as the sweep wrote it
+  generated_at: string; note: string; seeds: number[] | number;
+  rows: { attack: string; rule: string; unit: string; value: number; trials: number; detected: number; recall: number; other_rules_on_misses: string[] }[];
 }
 interface Report { id: string; kind: "summary" | "incident"; title: string; created_by: UserRef; created_at: string; window: string | null; incident_id: string | null; origins: Origin[] }
 ```
@@ -362,6 +366,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.10 (2026-12-29): `detection_limits` on `/analytics/evaluation`, so the limits are always shown next to the metrics.
 - v1.9 (2026-12-29): optional `batch_id` on `/ingest`, so a resend is not stored twice.
 - v1.8 (2026-12-29): imported recordings are `replay`, through an optional `recording` on `/ingest`.
 - v1.7 (2026-12-29): `ModelInfo.reason` and `train_command`; what `contribution` means; how the PHANTOM threshold is set.
