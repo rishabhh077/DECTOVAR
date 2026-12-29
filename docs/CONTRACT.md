@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.13
+# DECTOVAR interface contract v1.14
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -229,7 +229,7 @@ interface Provider { id: string; name: string; kind: "feed" | "lookup"; state: P
 interface IpReport {
   ip: string; is_internal: boolean;
   verdict: "malicious" | "suspicious" | "no_match" | "unavailable";   // "no_match" is not "safe"
-  sources: { provider_id: string; provider: string; state: ProviderState; listed: boolean | null; score: number | null; categories: string[]; detail: string | null; as_of: string | null }[];
+  sources: { provider_id: string; provider: string; state: ProviderState; listed: boolean | null; score: number | null; categories: string[]; detail: string | null; as_of: string | null /* the date of the source's data, the same whether or not the address is listed; our download time only if the source gives no date */ }[];
   activity: { flows: number; alerts: number; first_seen: string | null; last_seen: string | null };
   related_alerts: Alert[]; related_incidents: Incident[];
 }
@@ -367,6 +367,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.14 (2026-12-30): meaning of `IpReport.sources[].as_of` (D34).
 - v1.13 (2026-12-30): `Provider.attribution` and `data_as_of`, served since M11 but missing here. Accepted events stamped up to 5 minutes ahead count in totals and in the last bucket of a series.
 - v1.12 (2026-12-29): `ResponseAction.origin`, so an action on a simulated incident carries its stamp.
 - v1.11 (2026-12-29): `Rule.updated_at` is null for a rule nobody has changed (it was a made-up date).
