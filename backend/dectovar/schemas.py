@@ -754,6 +754,9 @@ class Evaluation(Schema):
 
 
 class ModelInfo(Schema):
+    model_config = ConfigDict(
+        from_attributes=True, populate_by_name=True, json_schema_serialization_defaults_required=False
+    )
     status: Literal["ready", "not_trained"]
     name: str
     version: str
@@ -763,6 +766,9 @@ class ModelInfo(Schema):
     features: list[ModelFeature]
     threshold: float | None
     evaluation: Evaluation | None
+    # optional: why the model is not trained, and the command that trains it (null when ready)
+    reason: str | None = None
+    train_command: str | None = None
 
 
 class Anomaly(Schema):

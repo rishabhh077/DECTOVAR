@@ -3,7 +3,11 @@
 Engine and API: FastAPI, PostgreSQL 16, Python 3.12. No Docker needed. The interface is `docs/CONTRACT.md`;
 the running API serves `/api/v1/openapi.json`.
 
-## Native setup (macOS with Homebrew; Linux is the same with your package manager)
+## Native setup (macOS with Homebrew)
+
+Tested on macOS from a fresh clone. Not tested: Linux (use your package manager for Python 3.12, PostgreSQL 16
+and Node; the remaining commands are the same) and the `brew install` line itself (the test machine already had
+the packages).
 
 From a clean clone, copy and paste in order. `DB` names the database; change it to use a separate one.
 
@@ -43,6 +47,10 @@ cp .env.example .env.local     # API at 127.0.0.1:8000; edit both lines if you c
 npm ci
 npm run dev                    # http://127.0.0.1:3000
 ```
+
+The anomaly model (PHANTOM) is optional and off until it is trained on the official UNSW-NB15 files; see
+`docs/ML.md`. Put `UNSW_NB15_training-set.csv` and `UNSW_NB15_testing-set.csv` in `backend/data/raw/unsw/`, run
+`.venv/bin/python -m dectovar.phantom.train`, and restart the API.
 
 Tests, from `backend/` (each run uses its own schema in `dectovar_test`, created and dropped automatically):
 

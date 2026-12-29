@@ -235,7 +235,15 @@ class Pipeline:
                         if c is not None:
                             cands.append(c)
                     p = phantom_by_id.get(ev.id)
-                    if p is not None and p[2]:
+                    ps = self.engine.settings.get("phantom.flow_anomaly")
+                    if (
+                        p is not None
+                        and p[2]
+                        and ps is not None
+                        and ps.enabled
+                        and p[0] >= ps.params.get("min_score", 0.0)
+                        and not ps.allowed(ev.src_ip)
+                    ):
                         cands.append(phantom_candidate(ev, p, self.engine.settings))
                 for c in cands:
                     res = self.dedupe.apply(c)

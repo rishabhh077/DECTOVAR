@@ -48,6 +48,9 @@ async def startup(app: FastAPI) -> None:
     from dectovar.titan import correlate
 
     correlate.install()
+    from dectovar.phantom.model import load_installed
+
+    load_installed()
     await hub.start()
     for fn in _starters:
         await fn(app)
