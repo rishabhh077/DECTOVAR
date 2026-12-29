@@ -158,7 +158,11 @@ def test_approval_path(browser: Browser, world: dict[str, Any]) -> None:  # noqa
     dialog.get_by_label("What was done (optional)").fill("Firewall rule 4021 added by hand.")
     dialog.get_by_role("button", name="Record as carried out").click()
     expect(dialog).to_have_count(0)
-    done = actions_of(world)[by_analyst]
+    for _ in range(20):  # the dialog closes as the request goes out; poll until the API has it
+        done = actions_of(world)[by_analyst]
+        if done["status"] == "completed":
+            break
+        a.wait_for_timeout(250)
     assert done["status"] == "completed" and done["completed_at"] and done["execution"] == "manual", done
     expect(card(a, by_analyst)).to_have_count(0)  # it left the "To carry out" queue
     queue(a, "Carried out")

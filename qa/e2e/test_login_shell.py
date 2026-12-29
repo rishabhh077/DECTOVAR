@@ -20,8 +20,12 @@ import pytest
 from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import Browser, BrowserContext, Page, expect, sync_playwright
 
-WEB = "http://127.0.0.1:3001"
-API = "http://127.0.0.1:8001/api/v1"
+# ARMIN's own copies only. DECTOVAR_QA_DOCKER=1 targets the Docker retest (M14) on localhost:3000 and :8000,
+# which LEVI hands over with the native servers stopped; nothing else is allowed.
+if os.environ.get("DECTOVAR_QA_DOCKER") == "1":
+    WEB, API = "http://localhost:3000", "http://localhost:8000/api/v1"
+else:
+    WEB, API = "http://127.0.0.1:3001", "http://127.0.0.1:8001/api/v1"
 WIDTHS = [360, 768, 1280]
 SHELL = "/command"
 
