@@ -13,9 +13,9 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | M5 | ARES rule engine, pure and event-time | P1 | – | done | Unit tests on both sides of every threshold, and out-of-order events | `ares/` |
 | M6 | Orchestrator: dedupe, risk score, correlation, incidents | P1 | M4 M5 | done | `multi_stage` gives one incident, not many | `orchestrator/` `titan/` |
 | M7 | Simulation and replay run engine | P1 | M4 | done | Same seed gives same alerts at 1x and 20x | `runs/` |
-| M8 | WebSocket hub | P1 | M3 | review | Slow client cannot stall ingest | `core/` |
+| M8 | WebSocket hub | P1 | M3 | done; ARMIN's own tests follow in A4 | Slow client cannot stall ingest | `core/` |
 | M9 | Overview, network, analytics endpoints | P1 | M4 | review | Totals reconcile with the lists | `ghost/` `oracle/` |
-| M10 | Reports: PDF, CSV, JSON | P1 | M6 | doing: works, D10 and D11 open | Opens, states its origins, CSV is injection-safe | `oracle/` |
+| M10 | Reports: PDF, CSV, JSON | P1 | M6 | done | Opens, states its origins, CSV is injection-safe | `oracle/` |
 | M11 | CIPHER feeds and enrichment | P2 | M4 | todo | Offline shows `stale` or `never_synced`, never "clean" | `cipher/` |
 | M12 | PHANTOM training, inference, evaluation on UNSW-NB15 | P2 | M4 | todo | One command reproduces the metrics file | `phantom/` |
 | M13 | Sensor: pcap file, live interface, Zeek conn.log | P2 | M4 | todo | pcap to alerts, end to end, without root | `sensor/` |
@@ -30,9 +30,9 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | E1 | Next.js skeleton, tokens, type, core components, `DESIGN.md` | P1 | – | done | Builds under `strict` | `frontend/` |
 | E2 | API client, auth flow, WebSocket client with resync | P1 | M2 M3 | done | Handles 401 refresh, reconnect and `seq` gaps | `lib/` |
 | E3 | App shell, login, demo entry, page transitions | P1 | E1 | review | Keyboard usable; works at 360 px | `app/` |
-| E4 | Command Centre | P1 | E2 M9 | doing | Real data; origin labelled | |
-| E5 | Live Threat Monitor with run controls | P1 | E2 M7 M8 | review | Start a scenario, watch alerts arrive | `/live`; frame-batched, capped, pausable |
-| E6 | Network Activity with topology | P1 | E2 M9 | review | 60 nodes stays smooth; has a table alternative | `/network`; graph and table views |
+| E4 | Command Centre | P1 | E2 M9 | done | Real data; origin labelled | |
+| E5 | Live Threat Monitor with run controls | P1 | E2 M7 M8 | done, except D12 | Start a scenario, watch alerts arrive | `/live`; frame-batched, capped, pausable |
+| E6 | Network Activity with topology | P1 | E2 M9 | done; frame rate at 60 nodes not measured yet (A8) | 60 nodes stays smooth; has a table alternative | `/network`; graph and table views |
 | E7 | Incident list and investigation, alert evidence | P1 | E2 M6 | todo | Evidence shows observed against threshold | |
 | E8 | Incident Response with approval | P1 | E2 M6 | todo | Says plainly that DECTOVAR executes nothing | |
 | E9 | Reports and Analytics | P1 | E2 M9 M10 | todo | Generate and download | |
@@ -85,5 +85,7 @@ ARMIN adds rows. The owner fixes, ARMIN retests and closes.
 | D7 | low | MIKASA | `/ingest` answers 501 before checking `X-Sensor-Key`: no key, a bad key, a user token and a deleted sensor's key all give 501, not 401. Repro: `test_roles_live.py -k ingest`, `test_auth_live.py -k "ingest_and or sensor_key"` | done (ARMIN retest on b80fa5f: missing, bad and deleted-sensor keys and user tokens → 401 on /ingest) |
 | D8 | high | MIKASA | `pipeline.process` changes engine and dedupe state before the database commit. If the write fails, memory holds an alert that has no row: later activity updates nothing and the attack goes unreported until the quiet period ends. Found by code review, not yet reproduced | review (c587bd5: the failed batch's events are removed from the rule windows and updated alerts reloaded; tests/qa/test_d8_resend.py passes) |
 | D9 | medium | MIKASA | `engine.py:279` passes source and destination to the allowlist, so allowlisting a host also hides attacks against it. Contract v1.3 defines the direction | done (ARMIN retest on 015bc5d: `backend/tests/qa/test_d9_allowlist.py` 7/7 pass; on 460d13d 3 fail exactly at the bug and both exceptions) |
-| D10 | high | MIKASA | A summary report can show simulated incidents while stating `origins: []` and "This report contains no events": `origins` counts flows, sign-ins and alerts in the window, but incidents are listed by `updated_at`. Repro: age all events and alerts by 3 days, update an incident today, `POST /reports {"kind":"summary","window":"24h"}` | review |
-| D11 | medium | MIKASA | A summary report cuts high and critical alerts at 50 and incidents at 25 without saying so. Repro: 210 such alerts in the window, 50 listed, no total next to the list | review |
+| D10 | high | MIKASA | A summary report can show simulated incidents while stating `origins: []` and "This report contains no events": `origins` counts flows, sign-ins and alerts in the window, but incidents are listed by `updated_at`. Repro: age all events and alerts by 3 days, update an incident today, `POST /reports {"kind":"summary","window":"24h"}` | done (LEVI retest on 3d67587: aged repro now gives origins [simulation] and the simulated statement) |
+| D11 | medium | MIKASA | A summary report cuts high and critical alerts at 50 and incidents at 25 without saying so. Repro: 210 such alerts in the window, 50 listed, no total next to the list | done (LEVI retest on 3d67587: 50 of 210 stated in content and CSV) |
+| D12 | medium | EREN | `/live` at 1440 px: the flow stream table is wider than its panel, so the origin stamp in the last column is cut off to a sliver. The stamp must be visible without scrolling sideways | open |
+| D13 | medium | EREN | The top bar is see-through while scrolling: on `/live` the run panel's text shows through behind "Demo account" and the account menu, and both become hard to read | open |
