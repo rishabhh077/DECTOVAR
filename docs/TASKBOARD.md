@@ -90,7 +90,7 @@ ARMIN adds rows. The owner fixes, ARMIN retests and closes.
 | D12 | medium | EREN | `/live` at 1440 px: the flow stream table is wider than its panel, so the origin stamp in the last column is cut off to a sliver. The stamp must be visible without scrolling sideways | open |
 | D13 | medium | EREN | The top bar is see-through while scrolling: on `/live` the run panel's text shows through behind "Demo account" and the account menu, and both become hard to read | open |
 | D14 | low | EREN | `topology.tsx:250` hides the React Flow attribution; its authors ask that only paying subscribers do that, and the console says so. Show it | open |
-| D15 | medium | EREN | Shell text in `ink-4` has a contrast of 3.37:1 against the 4.5:1 minimum, 11 nodes on `/command` (ARMIN, `qa/e2e/test_login_shell.py`; first reported as D14) | open |
-| D16 | low | EREN | The account button's accessible name does not contain its visible initials (ARMIN; first reported as D15) | open |
+| D15 | medium | EREN | Shell text in `ink-4` has a contrast of 3.37:1 against the 4.5:1 minimum, 11 nodes on `/command` (ARMIN, `qa/e2e/test_login_shell.py`; first reported as D14) | done (ARMIN retest on web f913998: `qa/e2e` 15/15, shell axe clean at 360/768/1280 px) |
+| D16 | low | EREN | The account button's accessible name does not contain its visible initials (ARMIN; first reported as D15) | done (ARMIN retest on web f913998: `qa/e2e` 15/15, shell axe clean at 360/768/1280 px) |
 | D17 | medium | EREN | The incident and alert lists default to the last 7 days, so older open work is hidden. The contract gives these lists no default window for that reason. Add "All time" and make it the default | open |
 | D18 | low | EREN | Alert evidence says a feature's contribution is "how much it pushed the anomaly score". Contract v1.7: it is the feature's share of the distance from normal traffic, not the model's reasoning | open |
