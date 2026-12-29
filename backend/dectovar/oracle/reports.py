@@ -396,7 +396,7 @@ def render_csv(c: dict[str, Any]) -> str:
             row(e["ts"], e["kind"], e["title"], e["detail"], (e.get("actor") or {}).get("name"))
         row()
         row("section", "actions")
-        row("title", "status", "disruptive", "requested_by", "decided_by", "completed_at", "rationale")
+        row("title", "status", "disruptive", "requested_by", "decided_by", "completed_at", "rationale", "origin")
         for a in inc["actions"]:
             row(
                 a["title"],
@@ -406,6 +406,7 @@ def render_csv(c: dict[str, Any]) -> str:
                 (a.get("decided_by") or {}).get("name"),
                 a["completed_at"],
                 a["rationale"],
+                a.get("origin") or inc.get("origin"),  # snapshots before v1.12 have it on the incident only
             )
     return buf.getvalue()
 
@@ -593,7 +594,7 @@ def render_pdf(c: dict[str, Any]) -> bytes:
         ]
         story.append(
             table(
-                ["Action", "Status", "Disruptive", "Requested by", "Decided by"],
+                ["Action", "Status", "Disruptive", "Requested by", "Decided by", "Origin"],
                 [
                     [
                         a["title"],
@@ -601,10 +602,11 @@ def render_pdf(c: dict[str, Any]) -> bytes:
                         "yes" if a["disruptive"] else "no",
                         (a.get("requested_by") or {}).get("name", ""),
                         (a.get("decided_by") or {}).get("name", ""),
+                        a.get("origin") or inc.get("origin", ""),
                     ]
                     for a in inc["actions"]
                 ]
-                or [["None", "", "", "", ""]],
+                or [["None", "", "", "", "", ""]],
             )
         )
     doc.build(story)

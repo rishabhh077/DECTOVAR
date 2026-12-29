@@ -115,6 +115,7 @@ def action_out(a: models.ResponseAction) -> ResponseAction:
         decision_note=a.decision_note,
         completed_at=a.completed_at,
         created_at=a.created_at,
+        origin=a.incident.origin,  # type: ignore[arg-type]
     )
 
 

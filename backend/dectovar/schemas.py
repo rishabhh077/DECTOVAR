@@ -599,6 +599,7 @@ class ResponseAction(Schema):
     completed_at: UtcDatetime | None
     execution: Literal["manual"] = "manual"
     created_at: UtcDatetime
+    origin: Origin  # always its incident's origin (contract v1.12)
 
 
 class IncidentDetail(Incident):

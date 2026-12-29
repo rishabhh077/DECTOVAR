@@ -10770,6 +10770,15 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "live",
+              "replay",
+              "simulation"
+            ],
+            "title": "Origin"
           }
         },
         "type": "object",
@@ -10788,7 +10797,8 @@
           "decision_note",
           "completed_at",
           "execution",
-          "created_at"
+          "created_at",
+          "origin"
         ],
         "title": "ResponseAction"
       },

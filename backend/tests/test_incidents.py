@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -266,3 +267,56 @@ def test_rule_updated_at_is_null_until_changed(api: Api) -> None:
     after = {x["id"]: x["updated_at"] for x in admin.get("/api/v1/rules").json()["items"]}
     assert after["ares.connection_rate"] == r.json()["updated_at"]
     assert all(v is None for k, v in after.items() if k != "ares.connection_rate")
+
+
+def _pdf_text(data: bytes) -> str:
+    """Text drawn in a reportlab PDF: the page streams, ASCII85- and Flate-decoded when encoded."""
+    import base64
+    import re
+    import zlib
+
+    out = []
+    for m in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S):
+        raw = m.group(1).strip()
+        if raw.endswith(b"~>"):
+            raw = base64.a85decode(raw.removesuffix(b"~>").replace(b"\n", b""))
+        with contextlib.suppress(zlib.error):
+            raw = zlib.decompress(raw)
+        out.append(raw.decode("latin-1"))
+    return "\n".join(out)
+
+
+def test_actions_carry_their_incident_origin(api: Api) -> None:
+    """D25 / contract v1.12: an action states its incident's origin in every answer and in reports."""
+    admin, _ = scan(api)  # a live scan
+    api.make_user("admin2@x.test", "admin")
+    admin2 = api.login("admin2@x.test")
+    live_alert = admin.get("/api/v1/alerts?origin=live").json()["items"][0]["id"]
+    live_inc = admin.post(f"/api/v1/alerts/{live_alert}/escalate", json={}, headers=H).json()["id"]
+    rid = fast_run(api, admin, "multi_stage")
+    sim_inc = admin.get(f"/api/v1/incidents?run_id={rid}").json()["items"][0]["id"]
+    body = {"title": "Block the source", "rationale": "scanner", "target": "198.51.100.9", "disruptive": False}
+    want = {live_inc: "live", sim_inc: "simulation"}
+    ids = {}
+    for iid, origin in want.items():
+        act = admin.post(f"/api/v1/incidents/{iid}/actions", json=body, headers=H).json()
+        assert act["origin"] == origin
+        ids[iid] = act["id"]
+        d = admin2.post(f"/api/v1/actions/{act['id']}/decision", json={"decision": "approve"}, headers=H).json()
+        assert d["origin"] == origin
+        c = admin.post(f"/api/v1/actions/{act['id']}/complete", json={}, headers=H).json()
+        assert c["origin"] == origin
+        assert [a["origin"] for a in admin.get(f"/api/v1/incidents/{iid}").json()["actions"]] == [origin]
+    listed = {a["id"]: a["origin"] for a in admin.get("/api/v1/actions").json()["items"]}
+    assert listed == {ids[live_inc]: "live", ids[sim_inc]: "simulation"}
+
+    rep = admin.post("/api/v1/reports", json={"kind": "incident", "incident_id": sim_inc}, headers=H).json()
+    js = admin.get(f"/api/v1/reports/{rep['id']}/download?format=json").json()
+    assert [a["origin"] for a in js["content"]["incident"]["actions"]] == ["simulation"]
+    csv_text = admin.get(f"/api/v1/reports/{rep['id']}/download?format=csv").content.decode("utf-8-sig")
+    section = csv_text.split("section,actions", 1)[1].strip().splitlines()
+    assert section[0].endswith(",origin") and section[1].endswith(",simulation")
+    pdf = admin.get(f"/api/v1/reports/{rep['id']}/download?format=pdf")
+    assert pdf.status_code == 200
+    text = _pdf_text(pdf.content)
+    assert "Origin" in text and "simulation" in text
