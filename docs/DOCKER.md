@@ -118,6 +118,18 @@ Results from 30 December 2026. After changing the Docker files, run the list aga
 
 **Never add `-v` to `docker compose down`.** It deletes the database and every report in it.
 
+### Put a trained model into the containers
+
+Train it natively first ([ML.md](ML.md)), then copy the three files into the data volume and restart the API:
+
+```bash
+docker compose exec -T backend mkdir -p /app/data/models
+for f in phantom.joblib evaluation.json training.json; do
+  docker compose exec -T backend sh -c "cat > /app/data/models/$f" < backend/data/models/$f
+done
+docker compose restart backend
+```
+
 ## 6. If something goes wrong
 
 | What you see | Likely cause |
