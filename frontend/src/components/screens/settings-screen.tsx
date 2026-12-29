@@ -69,6 +69,8 @@ export function SettingsScreen() {
 
 function RulesSection({ canEdit }: { canEdit: boolean }) {
   const rules = useResource("rules", (s) => endpoints.rules(s));
+  const model = useResource("model", (s) => endpoints.model(s));
+  const modelReady = model.data ? model.data.status === "ready" : null;
   const [saved, setSaved] = useState<Record<string, Rule>>({});
   if (rules.status === "loading") return <Panel className="p-5"><SkeletonRows rows={6} /></Panel>;
   if (rules.status === "error" && !rules.data) return <ErrorState error={rules.error} onRetry={rules.reload} />;
@@ -82,7 +84,7 @@ function RulesSection({ canEdit }: { canEdit: boolean }) {
           <PanelBody>
             <ul className="space-y-2.5">
               {rs.map((r) => (
-                <RuleRow key={r.id} rule={r} canEdit={canEdit} onSaved={(n) => setSaved((s) => ({ ...s, [n.id]: n }))} />
+                <RuleRow key={r.id} rule={r} canEdit={canEdit} modelReady={modelReady} onSaved={(n) => setSaved((s) => ({ ...s, [n.id]: n }))} />
               ))}
             </ul>
           </PanelBody>

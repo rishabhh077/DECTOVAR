@@ -59,6 +59,7 @@ export function AlertScreen({ alertId }: { alertId: string }) {
     return (
       <Page>
         <BackLink />
+        <h1 className="mb-4 font-display text-[26px] leading-8 font-semibold tracking-[-0.015em] text-ink">{res.error.status === 404 ? "Alert not found" : "Alert unavailable"}</h1>
         <ErrorState
           error={res.error}
           onRetry={res.reload}
@@ -207,7 +208,7 @@ export function AlertScreen({ alertId }: { alertId: string }) {
           </Panel>
         </div>
 
-        <aside className="min-w-0 space-y-5">
+        <aside className="min-w-0 space-y-5" aria-label="Details">
           <Panel aria-labelledby="risk-title">
             <PanelHeader id="risk-title" title="Severity and risk" description="The score is the sum of the reasons below." />
             <PanelBody>

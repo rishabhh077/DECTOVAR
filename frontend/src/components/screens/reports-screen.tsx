@@ -143,7 +143,7 @@ export function ReportsScreen() {
           </Panel>
         </div>
 
-        <aside className="min-w-0">
+        <aside className="min-w-0" aria-label="Create a report">
           <Panel aria-labelledby="create-title" className="xl:sticky xl:top-20">
             <PanelHeader id="create-title" title="Create a report" description="A summary covers a window; an incident report covers one incident in full." />
             <PanelBody>

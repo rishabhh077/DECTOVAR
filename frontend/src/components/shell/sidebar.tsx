@@ -56,7 +56,7 @@ export function SidebarNav({ onNavigate, idPrefix = "rail" }: { onNavigate?: () 
 
 export function Sidebar() {
   return (
-    <aside className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-line bg-rail lg:flex">
+    <aside aria-label="Sidebar" className="sticky top-0 hidden h-dvh w-[248px] shrink-0 flex-col border-r border-line bg-rail lg:flex">
       <div className="flex h-15 items-center px-5">
         <Link href="/command" className="flex items-center rounded-sm" aria-label="DECTOVAR, Command Centre">
           <Wordmark />

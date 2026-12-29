@@ -203,7 +203,11 @@ export function UsersPanel({ meId }: { meId: string | null }) {
   async function apply(u: User, patch: { role?: Role; is_active?: boolean }) {
     try {
       await endpoints.patchUser(u.id, patch);
-      toast.push({ tone: "success", title: "User updated", body: `${u.name}. Their sessions were signed out.` });
+      toast.push({
+        tone: "success",
+        title: "User updated",
+        body: patch.is_active === true ? `${u.name} can sign in again.` : `${u.name}. Their sessions were signed out.`,
+      });
     } catch (err) {
       toast.push({
         tone: "error",
@@ -392,12 +396,21 @@ function AddUser({ onDone }: { onDone: () => void }) {
 
 const PAGE = 50;
 
+function detailValue(v: unknown): string {
+  if (v && typeof v === "object" && !Array.isArray(v) && "from" in v && "to" in v) {
+    const o = v as { from: unknown; to: unknown };
+    return `${detailValue(o.from)} → ${detailValue(o.to)}`;
+  }
+  if (v === null || v === undefined || v === "") return "none";
+  return typeof v === "object" ? JSON.stringify(v) : String(v);
+}
+
 /** Detail as plain text, key: value. Rendered as text, never as HTML. */
 export function auditDetail(d: AuditEntry["detail"]): string {
   if (!d || typeof d !== "object") return "";
   return Object.entries(d)
     .filter(([, v]) => v !== null && v !== undefined && v !== "")
-    .map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`)
+    .map(([k, v]) => `${k}: ${detailValue(v)}`)
     .join(" · ");
 }
 

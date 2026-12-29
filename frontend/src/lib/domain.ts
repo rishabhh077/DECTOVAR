@@ -79,7 +79,7 @@ export const MODULE_INFO: readonly ModuleInfo[] = [
     name: "PHANTOM",
     role: "Behavioural analysis",
     summary:
-      "An Isolation Forest scores each flow against learned behaviour and reports which features pushed the score, next to the model's measured limits.",
+      "An Isolation Forest scores each flow by how unlike normal traffic it is, and shows which features put it furthest from normal. It needs a trained model to score anything.",
   },
   {
     id: "cipher",

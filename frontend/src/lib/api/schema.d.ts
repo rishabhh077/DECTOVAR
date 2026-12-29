@@ -2528,11 +2528,8 @@ export interface components {
             alerts_24h: number;
             /** False Positives 24H */
             false_positives_24h: number;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
+            /** Updated At */
+            updated_at: string | null;
         };
         /** RuleCounts */
         RuleCounts: {

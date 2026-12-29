@@ -18,8 +18,16 @@ function paramText(r: Rule) {
   return r.params.map((p) => `${p.label} ${formatInt(p.value)}${p.unit ? ` ${p.unit}` : ""}`).join(" · ");
 }
 
-export function RuleRow({ rule: r, canEdit, onSaved }: { rule: Rule; canEdit: boolean; onSaved: (r: Rule) => void }) {
+/** On in settings is not the same as able to fire: PHANTOM's rule needs a trained model. */
+export function ruleRunState(r: Pick<Rule, "id" | "enabled">, modelReady: boolean | null): { label: string; live: boolean } {
+  if (!r.enabled) return { label: "Off", live: false };
+  if (r.id.startsWith("phantom.") && modelReady === false) return { label: "On, but waiting for a trained model", live: false };
+  return { label: "On", live: true };
+}
+
+export function RuleRow({ rule: r, canEdit, onSaved, modelReady = null }: { rule: Rule; canEdit: boolean; onSaved: (r: Rule) => void; modelReady?: boolean | null }) {
   const [open, setOpen] = useState(false);
+  const run = ruleRunState(r, modelReady);
   const bodyId = useFieldId("rule-body");
   return (
     <li className="rounded-md border border-line bg-sunken">
@@ -27,8 +35,13 @@ export function RuleRow({ rule: r, canEdit, onSaved }: { rule: Rule; canEdit: bo
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">
             <span className="text-[14px] font-medium text-ink">{r.name}</span>
-            <span className={cn("rounded-sm border px-1.5 text-[11.5px] leading-5", r.enabled ? "border-[oklch(0.76_0.15_162/0.45)] text-emerald" : "border-line-strong text-ink-3")}>
-              {r.enabled ? "On" : "Off"}
+            <span
+              className={cn(
+                "rounded-sm border px-1.5 text-[11.5px] leading-5",
+                run.live ? "border-[oklch(0.76_0.15_162/0.45)] text-emerald" : r.enabled ? "border-[oklch(0.8_0.15_72/0.4)] text-sev-medium" : "border-line-strong text-ink-3",
+              )}
+            >
+              {run.label}
             </span>
           </span>
           <span className="mt-0.5 block font-mono text-[11.5px] text-ink-3">{r.id}</span>
@@ -50,7 +63,12 @@ export function RuleRow({ rule: r, canEdit, onSaved }: { rule: Rule; canEdit: bo
               MITRE ATT&amp;CK {r.mitre.tactic}: <span className="font-mono text-ink-2">{r.mitre.technique_id}</span> {r.mitre.technique}
             </p>
           ) : null}
-          <p className="mt-1.5 text-[12px] text-ink-3">Changed {formatRelative(r.updated_at)}. Changes apply without a restart.</p>
+          <p className="mt-1.5 text-[12px] text-ink-3">
+            {r.updated_at ? `Changed ${formatRelative(r.updated_at)}.` : "Default settings."} Changes apply without a restart.
+          </p>
+          {r.enabled && !run.live ? (
+            <p className="mt-1.5 text-[12.5px] text-sev-medium">It can&apos;t raise alerts until the model is trained; see AI Analysis.</p>
+          ) : null}
           {canEdit ? (
             <RuleForm rule={r} onSaved={onSaved} />
           ) : (

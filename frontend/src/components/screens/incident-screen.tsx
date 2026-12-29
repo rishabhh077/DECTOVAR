@@ -83,6 +83,7 @@ export function IncidentScreen({ incidentId }: { incidentId: string }) {
     return (
       <Page>
         <BackLink />
+        <h1 className="mb-4 font-display text-[26px] leading-8 font-semibold tracking-[-0.015em] text-ink">{res.error.status === 404 ? "Incident not found" : "Incident unavailable"}</h1>
         <ErrorState error={res.error} onRetry={res.reload} title={res.error.status === 404 ? "There's no incident with this id" : undefined} />
       </Page>
     );
@@ -267,7 +268,7 @@ export function IncidentScreen({ incidentId }: { incidentId: string }) {
           </Panel>
         </div>
 
-        <aside className="min-w-0 space-y-5">
+        <aside className="min-w-0 space-y-5" aria-label="Details">
           <Panel aria-labelledby="inc-alerts-title">
             <PanelHeader id="inc-alerts-title" title="Alerts" meta={<Count n={inc.alerts.length} />} />
             <ul className="divide-y divide-line border-t border-line">

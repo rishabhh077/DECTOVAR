@@ -72,12 +72,12 @@ export function Pulse({
   const open = stats ? SEVERITIES.reduce((t, s) => t + (stats.open_alerts[s] ?? 0), 0) : null;
   return (
     <dl className="grid grid-cols-1 divide-line sm:grid-cols-2 sm:divide-x xl:grid-cols-4" aria-live="off">
-      <div className="flex min-w-0 items-end justify-between gap-4 px-5 py-4">
-        <div>
-          <dt className="text-[12.5px] whitespace-nowrap text-ink-3">Events per second{avg ? <AvgNote /> : null}</dt>
-          <dd className="mt-1 font-display text-[26px] leading-8 font-semibold text-ink tabular-nums">{stats ? formatInt(Math.round(stats.events_per_second)) : "–"}</dd>
-        </div>
-        <Sparkline samples={samples.length > 1 ? samples : []} label={`Events per second over the last ${samples.length} updates`} />
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-end gap-x-4 px-5 py-4">
+        <dt className="col-start-1 row-start-1 text-[12.5px] whitespace-nowrap text-ink-3">Events per second{avg ? <AvgNote /> : null}</dt>
+        <dd className="col-start-1 row-start-2 mt-1 font-display text-[26px] leading-8 font-semibold text-ink tabular-nums">{stats ? formatInt(Math.round(stats.events_per_second)) : "–"}</dd>
+        <dd className="col-start-2 row-span-2 row-start-1 flex justify-end self-end">
+          <Sparkline samples={samples.length > 1 ? samples : []} label={`Events per second over the last ${samples.length} updates`} />
+        </dd>
       </div>
       <div className="px-5 py-4">
         <dt className="text-[12.5px] text-ink-3">Throughput{avg ? <AvgNote /> : null}</dt>

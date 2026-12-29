@@ -13,7 +13,7 @@ function Gate({ children }: { children: ReactNode }) {
   const { state, reload } = useSession();
   if (state.status === "error") {
     return (
-      <div className="dv-grid flex min-h-dvh items-center justify-center px-6">
+      <main id="main" tabIndex={-1} className="dv-grid flex min-h-dvh items-center justify-center px-6 outline-none">
         <div className="w-full max-w-md rounded-lg border border-line bg-panel p-6 shadow-panel">
           <Wordmark />
           <h1 className="mt-6 font-display text-xl font-semibold">{state.message}</h1>
@@ -29,7 +29,7 @@ function Gate({ children }: { children: ReactNode }) {
             </a>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
   return <>{children}</>;

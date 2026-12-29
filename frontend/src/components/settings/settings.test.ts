@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Rule } from "@/lib/api/types";
 import { auditDetail } from "./admin";
+import { ruleRunState } from "./rules";
 import { allowlistNote, draftOf, parseAllowlist, passwordProblem, rulePatch } from "./logic";
 
 // Fixture data for unit tests only.
@@ -58,8 +59,21 @@ describe("passwords and audit detail", () => {
     expect(passwordProblem("Analyst@Example.test", "analyst@example.test")).toMatch(/email/);
     expect(passwordProblem("a long enough passphrase", "a@b.c")).toBeNull();
   });
+  it("reads a change as from → to", () => {
+    expect(auditDetail({ role: { to: "analyst", from: "viewer" } })).toBe("role: viewer → analyst");
+    expect(auditDetail({ assignee: { from: null, to: "Eren" } })).toBe("assignee: none → Eren");
+  });
   it("renders detail as plain text", () => {
     expect(auditDetail({ rule: "ares.x", changed: ["severity"], note: null })).toBe('rule: ares.x · changed: ["severity"]');
     expect(auditDetail({ html: "<img src=x onerror=alert(1)>" })).toBe("html: <img src=x onerror=alert(1)>");
+  });
+});
+
+describe("rule run state", () => {
+  it("does not call PHANTOM's rule live without a trained model", () => {
+    expect(ruleRunState({ id: "phantom.flow_anomaly", enabled: true }, false)).toEqual({ label: "On, but waiting for a trained model", live: false });
+    expect(ruleRunState({ id: "phantom.flow_anomaly", enabled: true }, true)).toEqual({ label: "On", live: true });
+    expect(ruleRunState({ id: "ares.connection_rate", enabled: true }, false)).toEqual({ label: "On", live: true });
+    expect(ruleRunState({ id: "phantom.flow_anomaly", enabled: false }, false)).toEqual({ label: "Off", live: false });
   });
 });
