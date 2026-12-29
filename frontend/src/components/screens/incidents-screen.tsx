@@ -18,13 +18,15 @@ import { EmptyState, ErrorState } from "@/components/ui/states";
 import { endpoints } from "@/lib/api/endpoints";
 import type { Incident } from "@/lib/api/types";
 import { useResource } from "@/lib/api/use-resource";
-import { WINDOW_LABEL, type AlertStatus, type IncidentStatus } from "@/lib/domain";
+import { WINDOWS, WINDOW_LABEL, type AlertStatus, type IncidentStatus } from "@/lib/domain";
 import { formatInt, formatRelative } from "@/lib/format";
 import { useQueryState } from "@/lib/use-query-state";
 import { useLiveMessage } from "@/lib/ws/provider";
-import { OriginControl, WindowControl, originParam, useOriginFilter, useWindowFilter } from "./filters";
+import { OriginControl, originParam, useOriginFilter } from "./filters";
 
 const PAGE = 50;
+const LIST_WINDOWS = ["all", ...WINDOWS] as const;
+type ListWindow = (typeof LIST_WINDOWS)[number];
 const VIEWS = ["incidents", "alerts"] as const;
 const INCIDENT_SCOPES = ["active", "done", "all"] as const;
 const ALERT_SCOPES = ["triage", "all"] as const;
@@ -48,7 +50,9 @@ export function IncidentsScreen() {
   }, [legacyAlert, router]);
 
   const [view, setView] = useQueryState("view", "incidents", VIEWS);
-  const [win, setWin] = useWindowFilter("7d");
+  // D17: open work of any age stays visible, so the lists default to all time and send no window.
+  const [win, setWin] = useQueryState<ListWindow>("window", "all", LIST_WINDOWS);
+  const windowParam = win === "all" ? undefined : win;
   const [origin, setOrigin] = useOriginFilter();
   const [incScope, setIncScope] = useQueryState("scope", "active", INCIDENT_SCOPES);
   const [alertScope, setAlertScope] = useQueryState("triage", "triage", ALERT_SCOPES);
@@ -71,14 +75,14 @@ export function IncidentsScreen() {
 
   const incidents = useResource(view === "incidents" ? `incidents:${filterKey}:${offset}` : null, (s) =>
     endpoints.incidents(
-      { window: win, origin: originParam(origin), status: INCIDENT_SCOPE_STATUS[incScope], q: query || undefined, limit: PAGE, offset },
+      { window: windowParam, origin: originParam(origin), status: INCIDENT_SCOPE_STATUS[incScope], q: query || undefined, limit: PAGE, offset },
       s,
     ),
   );
   const alerts = useResource(view === "alerts" ? `alerts:${filterKey}:${offset}` : null, (s) =>
     endpoints.alertList(
       {
-        window: win,
+        window: windowParam,
         origin: originParam(origin),
         status: ALERT_SCOPE_STATUS[alertScope],
         q: query || undefined,
@@ -128,7 +132,15 @@ export function IncidentsScreen() {
         }
       >
         <div className="flex flex-wrap items-center gap-2">
-          <WindowControl value={win} onChange={setWin} />
+          <Segmented
+            label="Time window"
+            value={win}
+            onChange={setWin}
+            options={[
+              { value: "all", label: "All time", title: "Any age: older open work stays visible" },
+              ...WINDOWS.map((w) => ({ value: w, label: w, title: `Last ${WINDOW_LABEL[w]}` })),
+            ]}
+          />
           <OriginControl value={origin} onChange={setOrigin} />
           {view === "incidents" ? (
             <Segmented
@@ -173,8 +185,8 @@ export function IncidentsScreen() {
           meta={
             active.data ? (
               <span className="text-[12.5px] text-ink-3">
-                {shown < total ? `${formatInt(offset + 1)}–${formatInt(offset + shown)} of ${formatInt(total)}` : `${formatInt(total)}`} in the last{" "}
-                {WINDOW_LABEL[win]}
+                {shown < total ? `${formatInt(offset + 1)}–${formatInt(offset + shown)} of ${formatInt(total)}` : `${formatInt(total)}`}{" "}
+                {win === "all" ? "in total" : `in the last ${WINDOW_LABEL[win]}`}
               </span>
             ) : null
           }
@@ -193,7 +205,7 @@ export function IncidentsScreen() {
             <EmptyState icon={FolderSearch} title={view === "incidents" ? "No incidents match" : "No alerts match"}>
               {query
                 ? "Nothing matches that search. Try an address or a ref like INC-0001."
-                : `Nothing in the last ${WINDOW_LABEL[win]} with these filters. Widen the window, or start a simulation from Live Monitoring to see correlation open one.`}
+                : `Nothing ${win === "all" ? "at all" : `in the last ${WINDOW_LABEL[win]}`} with these filters. ${win === "all" ? "Start" : "Widen the window, or start"} a simulation from Live Monitoring to see correlation open one.`}
             </EmptyState>
             <div className="mt-3">
               <ButtonLink href="/live" variant="secondary" size="sm">

@@ -274,7 +274,7 @@ export function CommandScreen() {
                             </span>
                             <span className="mt-1.5 block text-[13.5px] font-medium text-ink">{i.title}</span>
                             <span className="mt-0.5 block text-[12px] text-ink-3">
-                              {formatInt(i.alert_count)} alerts · {formatInt(i.asset_count)} assets · updated {formatRelative(i.updated_at)}
+                              {formatInt(i.alert_count)} {i.alert_count === 1 ? "alert" : "alerts"} · {formatInt(i.asset_count)} {i.asset_count === 1 ? "asset" : "assets"} · updated {formatRelative(i.updated_at)}
                             </span>
                           </Link>
                         </li>
@@ -298,7 +298,7 @@ export function CommandScreen() {
                             {state ? (
                               <StatusDot state={state.state} label={state.state === "operational" ? "Operational" : state.state === "degraded" ? "Degraded" : "Idle"} />
                             ) : (
-                              <span className="text-[13px] text-ink-3">Not reported</span>
+                              <span className="text-[13px] text-ink-3">{info.id === "levi" ? "Not reported separately; its correlation shows in incidents" : "Not reported"}</span>
                             )}
                             <span className={cn("mt-0.5 block text-[12px] leading-4 text-ink-3")}>{state?.detail ?? info.role}</span>
                           </span>

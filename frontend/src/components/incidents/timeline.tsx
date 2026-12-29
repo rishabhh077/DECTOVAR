@@ -227,6 +227,7 @@ export function InvestigationLog({ entries }: { entries: Entry[] }) {
                 {e.actor ? <span className="text-ink-2">by {e.actor.name}</span> : null}
                 {e.severity ? <SeverityBadge severity={e.severity} className="h-5 px-1.5 text-[11px]" /> : null}
               </p>
+              {e.kind === "note" && e.title.trim().toLowerCase() === "note" ? null : (
               <p className="mt-0.5 text-[13.5px] leading-5 break-words text-ink">
                 {e.alert_id ? (
                   <Link href={`/alerts/${e.alert_id}`} className="hover:text-cyan">
@@ -236,7 +237,10 @@ export function InvestigationLog({ entries }: { entries: Entry[] }) {
                   e.title
                 )}
               </p>
-              {e.detail ? <p className="mt-0.5 text-[13px] leading-5 break-words whitespace-pre-wrap text-ink-2">{e.detail}</p> : null}
+              )}
+              {e.detail ? (
+                <p className={cn("mt-0.5 leading-5 break-words whitespace-pre-wrap", e.kind === "note" ? "text-[13.5px] text-ink" : "text-[13px] text-ink-2")}>{e.detail}</p>
+              ) : null}
             </div>
           </li>
         );

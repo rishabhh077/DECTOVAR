@@ -16,7 +16,7 @@ export function Sparkline({ samples, label }: { samples: Sample[]; label: string
   const [hover, setHover] = useState<number | null>(null);
   const W = 160;
   const H = 36;
-  if (samples.length < 2) return <div className="h-9 w-40" aria-hidden />;
+  if (samples.length < 2) return <div className="h-9 w-full max-w-40 min-w-0 flex-1" aria-hidden />;
   const max = Math.max(1, ...samples.map((s) => s.eps));
   const t0 = samples[0].t;
   const span = Math.max(1, samples[samples.length - 1].t - t0);
@@ -25,12 +25,11 @@ export function Sparkline({ samples, label }: { samples: Sample[]; label: string
   const d = samples.map((s, i) => `${i ? "L" : "M"}${x(s).toFixed(1)},${y(s).toFixed(1)}`).join("");
   const h = hover !== null ? samples[hover] : null;
   return (
-    <div className="relative">
+    <div className="relative min-w-0 flex-1 basis-0" style={{ maxWidth: W }}>
       <svg
-        width={W}
-        height={H}
         viewBox={`0 0 ${W} ${H}`}
-        className="block overflow-visible"
+        preserveAspectRatio="none"
+        className="block h-9 w-full overflow-visible"
         role="img"
         aria-label={label}
         onPointerMove={(e) => {
@@ -72,8 +71,8 @@ export function Pulse({
   const avg = source === "rest";
   const open = stats ? SEVERITIES.reduce((t, s) => t + (stats.open_alerts[s] ?? 0), 0) : null;
   return (
-    <dl className="grid divide-line sm:grid-cols-2 sm:divide-x xl:grid-cols-4" aria-live="off">
-      <div className="flex items-end justify-between gap-4 px-5 py-4">
+    <dl className="grid grid-cols-1 divide-line sm:grid-cols-2 sm:divide-x xl:grid-cols-4" aria-live="off">
+      <div className="flex min-w-0 items-end justify-between gap-4 px-5 py-4">
         <div>
           <dt className="text-[12.5px] whitespace-nowrap text-ink-3">Events per second{avg ? <AvgNote /> : null}</dt>
           <dd className="mt-1 font-display text-[26px] leading-8 font-semibold text-ink tabular-nums">{stats ? formatInt(Math.round(stats.events_per_second)) : "–"}</dd>

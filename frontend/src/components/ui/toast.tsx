@@ -36,8 +36,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const push = useCallback(
     (t: Omit<Toast, "id">) => {
       const id = next.current++;
-      setItems((xs) => [...xs.slice(-3), { ...t, id }]);
-      window.setTimeout(() => dismiss(id), t.tone === "error" ? 9000 : 5000);
+      setItems((xs) => [...xs.slice(-1), { ...t, id }]);
+      window.setTimeout(() => dismiss(id), t.tone === "error" ? 8000 : 4000);
     },
     [dismiss],
   );
@@ -48,7 +48,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed right-4 bottom-4 z-[60] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2"
+        className="pointer-events-none fixed bottom-4 left-4 z-[60] flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2 lg:left-[calc(248px+1.5rem)]"
       >
         <AnimatePresence initial={false}>
           {items.map((t) => {
@@ -59,10 +59,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 layout
                 initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, x: 24 }}
+                exit={{ opacity: 0, x: -24 }}
                 transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                 role={t.tone === "error" ? "alert" : "status"}
-                className="dv-sleeve pointer-events-auto flex items-start gap-3 rounded-md px-4 py-3"
+                className="pointer-events-auto flex items-start gap-3 rounded-md border border-line-strong bg-overlay px-4 py-3 shadow-float"
               >
                 <Icon className={cn("mt-0.5 size-4 shrink-0", TONE[t.tone])} aria-hidden />
                 <div className="min-w-0 flex-1">

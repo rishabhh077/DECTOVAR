@@ -240,7 +240,7 @@ export function TopologyGraph({ topology, height = 560 }: { topology: Topology; 
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.08 }}
+        fitViewOptions={{ padding: { top: "56px", bottom: "56px", left: "64px", right: "32px" } }}
         minZoom={0.3}
         maxZoom={2.5}
         onNodeClick={(_, n) => setSelected((s) => (s === n.id ? null : n.id))}
@@ -270,7 +270,7 @@ export function TopologyGraph({ topology, height = 560 }: { topology: Topology; 
         </span>
         <span>Size: flows · faint line: traffic (max {formatBytes(maxBytes)})</span>
       </div>
-      <p className="pointer-events-none absolute right-3 bottom-3 rounded-sm bg-[oklch(0.135_0.006_170/0.85)] px-2.5 py-1 text-[11.5px] text-ink-3">
+      <p className="pointer-events-none absolute bottom-3 left-16 max-w-[calc(100%-180px)] rounded-sm bg-[oklch(0.135_0.006_170/0.85)] px-2.5 py-1 text-[11.5px] text-ink-3">
         {threats ? `${threats} ${threats === 1 ? "host" : "hosts"} with open alerts or risk` : "No host has open alerts"} · hover or select a host to trace it
       </p>
 

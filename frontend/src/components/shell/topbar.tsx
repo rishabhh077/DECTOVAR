@@ -12,7 +12,7 @@ export function Topbar() {
   const pathname = usePathname();
   const { user } = useSession();
   return (
-    <header className="dv-sleeve sticky top-0 z-40 flex h-15 items-center gap-3 border-x-0 border-t-0 px-4 shadow-none sm:px-6">
+    <header className="dv-topbar sticky top-0 z-40 flex h-15 items-center gap-3 px-4 sm:px-6">
       <MobileNav />
       <LogoMark className="size-5.5 lg:hidden" />
       <p className="min-w-0 truncate text-[13px] text-ink-3">

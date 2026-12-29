@@ -85,7 +85,7 @@ export function OriginBand({
         {onlySynthetic ? "This view contains no live traffic." : "This view mixes live and non-live traffic."}
       </strong>
       <span className="text-[oklch(0.86_0.05_305)]">
-        {parts.join(" and ")} events{live > 0 ? `, ${live.toLocaleString("en-GB")} live` : ""}. Non-live rows carry a stamp.
+        {parts.join(" and ")} {sim + rep === 1 ? "event" : "events"}{live > 0 ? `, ${live.toLocaleString("en-GB")} live` : ""}. Non-live rows carry a stamp.
       </span>
     </div>
   );

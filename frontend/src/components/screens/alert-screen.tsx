@@ -20,7 +20,7 @@ import type { AlertDetail } from "@/lib/api/types";
 import { useResource } from "@/lib/api/use-resource";
 import { cn } from "@/lib/cn";
 import { ALERT_STATUS_LABEL, alertTransitions, MODULE_INFO, type AlertStatus } from "@/lib/domain";
-import { formatConfidence, formatDateTime, formatEndpoint, formatInt, formatMeasure } from "@/lib/format";
+import { formatConfidence, formatDateTime, formatEndpoint, formatInt, formatMeasure, formatPercent } from "@/lib/format";
 import { can, refusalReason } from "@/lib/roles";
 import { useSession } from "@/lib/session";
 import { useLiveMessage } from "@/lib/ws/provider";
@@ -310,18 +310,23 @@ function Fact({ label, children, mono }: { label: string; children: React.ReactN
 function FeatureTable({ features }: { features: NonNullable<AlertDetail["evidence"]["features"]> }) {
   const max = Math.max(1e-9, ...features.map((f) => Math.abs(f.contribution)));
   const rows = [...features].sort((x, y) => Math.abs(y.contribution) - Math.abs(x.contribution));
+  // v1.7: contributions are shares of the distance; show them as percentages when they are.
+  const shares = features.every((f) => f.contribution >= 0 && f.contribution <= 1.0001);
   return (
     <div>
-      <h3 className="text-[13px] font-medium text-ink-2">Isolation Forest feature contributions</h3>
-      <p className="mt-0.5 text-[12.5px] text-ink-3">How far each feature sat from its baseline median, and how much it pushed the anomaly score.</p>
+      <h3 className="text-[13px] font-medium text-ink-2">Distance from normal traffic, by feature</h3>
+      <p className="mt-0.5 max-w-[72ch] text-[12.5px] leading-5 text-ink-3">
+        Each feature&apos;s share of this flow&apos;s distance from normal traffic, measured in interquartile ranges from the training median.
+        A reading aid for the Isolation Forest&apos;s score, not the model&apos;s own reasoning.
+      </p>
       <table className="mt-2 w-full border-collapse text-[13px]">
-        <caption className="sr-only">Feature values, baseline medians and contributions to the anomaly score</caption>
+        <caption className="sr-only">Feature values, training medians and each feature&apos;s share of the distance from normal traffic</caption>
         <thead>
           <tr className="text-left text-[12px] text-ink-3">
             <th scope="col" className="pb-2 font-medium">Feature</th>
             <th scope="col" className="pb-2 pl-4 text-right font-medium">Value</th>
-            <th scope="col" className="pb-2 pl-4 text-right font-medium">Baseline median</th>
-            <th scope="col" className="w-[30%] pb-2 pl-5 font-medium">Contribution</th>
+            <th scope="col" className="pb-2 pl-4 text-right font-medium">Training median</th>
+            <th scope="col" className="w-[30%] pb-2 pl-5 font-medium">Share of distance</th>
           </tr>
         </thead>
         <tbody>
@@ -337,7 +342,7 @@ function FeatureTable({ features }: { features: NonNullable<AlertDetail["evidenc
                   <span className="relative h-2 flex-1 rounded-full bg-[oklch(1_0_0/0.06)]" aria-hidden>
                     <span className="absolute inset-y-0 left-0 rounded-full bg-cyan" style={{ width: `${(Math.abs(f.contribution) / max) * 100}%` }} />
                   </span>
-                  <span className="w-12 text-right font-mono text-[12px] tabular-nums text-ink">{f.contribution.toFixed(2)}</span>
+                  <span className="w-12 text-right font-mono text-[12px] tabular-nums text-ink">{shares ? formatPercent(f.contribution, 0) : f.contribution.toFixed(2)}</span>
                 </span>
               </td>
             </tr>

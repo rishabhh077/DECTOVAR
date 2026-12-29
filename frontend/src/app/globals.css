@@ -217,6 +217,17 @@
     box-shadow: var(--dv-shadow-float);
   }
 
+  /*
+   * Top bar: near-opaque so scrolled content never competes with its text (D13). The blur
+   * only softens the few percent that show through.
+   */
+  .dv-topbar {
+    background: oklch(0.17 0.007 170 / 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--dv-line-strong);
+  }
+
   /* Hatched stamp texture for non-live origin. */
   .dv-hatch {
     background-image: repeating-linear-gradient(

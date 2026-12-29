@@ -54,12 +54,8 @@ export function DownloadButtons({
           onClick={async () => {
             setBusy(f);
             try {
-              const name = await downloadReport(reportId, f);
-              toast.push({
-                tone: "success",
-                title: `Downloaded ${label}`,
-                body: name,
-              });
+              // The browser shows the download itself; only a failure needs saying (D19).
+              await downloadReport(reportId, f);
             } catch (e) {
               toast.push({
                 tone: "error",

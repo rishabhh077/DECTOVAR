@@ -125,10 +125,10 @@ export function ObservationTable({
                         className="size-1.5 rotate-45 bg-current"
                         aria-hidden
                       />
-                      Crossed
+                      {o.comparison === "at_most" ? "Met" : "Crossed"}
                     </span>
                   ) : verdict === "within" ? (
-                    <span className="text-ink-3">Within</span>
+                    <span className="text-ink-3">{o.comparison === "at_most" ? "Not met" : "Within"}</span>
                   ) : (
                     <span
                       className="text-ink-3"
