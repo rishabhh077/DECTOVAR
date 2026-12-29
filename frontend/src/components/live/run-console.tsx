@@ -173,7 +173,7 @@ export function RunConsole({
                 </label>
               ))}
             </div>
-            {picked ? <p className="mt-2 text-[11.5px] leading-4 text-ink-4">{picked.source}. No packets are sent.</p> : null}
+            {picked ? <p className="mt-2 text-[11.5px] leading-4 text-ink-3">{picked.source}. No packets are sent.</p> : null}
           </fieldset>
         )}
 

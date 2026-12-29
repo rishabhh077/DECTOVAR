@@ -49,14 +49,17 @@ export function UserMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={`Account: ${user.name}`}
         onClick={() => setOpen((o) => !o)}
         className="flex h-9 items-center gap-2 rounded-md pr-2 pl-1 text-ink-2 transition-colors hover:bg-[oklch(1_0_0/0.05)] hover:text-ink"
       >
-        <span className="flex size-7 items-center justify-center rounded-full border border-line-strong bg-raised font-display text-[11px] font-bold text-ink">
+        <span
+          aria-hidden
+          className="flex size-7 items-center justify-center rounded-full border border-line-strong bg-raised font-display text-[11px] font-bold text-ink"
+        >
           {initials(user.name)}
         </span>
-        <span className="hidden max-w-[16ch] truncate text-[13px] sm:inline">{user.name}</span>
+        <span className="sr-only">Account: </span>
+        <span className="sr-only max-w-[16ch] truncate text-[13px] sm:not-sr-only">{user.name}</span>
         <ChevronDown className="size-3.5" aria-hidden />
       </button>
       <AnimatePresence>

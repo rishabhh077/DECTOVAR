@@ -85,7 +85,7 @@ export function Posture({
                   animate={{ left: `${Math.min(100, Math.max(0, p.score))}%` }}
                   transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                 />
-                <div className="mt-1.5 flex justify-between font-mono text-[10.5px] text-ink-4">
+                <div className="mt-1.5 flex justify-between font-mono text-[10.5px] text-ink-3">
                   <span>0 calm</span>
                   <span>100 severe</span>
                 </div>
@@ -104,7 +104,7 @@ export function Posture({
         ) : (
           <div className="h-[132px] animate-pulse rounded-md bg-[oklch(1_0_0/0.03)]" />
         )}
-        <p className="mt-5 text-[11.5px] leading-4 text-ink-4">
+        <p className="mt-5 text-[11.5px] leading-4 text-ink-3">
           A heuristic, not a measurement: open alerts weighted by severity (low 2, medium 5, high 12, critical 25), plus 5 per open incident and
           10 per critical incident, capped at 100.
         </p>

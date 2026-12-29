@@ -247,7 +247,6 @@ export function TopologyGraph({ topology, height = 560 }: { topology: Topology; 
         onNodeMouseEnter={(_, n) => setHovered(n.id)}
         onNodeMouseLeave={() => setHovered(null)}
         onPaneClick={() => setSelected(null)}
-        proOptions={{ hideAttribution: true }}
         nodesConnectable={false}
         elementsSelectable
         aria-label="Network topology graph. A table of the same hosts and links is available."

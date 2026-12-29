@@ -96,7 +96,7 @@ export function AlertFeed({
                 </span>
                 <span className="col-span-2 col-start-2 row-start-1 flex min-w-0 flex-row-reverse flex-wrap items-center justify-start gap-x-2 gap-y-1 justify-self-end sm:col-span-1 sm:col-start-3 sm:flex-col sm:flex-nowrap sm:items-end sm:gap-1">
                   <span className="font-mono text-[12px] whitespace-nowrap text-ink-3">
-                    <span className="font-sans text-ink-4">Raised </span>
+                    <span className="font-sans text-ink-3">Raised </span>
                     {formatClock(r.created_at)}
                   </span>
                   <span className="flex items-center gap-1.5">

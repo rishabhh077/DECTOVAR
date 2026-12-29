@@ -24,7 +24,7 @@
   --dv-ink: oklch(0.965 0.004 170);
   --dv-ink-2: oklch(0.8 0.01 170);
   --dv-ink-3: oklch(0.66 0.012 170);
-  --dv-ink-4: oklch(0.52 0.012 170); /* decorative only, never body text */
+  --dv-ink-4: oklch(0.52 0.012 170); /* decorative only (rules, dividers, idle glyphs): 3.4:1, never text */
 
   /* Brand */
   --dv-emerald: oklch(0.76 0.15 162);
@@ -288,10 +288,13 @@
   --xy-node-border-radius: 8px;
 }
 .react-flow__attribution {
-  background: transparent !important;
+  background: oklch(0.188 0.007 170 / 0.8) !important;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-top-left-radius: 4px;
 }
 .react-flow__attribution a {
-  color: var(--dv-ink-4) !important;
+  color: var(--dv-ink-3) !important;
 }
 .react-flow__controls-button {
   background: var(--dv-raised);
