@@ -66,10 +66,11 @@ npm ci
 npm run dev                         # http://127.0.0.1:3000
 ```
 
-Open <http://127.0.0.1:3000> and choose **Open the interactive demo**. Then follow the
+Open <http://127.0.0.1:3000>, choose **Open the interactive demo**, and choose it again on the sign-in page. Then follow the
 [ten-step demo](docs/DEMO.md), which takes about five minutes.
 
-For an admin account, other ports, and what each error message means, see [backend/README.md](backend/README.md).
+`npm ci` may print a warning about `fsevents` install scripts; it is harmless. Changing the ports takes four settings in two
+files. [backend/README.md](backend/README.md) lists them, along with admin accounts and what each error message means.
 
 ## How well does it detect?
 
@@ -154,10 +155,19 @@ In the order we would do them:
 
 ## Tests
 
+Run each block from the repository root. The last one needs the app to be running with the demo account.
+
 ```sh
-cd backend  && createdb dectovar_test && .venv/bin/pytest -q   # engine and API
-cd frontend && npm test && npm run typecheck && npm run lint   # web app
-python3 scripts/checkpoint.py --base http://127.0.0.1:3000     # the ten-step journey against a running app
+createdb dectovar_test                    # once; "already exists" is fine
+(cd backend && .venv/bin/pytest -q)       # engine and API
+```
+
+```sh
+(cd frontend && npm test && npm run typecheck && npm run lint)    # web app
+```
+
+```sh
+python3 scripts/checkpoint.py --base http://127.0.0.1:3000        # the ten-step journey
 ```
 
 `qa/` holds an independent test suite: role checks on every route, the detection evaluation and browser tests.
