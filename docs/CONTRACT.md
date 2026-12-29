@@ -1,4 +1,4 @@
-# DECTOVAR interface contract v1.6
+# DECTOVAR interface contract v1.7
 
 Owner: LEVI. This file is the agreement between `backend/`, `frontend/` and `qa/`.
 
@@ -246,6 +246,7 @@ interface ModelInfo {
   status: "ready" | "not_trained"; name: string; version: string; trained_at: string | null; training_rows: number | null;
   dataset: string | null; features: { name: string; description: string }[]; threshold: number | null;
   evaluation: Evaluation | null;
+  reason?: string | null; train_command?: string | null;   // set while not_trained: why, and the command to run
 }
 interface Evaluation { dataset: string; split: string; rows: number; positives: number; precision: number; recall: number; f1: number; false_positive_rate: number; false_negative_rate: number; roc_auc: number | null; confusion: { tp: number; fp: number; tn: number; fn: number }; per_category: { category: string; rows: number; recall: number }[]; evaluated_at: string; limitations: string[];
   latency_ms?: { p50: number; p95: number; n: number } | null; per_rule?: { rule_id: string; tp: number; fp: number; fn: number }[] }
@@ -256,6 +257,9 @@ interface Anomaly { flow: Flow; score: number; threshold: number; features: Aler
 `GET /analysis/score-distribution?window=` → `{bins: {from, to, count}[], threshold}`.
 `false_positive_rate` is negative units that raised an alert, over all negative units. `confusion.fp` can be larger, because it also counts wrong-rule and
 unattributable alerts; precision uses that larger number.
+A feature's `contribution` is its share of the flow's distance from normal traffic (in IQRs from the training median). It is a reading aid, not the
+model's own reasoning, and the UI labels it that way. The threshold is set for a target false positive rate of 1 % on normal validation rows.
+
 Every number in `Evaluation` is read from a file written by the evaluation script. None is typed in by hand.
 
 ## Analytics and reports (ORACLE)
@@ -348,6 +352,7 @@ runs the same rules and deduplication as the live pipeline. It is for tuning. Pu
 
 ## Changelog
 
+- v1.7 (2026-12-29): `ModelInfo.reason` and `train_command`; what `contribution` means; how the PHANTOM threshold is set.
 - v1.6 (2026-12-29): reports defined: allowed fields per kind, `origins` covers everything shown, shortened lists say so.
 - v1.5 (2026-12-29): how correlation opens and links incidents.
 - v1.4 (2026-12-29): overview definitions, posture shown per origin, optional `comparison` on observations.
