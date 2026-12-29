@@ -120,6 +120,8 @@ def test_sync_match_and_api(api: Api, feeds: dict[str, Any]) -> None:
     admin, key = setup(api)
     r = admin.post("/api/v1/intel/providers/spamhaus_drop/sync", headers=H)
     assert r.status_code == 200 and r.json()["state"] == "ok" and r.json()["indicators"] == 2
+    assert r.json()["attribution"] == "DROP list © The Spamhaus Project SLU"
+    assert r.json()["data_as_of"] == "2025-12-29T09:20:00.000Z"  # the list's own metadata timestamp
     # Spamhaus asks for an hour between downloads: a second sync is refused without downloading
     r = admin.post("/api/v1/intel/providers/spamhaus_drop/sync", headers=H)
     assert r.status_code == 409 and "60 minutes" in r.json()["error"]["message"]

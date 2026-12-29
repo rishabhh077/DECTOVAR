@@ -639,6 +639,9 @@ ProviderState = Literal["ok", "stale", "unconfigured", "error", "never_synced"]
 
 
 class Provider(Schema):
+    model_config = ConfigDict(
+        from_attributes=True, populate_by_name=True, json_schema_serialization_defaults_required=False
+    )
     id: Id
     name: str
     kind: Literal["feed", "lookup"]
@@ -648,6 +651,9 @@ class Provider(Schema):
     last_error: str | None
     stale_after_hours: int
     homepage: str
+    # optional: the credit the provider asks for, and the date of the list as the provider dated it
+    attribution: str | None = None
+    data_as_of: UtcDatetime | None = None
 
 
 class IpSource(Schema):

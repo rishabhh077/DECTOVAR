@@ -147,7 +147,7 @@ PROVIDERS: dict[str, ProviderSpec] = {
             stale_after_hours=48,
             min_interval_s=3600,
             parse=parse_spamhaus_drop,
-            attribution="Data: The Spamhaus Project, DROP list",
+            attribution="DROP list © The Spamhaus Project SLU",
         ),
         ProviderSpec(
             id="feodo_tracker",
@@ -159,7 +159,7 @@ PROVIDERS: dict[str, ProviderSpec] = {
             min_interval_s=300,
             parse=parse_feodo,
             allow_empty=True,
-            attribution="Data: abuse.ch Feodo Tracker (CC0)",
+            attribution="Feodo Tracker by abuse.ch, CC0",
         ),
         ProviderSpec(
             id="abuseipdb",

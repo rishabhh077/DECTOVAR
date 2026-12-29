@@ -62,7 +62,7 @@ def _key(spec: ProviderSpec) -> str | None:
     return None
 
 
-def provider_out(spec: ProviderSpec, row: models.IntelProvider | None) -> Provider:
+def provider_out(spec: ProviderSpec, row: models.IntelProvider | None, as_of: datetime | None = None) -> Provider:
     return Provider(
         id=spec.id,
         name=spec.name,
@@ -73,7 +73,15 @@ def provider_out(spec: ProviderSpec, row: models.IntelProvider | None) -> Provid
         last_error=row.last_error if row else None,
         stale_after_hours=spec.stale_after_hours,
         homepage=spec.homepage,
+        attribution=spec.attribution,
+        data_as_of=as_of,
     )
+
+
+async def _as_of(session: AsyncSession) -> dict[str, datetime]:
+    """Per feed, the list's own date (DROP's metadata timestamp; otherwise the time it was downloaded)."""
+    Ind = models.Indicator
+    return dict((await session.execute(select(Ind.provider_id, func.max(Ind.as_of)).group_by(Ind.provider_id))).all())
 
 
 async def _rows(session: AsyncSession) -> dict[str, models.IntelProvider]:
@@ -82,7 +90,8 @@ async def _rows(session: AsyncSession) -> dict[str, models.IntelProvider]:
 
 async def list_providers(session: AsyncSession) -> ProviderPage:
     rows = await _rows(session)
-    items = [provider_out(s, rows.get(s.id)) for s in PROVIDERS.values()]
+    dates = await _as_of(session)
+    items = [provider_out(s, rows.get(s.id), dates.get(s.id)) for s in PROVIDERS.values()]
     return ProviderPage(items=items, total=len(items), limit=len(items), offset=0)
 
 
@@ -103,7 +112,8 @@ async def sync_provider(session: AsyncSession, user: models.User, provider_id: s
         )
     )
     await session.commit()
-    return provider_out(PROVIDERS[provider_id], await provider_row(session, provider_id))
+    row = await provider_row(session, provider_id)
+    return provider_out(PROVIDERS[provider_id], row, (await _as_of(session)).get(provider_id))
 
 
 # ---------------------------------------------------------------- IP report
