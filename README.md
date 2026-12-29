@@ -1,0 +1,150 @@
+# DECTOVAR
+
+**Turning network activity into actionable cyber intelligence.**
+
+DECTOVAR is a defensive security platform. It takes in network flows and sign-in events, detects attacks in them,
+groups related alerts into incidents, and guides an analyst from the first alert to a finished report.
+
+Three ideas shape it:
+
+- **Every alert shows its evidence.** You see what was measured, the threshold that applied, and how the risk score adds up.
+- **Simulated data is never passed off as real.** Every event, alert, incident and report carries its origin
+  (`live`, `replay` or `simulation`), on screen and in every download.
+- **People act, DECTOVAR records.** It recommends and tracks response actions. It contains no code that changes a network.
+
+> **Status: in development.** See [what is finished](#status) before relying on any part of it.
+
+## What it does
+
+| Module | Job |
+|---|---|
+| **GHOST** | Takes in flows and sign-in events, tracks hosts, draws the network map |
+| **ARES** | Detects scans, password guessing, account compromise, large uploads and suspicious ports with explainable rules |
+| **PHANTOM** | Scores unusual flows with an Isolation Forest (needs a dataset to train, see below) |
+| **CIPHER** | Checks addresses against public threat lists, and says "unavailable" when it cannot check |
+| **TITAN** | Incidents, investigation timeline, response actions with approval |
+| **ORACLE** | Dashboard figures, rule performance, reports as PDF, CSV and JSON |
+| **LEVI** | Removes duplicate alerts, scores risk and links related alerts into one incident |
+
+## Quick start
+
+You need macOS or Linux, Python 3.12, PostgreSQL 16 and Node.js 20.9 or newer. **Docker is not needed.**
+These steps were followed literally from a fresh clone on macOS. Linux has not been tested.
+
+```sh
+# API
+cd backend
+python3.12 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+createdb dectovar
+cp ../.env.example ../.env          # then set DEMO_MODE=true in ../.env for the demo account
+.venv/bin/python -m dectovar.cli migrate
+.venv/bin/python -m dectovar.cli seed-demo
+.venv/bin/python -m dectovar.serve  # http://127.0.0.1:8000, leave it running
+```
+
+```sh
+# Web app, in a second terminal
+cd frontend
+cp .env.example .env.local
+npm ci
+npm run dev                         # http://127.0.0.1:3000
+```
+
+Open <http://127.0.0.1:3000> and choose **Open the interactive demo**. Then follow the
+[ten-step demo](docs/DEMO.md), which takes about five minutes.
+
+For an admin account, other ports, and what each error message means, see [backend/README.md](backend/README.md).
+
+## How well does it detect?
+
+Measured on **synthetic traffic**, end to end through the API, on data the rules were not tuned on
+(30 attacks and 46 harmless cases):
+
+| Precision | Recall | F1 | False positive rate | False negative rate |
+|---|---|---|---|---|
+| 0.909 | 1.000 | 0.952 | 0.065 | 0.000 |
+
+All 30 attacks were found. The 3 false alarms were large but harmless backups reported as data theft.
+
+**Read these figures with care.** The tuning and test data come from the same generator, so they show that detection is
+consistent, not that it catches attacks nobody planned for. Real networks are harder. What the default rules miss:
+
+| Attack | Not reliably detected | Detected from |
+|---|---|---|
+| SSH password guessing | 1 guess per minute | 2 per minute |
+| Port scan of one host (100 ports) | 1 port every 2 minutes | 1 port per minute |
+| Sweep across many hosts | 5 hosts per minute | 10 hosts per minute |
+| Data theft within 30 minutes | 100 MB | 250 MB |
+| 2 GB of data theft, spread out | over 8 hours | over 4 hours |
+
+The full table is in [docs/qa/DETECTION_LIMITS.md](docs/qa/DETECTION_LIMITS.md), and the raw results are in `qa/eval/results/rules.json`.
+
+**Speed.** In that test, half of the alerts reached the browser connection within 105 ms and 95% within 200 ms. This was
+measured by a client during a full-speed replay on a shared laptop, so it varies from run to run.
+
+**Machine learning.** PHANTOM has no published results. It trains only on the official UNSW-NB15 files, which could not be
+downloaded when this was built. Until you add them and train it, the app says "not trained" and shows no scores.
+[backend/README.md](backend/README.md) has the steps.
+
+## Security
+
+- Passwords are hashed with Argon2id. Sessions use short-lived httpOnly cookies, and refresh tokens change on every use.
+- There are three roles: viewer, analyst and admin. The API enforces them, not just the screens.
+- Disruptive actions need approval from an admin other than the person who asked.
+- Sign-in attempts are limited, inputs are validated, and important changes go to an audit log.
+- Internal addresses are never sent to outside services.
+- Spreadsheet formulas are neutralised in CSV downloads.
+
+Only monitor networks you are authorised to monitor.
+
+## Known limitations
+
+- **One API process.** Detection keeps its recent history in memory, so the API runs as a single worker. More would need a message broker.
+- **Restarting loses recent detection history.** An attack in progress during a restart may need to cross its threshold again.
+- **Shared sign-in limit.** Without a reverse proxy, all browsers count as one address: 20 failed sign-ins within
+  15 minutes block web sign-in for everyone until the window passes. A real deployment needs a proxy that passes on the client's address.
+- **Live capture is untested.** It needs root. Importing a capture file is tested from end to end.
+- **Zeek logs** were tested on hand-written samples only, not on output from Zeek itself.
+- **Docker is untested.** Nothing has been built or run in Docker.
+- **Encrypted traffic is not inspected.** Detection uses flow details (who, when, how much), not packet contents.
+
+## Status
+
+| Area | State |
+|---|---|
+| Sign-in and roles, ingest, rule detection, incidents, live updates, reports | Working and tested |
+| Command Centre, Live Threat Monitor, Network Activity, Incident Investigation, Reports & Analytics | Working and tested |
+| Incident Response page | In progress |
+| Threat Intelligence, AI Analysis, Settings and Profile pages | Not built yet; the API for threat intelligence works |
+| PHANTOM model | Code ready, waiting for the dataset |
+| Capture file import | In progress |
+| Docker deployment | Not started |
+
+## Tests
+
+```sh
+cd backend  && createdb dectovar_test && .venv/bin/pytest -q   # engine and API
+cd frontend && npm test && npm run typecheck && npm run lint   # web app
+python3 scripts/checkpoint.py --base http://127.0.0.1:3000     # the ten-step journey against a running app
+```
+
+`qa/` holds an independent test suite: role checks on every route, the detection evaluation and browser tests.
+See [docs/qa/TEST_STRATEGY.md](docs/qa/TEST_STRATEGY.md).
+
+## Documentation
+
+| Document | What is in it |
+|---|---|
+| [docs/DEMO.md](docs/DEMO.md) | A guided walk through the product |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the parts fit together |
+| [docs/CONTRACT.md](docs/CONTRACT.md) | The API and WebSocket interface |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Why it was built this way |
+| [backend/README.md](backend/README.md) | Setup, sensor and troubleshooting |
+| [docs/qa/](docs/qa/) | Test strategy, results and detection limits |
+
+**Built with:** Next.js, React, TypeScript, Tailwind CSS, Motion, Recharts, React Flow, FastAPI, SQLAlchemy, PostgreSQL,
+scikit-learn, Scapy.
+
+**Data credits:** the Spamhaus DROP list is © The Spamhaus Project. The Feodo Tracker list comes from abuse.ch (CC0).
+Neither is included here; each installation downloads its own copy when an admin asks for it.
