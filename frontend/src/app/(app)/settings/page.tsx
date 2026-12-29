@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { PendingScreen } from "@/components/screens/pending";
+import { Suspense } from "react";
+import { SettingsScreen } from "@/components/screens/settings-screen";
 
 export const metadata: Metadata = { title: "System Settings" };
 
 export default function Page() {
-  return <PendingScreen title="System Settings" description="Rules, sensors, users and the audit log." task="E13" />;
+  return (
+    <Suspense>
+      <SettingsScreen />
+    </Suspense>
+  );
 }

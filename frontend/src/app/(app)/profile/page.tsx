@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { PendingScreen } from "@/components/screens/pending";
+import { Suspense } from "react";
+import { ProfileScreen } from "@/components/screens/profile-screen";
 
 export const metadata: Metadata = { title: "User Profile" };
 
 export default function Page() {
-  return <PendingScreen title="User Profile" description="Your account, password and sessions." task="E13" />;
+  return (
+    <Suspense>
+      <ProfileScreen />
+    </Suspense>
+  );
 }
