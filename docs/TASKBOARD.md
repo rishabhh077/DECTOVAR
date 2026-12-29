@@ -28,11 +28,11 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | ID | Task | Pri | Needs | Status | Acceptance | Files |
 |---|---|---|---|---|---|---|
 | E1 | Next.js skeleton, tokens, type, core components, `DESIGN.md` | P1 | – | done | Builds under `strict` | `frontend/` |
-| E2 | API client, auth flow, WebSocket client with resync | P1 | M2 M3 | doing | Handles 401 refresh, reconnect and `seq` gaps | `lib/` |
+| E2 | API client, auth flow, WebSocket client with resync | P1 | M2 M3 | done | Handles 401 refresh, reconnect and `seq` gaps | `lib/` |
 | E3 | App shell, login, demo entry, page transitions | P1 | E1 | review | Keyboard usable; works at 360 px | `app/` |
-| E4 | Command Centre | P1 | E2 M9 | todo | Real data; origin labelled | |
-| E5 | Live Threat Monitor with run controls | P1 | E2 M7 M8 | todo | Start a scenario, watch alerts arrive | |
-| E6 | Network Activity with topology | P1 | E2 M9 | todo | 60 nodes stays smooth; has a table alternative | |
+| E4 | Command Centre | P1 | E2 M9 | doing | Real data; origin labelled | |
+| E5 | Live Threat Monitor with run controls | P1 | E2 M7 M8 | review | Start a scenario, watch alerts arrive | `/live`; frame-batched, capped, pausable |
+| E6 | Network Activity with topology | P1 | E2 M9 | review | 60 nodes stays smooth; has a table alternative | `/network`; graph and table views |
 | E7 | Incident list and investigation, alert evidence | P1 | E2 M6 | todo | Evidence shows observed against threshold | |
 | E8 | Incident Response with approval | P1 | E2 M6 | todo | Says plainly that DECTOVAR executes nothing | |
 | E9 | Reports and Analytics | P1 | E2 M9 M10 | todo | Generate and download | |
@@ -51,6 +51,7 @@ P1 is needed for the ten-step user journey. P2 is needed for acceptance. P3 is a
 | A3 | API contract, auth, role and validation tests | P1 | M2 M3 | doing | Every route by every role | `qa/api` |
 | A4 | WebSocket tests | P1 | M8 | todo | Ticket reuse, origin, order, slow client | `qa/api` |
 | A5 | Detection evaluation: P, R, F1, FPR, FNR, latency | P1 | A2 M6 | todo | Script writes the JSON that the API serves | `qa/eval` |
+| A11 | Detection limits: recall against attack intensity (scan rate, guess rate, sources, volume), at and below each threshold | P2 | A5 | todo | A curve or table per rule that shows where misses begin. Thresholds are not tuned from it | `qa/eval` |
 | A6 | Browser test of the ten-step journey | P1 | E4–E9 | todo | Passes from a clean database | `qa/e2e` |
 | A7 | Security assessment | P2 | M3 | todo | Written findings with reproduction | `docs/qa/` |
 | A8 | Responsive, accessibility, browser checks | P2 | E14 | todo | 360, 768, 1280, 1920 | `qa/e2e` |
