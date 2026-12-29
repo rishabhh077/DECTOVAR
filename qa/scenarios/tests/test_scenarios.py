@@ -229,9 +229,19 @@ def test_benign_alert_overlapping_two_units_is_charged_once(small: tuple[Path, d
 
 def test_latency_and_per_rule_fields(small: tuple[Path, dict[str, Any]]) -> None:
     _, labels = small
-    ev = evaluation(labels, score(labels, _perfect(labels)), split="test",
-                    evaluated_at=datetime(2026, 12, 29, tzinfo=UTC))
-    assert ev["latency_ms"]["n"] == labels["meta"]["attack_episodes"]
+    alerts = _perfect(labels)
+    ev = evaluation(labels, score(labels, alerts, client_latency_ms={a["id"]: 250.0 for a in alerts}),
+                    split="test", evaluated_at=datetime(2026, 12, 29, tzinfo=UTC))
+    assert ev["latency_ms"] == {"p50": 250.0, "p95": 250.0, "n": labels["meta"]["attack_episodes"]}
     rows = {r["rule_id"]: r for r in ev["per_rule"]}
     assert sum(r["fn"] for r in rows.values()) == 0 and sum(r["fp"] for r in rows.values()) == 0
     assert rows["ares.port_scan.vertical"]["tp"] >= 1
+
+
+def test_engine_decision_time_is_never_detection_latency(small: tuple[Path, dict[str, Any]]) -> None:
+    """Contract v1.3: detection_latency_ms is the engine's decision time, not detection latency."""
+    _, labels = small
+    ev = evaluation(labels, score(labels, _perfect(labels)), split="test",
+                    evaluated_at=datetime(2026, 12, 29, tzinfo=UTC))
+    assert ev["latency_ms"] is None
+    assert any("not measured" in x for x in ev["limitations"])

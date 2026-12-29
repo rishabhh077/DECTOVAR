@@ -78,8 +78,13 @@ def _time_ok(alert: dict[str, Any], ep: dict[str, Any], shift: timedelta, tol: t
 
 
 def score(labels: dict[str, Any], alerts: list[dict[str, Any]], *, shift: timedelta = timedelta(0),
-          tol: timedelta = TOLERANCE, rule_prefix: str = "ares.") -> Scored:
-    """`shift` is how far the dataset's timestamps were moved when it was ingested."""
+          tol: timedelta = TOLERANCE, rule_prefix: str = "ares.",
+          client_latency_ms: dict[str, float] | None = None) -> Scored:
+    """`shift` is how far the dataset's timestamps were moved when it was ingested.
+
+    `client_latency_ms` maps alert id to detection latency measured by the client: from sending the
+    triggering event to receiving `alert.created` (contract v1.3). `detection_latency_ms` on the alert is
+    the engine's decision time only and is never used as detection latency."""
     results = [EpisodeResult(ep) for ep in labels["episodes"]]
     unattributed: list[str] = []
     wrong: list[str] = []
@@ -97,7 +102,8 @@ def score(labels: dict[str, Any], alerts: list[dict[str, Any]], *, shift: timede
         if hits:
             for r in hits:
                 r.matched.append(a["id"])
-            latencies.append(float(a["detection_latency_ms"]))
+            if client_latency_ms is not None and a["id"] in client_latency_ms:
+                latencies.append(float(client_latency_ms[a["id"]]))
         elif near_attack:
             tolerated = [r for r in near_attack if a["rule_id"] in r.label["tolerated_rules"]]
             if tolerated:
@@ -153,7 +159,13 @@ def evaluation(labels: dict[str, Any], scored: Scored, *, split: str, evaluated_
         lat = sorted(scored.latencies_ms)
         p95 = lat[min(len(lat) - 1, round(0.95 * (len(lat) - 1)))]
         latency = {"p50": round(statistics.median(lat), 1), "p95": round(p95, 1), "n": len(lat)}
-        limitations.append("Detection latency is wall clock on this machine, over matched alerts only.")
+        limitations.append(
+            "Detection latency: client wall clock on this machine, from sending the batch that held the "
+            "triggering event to receiving alert.created on the WebSocket, over matched alerts only. The batch "
+            "send includes upload and the other events in it; the replay sends as fast as the API accepts."
+        )
+    else:
+        limitations.append("Detection latency not measured in this run (no alert.created timings).")
     limitations.append(
         "per_rule: tp = attack episodes matched by an alert of that rule; fn = undetected attack episodes whose "
         "first expected rule is that rule; fp = alerts of that rule charged as false positives."

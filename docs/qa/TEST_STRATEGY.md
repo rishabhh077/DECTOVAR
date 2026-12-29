@@ -71,8 +71,14 @@ Implemented in `qa/scenarios/matching.py`; changing it after a run requires a no
   from `RULE_EVALUATION_PATH` (default `qa/eval/results/rules.json`).
 - **Units.** Benign units are one per background workstation, one for admin SSH, and one per hard
   benign case. The false positive rate depends on that choice and the report says so.
-- **Latency.** `detection_latency_ms` of matched alerts → `Evaluation.latency_ms {p50, p95, n}`,
-  wall clock, this machine. `per_rule` gives tp, fp, fn per rule as defined in `matching.py`.
+- **Latency (contract v1.3).** Detection latency is measured by the client only: a WebSocket listener
+  records when each `alert.created` arrives; the alert's `last_seen` at creation is the triggering
+  event's time and identifies the batch that carried it; latency = arrival − that batch's send time.
+  It goes to `Evaluation.latency_ms {p50, p95, n}` over matched alerts. The alert's own
+  `detection_latency_ms` is the engine's decision time and is never published as detection latency
+  (`matching.py` ignores it; a test enforces that). Caveats stated in the file: the replay sends as fast
+  as the API accepts, so the batch includes queueing; latency varies between runs on a shared machine.
+  `per_rule` gives tp, fp, fn per rule as defined in `matching.py`.
 - **Tuning discipline.** MIKASA may tune on seed 101. Only seed 202 results are published in
   `qa/eval/results/rules.json`. If thresholds change after a held-out run, a fresh held-out seed is
   generated and the old result is kept in the report, not replaced.

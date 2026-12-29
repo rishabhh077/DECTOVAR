@@ -1,0 +1,134 @@
+{
+  "dataset": "armin-synthetic-seed202",
+  "split": "heldout",
+  "rows": 76,
+  "positives": 30,
+  "precision": 0.9091,
+  "recall": 1.0,
+  "f1": 0.9524,
+  "false_positive_rate": 0.0652,
+  "false_negative_rate": 0.0,
+  "roc_auc": null,
+  "confusion": {
+    "tp": 30,
+    "fp": 3,
+    "tn": 43,
+    "fn": 0
+  },
+  "per_category": [
+    {
+      "category": "brute_force_auth",
+      "rows": 3,
+      "recall": 1.0
+    },
+    {
+      "category": "brute_force_distributed",
+      "rows": 3,
+      "recall": 1.0
+    },
+    {
+      "category": "brute_force_flow",
+      "rows": 3,
+      "recall": 1.0
+    },
+    {
+      "category": "connection_rate",
+      "rows": 3,
+      "recall": 1.0
+    },
+    {
+      "category": "credential_compromise",
+      "rows": 3,
+      "recall": 1.0
+    },
+    {
+      "category": "data_exfiltration",
+      "rows": 3,
+      "recall": 1.0
+    },
+    {
+      "category": "port_scan_horizontal",
+      "rows": 3,
+      "recall": 1.0
+    },
+    {
+      "category": "port_scan_slow",
+      "rows": 3,
+      "recall": 1.0
+    },
+    {
+      "category": "port_scan_vertical",
+      "rows": 3,
+      "recall": 1.0
+    },
+    {
+      "category": "suspicious_port",
+      "rows": 3,
+      "recall": 1.0
+    }
+  ],
+  "evaluated_at": "2026-12-29T09:54:03Z",
+  "limitations": [
+    "Synthetic traffic from ARMIN's generator (qa/scenarios), seed 202. Not captured from any real network.",
+    "Counts are per labelled episode, not per event. Benign units are one per background host and one per hard benign case, so the false positive rate depends on that unit choice.",
+    "A true positive needs the expected rule, the attacking source and time overlap within 120 s; see docs/qa/TEST_STRATEGY.md section 4.",
+    "Detection latency: client wall clock on this machine, from sending the batch that held the triggering event to receiving alert.created on the WebSocket, over matched alerts only. The batch send includes upload and the other events in it; the replay sends as fast as the API accepts.",
+    "per_rule: tp = attack episodes matched by an alert of that rule; fn = undetected attack episodes whose first expected rule is that rule; fp = alerts of that rule charged as false positives.",
+    "End to end through /ingest on this machine: 70592 events in 8.6 s, one API worker, database dectovar_test, backend commit 460d13d."
+  ],
+  "latency_ms": {
+    "p50": 93.3,
+    "p95": 268.4,
+    "n": 31
+  },
+  "per_rule": [
+    {
+      "rule_id": "ares.brute_force.auth",
+      "tp": 6,
+      "fp": 0,
+      "fn": 0
+    },
+    {
+      "rule_id": "ares.brute_force.flow",
+      "tp": 3,
+      "fp": 0,
+      "fn": 0
+    },
+    {
+      "rule_id": "ares.brute_force.success",
+      "tp": 3,
+      "fp": 0,
+      "fn": 0
+    },
+    {
+      "rule_id": "ares.connection_rate",
+      "tp": 3,
+      "fp": 0,
+      "fn": 0
+    },
+    {
+      "rule_id": "ares.data_exfiltration",
+      "tp": 3,
+      "fp": 3,
+      "fn": 0
+    },
+    {
+      "rule_id": "ares.port_scan.horizontal",
+      "tp": 3,
+      "fp": 0,
+      "fn": 0
+    },
+    {
+      "rule_id": "ares.port_scan.vertical",
+      "tp": 6,
+      "fp": 0,
+      "fn": 0
+    },
+    {
+      "rule_id": "ares.suspicious_port",
+      "tp": 3,
+      "fp": 0,
+      "fn": 0
+    }
+  ]
+}
