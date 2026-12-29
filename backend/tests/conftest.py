@@ -1,4 +1,6 @@
-"""Test harness. Uses schema `mikasa_test` in the dectovar_test database, so `public` (ARMIN's) is untouched."""
+"""Test harness. Each pytest process gets its own schema in the dectovar_test database (`t_<pid>`), created
+and migrated at the start and dropped at the end, so concurrent runs never share tables and `public` (ARMIN's)
+is untouched. Set TEST_DATABASE_SCHEMA to use (and keep) a fixed schema instead."""
 
 from __future__ import annotations
 
@@ -7,7 +9,7 @@ import os
 os.environ.update(
     ENV="test",
     DATABASE_URL=os.environ.get("TEST_DATABASE_URL", "postgresql+asyncpg://127.0.0.1:5432/dectovar_test"),
-    DATABASE_SCHEMA=os.environ.get("TEST_DATABASE_SCHEMA", "mikasa_test"),
+    DATABASE_SCHEMA=os.environ.get("TEST_DATABASE_SCHEMA") or f"t_{os.getpid()}",
     SECRET_KEY="test-secret-" + "k" * 40,
     DEMO_MODE="true",
     INTEL_AUTO_SYNC="false",
@@ -135,8 +137,29 @@ def _app() -> Iterator[TestClient]:
     _migrate()
     from dectovar.main import app
 
-    with TestClient(app, base_url=BASE) as client:
-        yield client
+    try:
+        with TestClient(app, base_url=BASE) as client:
+            yield client
+    finally:
+        if not os.environ.get("TEST_DATABASE_SCHEMA"):
+            _drop_schema(os.environ["DATABASE_SCHEMA"])
+
+
+def _drop_schema(schema: str) -> None:
+    import asyncio
+
+    import asyncpg
+
+    url = os.environ["DATABASE_URL"].replace("postgresql+asyncpg://", "postgresql://")
+
+    async def go() -> None:
+        conn = await asyncpg.connect(url)
+        try:
+            await conn.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+        finally:
+            await conn.close()
+
+    asyncio.run(go())
 
 
 @pytest.fixture
