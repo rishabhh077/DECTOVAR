@@ -217,3 +217,8 @@ scikit-learn, Scapy.
 
 **Data credits:** the Spamhaus DROP list is © The Spamhaus Project. The Feodo Tracker list comes from abuse.ch (CC0).
 Neither is included here; each installation downloads its own copy when an admin asks for it.
+
+## Licence
+
+DECTOVAR's own code is under the [MIT licence](LICENSE). The threat lists and the UNSW-NB15 dataset are not part of this
+repository and have their own terms.

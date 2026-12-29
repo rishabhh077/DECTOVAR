@@ -25,7 +25,7 @@ LEVI, 30 December 2026. This goes through the project directive's acceptance lis
 | 15 | Security tests executed | Yes: [qa/SECURITY.md](qa/SECURITY.md), only low-severity findings, all fixed | ARMIN |
 | 16 | QA report produced | Yes | ARMIN |
 | 17 | Docker configuration works | Yes, on one Mac with Colima: [DOCKER.md](DOCKER.md). Linux and a second device were not tried | LEVI, ARMIN |
-| 18 | GitHub documentation complete | Yes. Nothing has been published, and no licence has been chosen | LEVI |
+| 18 | GitHub documentation complete | Yes. Published under the MIT licence | LEVI |
 | 19 | No false claims remain | Checked on 30 December: README, landing page and documents say what is untrained, untested or simulated | LEVI, ARMIN |
 
 ## Deliverables
